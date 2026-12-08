@@ -1,0 +1,466 @@
+// MERIDIAN Automated Mathematical, Technical & Validation Test Suite
+import assert from 'node:assert/strict';
+
+import {
+  calcOhm,
+  calcPower,
+  calcEnergyCost,
+  calcVoltageDrop,
+  calcResistors,
+  calcCapacitors,
+  calcVoltageDivider,
+  convertMotorPower,
+  calcMotorSpeed,
+  calcMotorCurrent
+} from '../js/modules/electrical/calc.js';
+import { sizeConductor } from '../js/modules/electrical/sizing.js';
+import {
+  evalBasicExpression,
+  calcPercentage,
+  calcCompoundInterest,
+  calcRuleOfThree
+} from '../js/modules/general/calc.js';
+import { convertUnit } from '../js/modules/converters/calc.js';
+import {
+  analyzeText,
+  toUpperCaseText,
+  toLowerCaseText,
+  capitalizeText,
+  removeDuplicateSpaces,
+  removeEmptyLines,
+  generateSecurePassword
+} from '../js/modules/text/calc.js';
+import { calcAge, calcDateDiff, shiftDateDays, calcEventCountdown } from '../js/modules/productivity/calc.js';
+import { hexToRgb, rgbToHex } from '../js/modules/image/ui.js';
+import { generatePassword, generatePassphrase, analyzePasswordStrength } from '../js/modules/security/calc.js';
+import { buildWorldHierarchy, convertTimeBetweenZones, convert12To24, convert24To12, getZoneSnapshot } from '../js/modules/world/calc.js';
+import { WORLD_REGIONS } from '../js/data/world-timezones.js';
+import { WORLD_AIRPORTS } from '../js/data/world-airports.js';
+import {
+  COLOR_FAMILIES,
+  COLOR_LIBRARY,
+  PASTEL_FAMILIES,
+  PASTEL_LIBRARY,
+  ALL_COLORS_LIBRARY,
+  getFamilyDisplayName,
+  getSortedFamilies
+} from '../js/data/color-library.js';
+import { generateHarmonyPalette, buildGradientCSS, getWcagContrast, oklchToHex, hexToOklch } from '../js/modules/colors/calc.js';
+import { projectLonLat, ringToSvgPath, geometryToSvgPath, buildNightPolygonPath } from '../js/modules/world/map.js';
+import { auditTranslations, setLocale, t } from '../js/core/i18n.js';
+import { formatNumber } from '../js/core/utils.js';
+import fs from 'node:fs';
+import { encodeQRMatrix, buildWifiPayload } from '../js/modules/digital/qrcode.js';
+import { validateAndFormatJSON, diffTexts } from '../js/modules/digital/calc.js';
+import { evaluateScientificExpression } from '../js/modules/science/parser.js';
+import { convertBase, calcGeometry, decodeResistor, calcWave, convertPressure, convertEnergy } from '../js/modules/science/calc.js';
+
+let passed = 0;
+function test(name, fn) {
+  try {
+    fn();
+    passed++;
+    console.log(`  PASS  ${name}`);
+  } catch (err) {
+    console.error(`  FAIL  ${name}`);
+    console.error('       ', err.message);
+    process.exitCode = 1;
+  }
+}
+
+console.log('=== MERIDIAN Test Suite ===');
+
+// Electrical
+test('Lei de Ohm: V = R * I (10A * 22Ω = 220V)', () => {
+  assert.equal(calcOhm({ target: 'v', i: 10, r: 22 }).value, 220);
+  assert.equal(calcOhm({ target: 'i', v: 220, r: 22 }).value, 10);
+  assert.equal(calcOhm({ target: 'r', v: 220, i: 10 }).value, 22);
+});
+
+test('Lei de Ohm: rejeita valores <= 0', () => {
+  assert.throws(() => calcOhm({ target: 'i', v: 220, r: 0 }));
+  assert.throws(() => calcOhm({ target: 'v', i: -5, r: 10 }));
+});
+
+test('Potência elétrica: monofásico e trifásico', () => {
+  const mono = calcPower({ system: 'ac1', mode: 'from-current', voltage: 220, current: 10, pf: 0.9 });
+  assert.equal(mono.P, 1980);
+  assert.equal(mono.S, 2200);
+
+  const tri = calcPower({ system: 'three', mode: 'from-power', voltage: 380, power: 10000, pf: 0.92 });
+  assert.ok(Math.abs(tri.I - 16.5162) < 0.01);
+});
+
+test('Consumo e custo de energia', () => {
+  const r = calcEnergyCost({ powerW: 1500, hoursPerDay: 4, days: 30, tariff: 0.85 });
+  assert.equal(r.kwhDay, 6);
+  assert.equal(r.kwhTotal, 180);
+  assert.equal(r.costTotal, 153);
+});
+
+test('Queda de tensão monofásica cobre', () => {
+  const r = calcVoltageDrop({ system: 'mono', material: 'cu', voltage: 220, current: 25, lengthM: 30, sectionMm2: 4, pf: 1 });
+  // 2 * 0.0172 * 30 * 25 / 4 = 6.45 V -> 2.93%
+  assert.equal(r.deltaV, 6.45);
+  assert.equal(r.deltaVPct, 2.93);
+  assert.equal(r.status, 'ok');
+});
+
+test('Associação de resistores e capacitores', () => {
+  assert.equal(calcResistors([100, 200, 300], 'series').value, 600);
+  assert.equal(calcResistors([100, 100], 'parallel').value, 50);
+  assert.equal(calcCapacitors([10, 20], 'parallel').value, 30);
+  assert.equal(calcCapacitors([10, 10], 'series').value, 5);
+});
+
+test('Divisor de tensão', () => {
+  const r = calcVoltageDivider({ vin: 12, r1: 1000, r2: 1000 });
+  assert.equal(r.vout, 6);
+  assert.equal(r.ratio, 50);
+});
+
+test('Motores: conversão CV/HP/kW, rotação síncrona, escorregamento e corrente', () => {
+  const p = convertMotorPower(1, 'cv');
+  assert.equal(p.kw, 0.7355);
+  const spd = calcMotorSpeed({ freqHz: 60, poles: 4, rotorRpm: 1740 });
+  assert.equal(spd.ns, 1800);
+  assert.equal(spd.slipPct, 3.33);
+  assert.throws(() => calcMotorSpeed({ freqHz: 60, poles: 3, rotorRpm: 1740 }));
+  const curr = calcMotorCurrent({ powerVal: 5, powerUnit: 'cv', voltage: 380, system: 'three', efficiencyPct: 89.5, pf: 0.85 });
+  assert.ok(curr.currentA > 7 && curr.currentA < 8);
+});
+
+test('Dimensionamento de condutores: caso padrão conclusivo (chuveiro 5500W 220V)', () => {
+  const r = sizeConductor({
+    powerW: 5500, voltage: 220, supplySystem: 'bi', circuitType: 'power',
+    lengthM: 20, material: 'cu', insulation: 'PVC', installMethod: 'B1',
+    loadedConductors: 2, ambientTemp: 30, groupedCircuits: 1, pf: 1
+  });
+  assert.equal(r.conclusive, true);
+  assert.equal(r.ib, 25);
+  assert.equal(r.section, 4); // 4mm² B1 2 cond = 32A >= 25A, ΔV = 1.95% <= 4%
+  assert.equal(r.breaker, 25);
+});
+
+test('Dimensionamento de condutores: alumínio retorna não conclusivo com justificativa', () => {
+  const r = sizeConductor({
+    powerW: 5500, voltage: 220, supplySystem: 'bi', circuitType: 'power',
+    lengthM: 20, material: 'al', insulation: 'PVC', installMethod: 'B1',
+    loadedConductors: 2, ambientTemp: 30, groupedCircuits: 1, pf: 1
+  });
+  assert.equal(r.conclusive, false);
+  assert.ok(r.reason.includes('alumínio'));
+});
+
+// General
+test('Calculadora padrão e prevenção de divisão por zero', () => {
+  assert.equal(evalBasicExpression('(10 + 5) * 2 / 3'), 10);
+  assert.throws(() => evalBasicExpression('10 / 0'));
+  assert.throws(() => evalBasicExpression('alert(1)'));
+});
+
+test('Porcentagem, Juros Compostos e Regra de Três', () => {
+  assert.equal(calcPercentage({ mode: 'of', a: 15, b: 200 }).value, 30);
+  assert.equal(calcPercentage({ mode: 'decrease', a: 10, b: 500 }).value, 450);
+  const ci = calcCompoundInterest({ principal: 1000, monthlyContribution: 0, ratePct: 10, periods: 2 });
+  assert.equal(ci.amount, 1210);
+  assert.equal(calcRuleOfThree({ a: 10, b: 250, c: 16, inverse: false }).x, 400);
+  assert.equal(calcRuleOfThree({ a: 4, b: 6, c: 8, inverse: true }).x, 3);
+});
+
+// Converters
+test('Conversores de unidades (comprimento, temperatura, velocidade)', () => {
+  assert.equal(convertUnit('length', 1, 'm', 'cm'), 100);
+  assert.equal(convertUnit('temperature', 100, 'C', 'F'), 212);
+  assert.equal(convertUnit('temperature', 0, 'C', 'K'), 273.15);
+  assert.throws(() => convertUnit('temperature', -300, 'C', 'K'));
+  assert.equal(convertUnit('speed', 36, 'kmh', 'ms'), 10);
+});
+
+// Text
+test('Ferramentas de texto e gerador de senhas CSPRNG', () => {
+  const stats = analyzeText('Olá   mundo\n\nMERIDIAN');
+  assert.equal(stats.words, 3);
+  assert.equal(toUpperCaseText('abc'), 'ABC');
+  assert.equal(toLowerCaseText('ABC'), 'abc');
+  assert.equal(capitalizeText('projeto meridian'), 'Projeto Meridian');
+  assert.equal(removeDuplicateSpaces('a   b   c'), 'a b c');
+  assert.equal(removeEmptyLines('a\n\n\nb'), 'a\nb');
+  const pwd = generateSecurePassword({ length: 24 });
+  assert.equal(pwd.length, 24);
+});
+
+// Productivity
+test('Produtividade: idade, diferença entre datas e deslocamento de dias', () => {
+  const age = calcAge('2000-01-10', '2026-01-10');
+  assert.equal(age.years, 26);
+  assert.equal(age.months, 0);
+  assert.equal(age.days, 0);
+  assert.equal(calcDateDiff('2026-01-01', '2026-01-15').diffDays, 14);
+  assert.equal(shiftDateDays('2026-01-01', 31), '2026-02-01');
+  assert.throws(() => calcAge('2030-01-01', '2026-01-01'));
+});
+
+// Image / Colors
+test('Conversão HEX ↔ RGB', () => {
+  assert.deepEqual(hexToRgb('#F5CB45'), { r: 245, g: 203, b: 69 });
+  assert.equal(rgbToHex(245, 203, 69), '#F5CB45');
+  assert.throws(() => hexToRgb('#ZZZZZZ'));
+});
+
+// === MERIDIAN 2.0 TESTS ===
+
+test('Security: gerador de senhas 1, 8, 16, 32, 64, 73, 120 caracteres exatos', () => {
+  for (const len of [1, 8, 16, 32, 64, 73, 120]) {
+    const pwd = generatePassword({ length: len });
+    assert.equal(pwd.length, len);
+  }
+  const noAmb = generatePassword({ length: 80, excludeAmbiguous: true });
+  assert.equal(/[O0Il1|]/.test(noAmb), false);
+  assert.throws(() => generatePassword({ length: 0 }));
+  assert.throws(() => generatePassword({ length: 121 }));
+  assert.throws(() => generatePassword({ length: 10, upper: false, lower: false, numbers: false, symbols: false }));
+});
+
+test('Security: gerador de frases-senha e analisador de força', () => {
+  const phrase = generatePassphrase({ wordCount: 5, separator: '-', includeNumber: true });
+  assert.equal(phrase.split('-').length, 5);
+  const weak = analyzePasswordStrength('123456');
+  assert.ok(weak.warnings.length > 0);
+  const strong = analyzePasswordStrength('K9#mP2$vL8@qR4!xW7&z');
+  assert.equal(strong.status, 'ok');
+});
+
+test('World: 9 regiões, países em ordem alfabética e fusos UTC crescentes', () => {
+  assert.equal(WORLD_REGIONS.length, 9);
+  const tree = buildWorldHierarchy(new Date('2026-07-15T12:00:00Z'), 'America/Sao_Paulo');
+  assert.equal(tree.length, 9);
+  const southAmerica = tree.find((r) => r.region === 'América do Sul');
+  const names = southAmerica.countries.map((c) => c.country);
+  assert.deepEqual(names, [...names].sort((a, b) => a.localeCompare(b, 'pt-BR')));
+  const brazil = southAmerica.countries.find((c) => c.country === 'Brasil');
+  assert.equal(brazil.items.length, 4);
+  for (let i = 1; i < brazil.items.length; i++) {
+    assert.ok(brazil.items[i].offsetMin >= brazil.items[i - 1].offsetMin);
+  }
+});
+
+test('World: conversor de fusos com mudança de dia e conversor 12h <-> 24h', () => {
+  const snaps = convertTimeBetweenZones({
+    dateISO: '2026-07-15',
+    timeHM: '22:00',
+    fromTz: 'America/Sao_Paulo',
+    toTzs: ['Asia/Tokyo']
+  });
+  assert.equal(snaps[0].dayDiff, 1);
+  assert.equal(convert12To24(12, 0, 'AM'), '00:00');
+  assert.equal(convert12To24(12, 0, 'PM'), '12:00');
+  assert.equal(convert24To12(0, 0), '12:00 AM');
+  assert.equal(convert24To12(12, 0), '12:00 PM');
+  assert.equal(convert24To12(18, 30), '06:30 PM');
+});
+
+test('Colors 2.1: 50 famílias × 10 tonalidades = 500 cores únicas (OKLCH + WCAG)', () => {
+  assert.equal(COLOR_FAMILIES.length, 50);
+  assert.equal(COLOR_LIBRARY.length, 500);
+  for (const fam of COLOR_FAMILIES) assert.equal(fam.hexes.length, 10);
+  const uniqueHex = new Set(COLOR_LIBRARY.map((c) => c.hex));
+  assert.equal(uniqueHex.size, 500);
+  for (const c of COLOR_LIBRARY) {
+    assert.match(c.hex, /^#[0-9A-F]{6}$/);
+    assert.ok(c.rgb && c.hsl && c.oklch);
+  }
+  const wcag = getWcagContrast('#15191F', '#F4F5F7');
+  assert.ok(wcag.ratio > 14 && wcag.aaaNormal);
+  const oklch = hexToOklch('#F5CB45');
+  assert.ok(oklch.L > 0.7 && oklch.C > 0.1);
+  assert.match(oklchToHex(0.7, 0.15, 250), /^#[0-9A-F]{6}$/);
+  assert.equal(generateHarmonyPalette('#F5CB45', 'complementary').length, 2);
+  assert.equal(generateHarmonyPalette('#F5CB45', 'analogous').length, 3);
+  assert.equal(generateHarmonyPalette('#F5CB45', 'triadic').length, 3);
+  assert.ok(buildGradientCSS({ type: 'linear', angle: 90, stops: [{ color: '#000', pos: 0 }, { color: '#FFF', pos: 100 }] }).startsWith('linear-gradient(90deg'));
+});
+
+test('World Map 2.1: Natural Earth 110m GeoJSON (177 países), projeção, antimeridiano e terminador solar', () => {
+  const geo = JSON.parse(fs.readFileSync('d:/Projetos/Meridian/js/data/world-geo.json', 'utf8'));
+  assert.equal(geo.features.length, 177);
+  assert.equal(geo.license, 'Public Domain (CC0)');
+  const [x0, y0] = projectLonLat(0, 0);
+  assert.equal(x0, 500);
+  assert.equal(y0, 250);
+  const antiPath = ringToSvgPath([[179, 0], [-179, 0], [-179, 5]]);
+  assert.ok((antiPath.match(/M/g) || []).length >= 2);
+  const samplePath = geometryToSvgPath(geo.features[0].geometry);
+  assert.ok(samplePath.startsWith('M') && samplePath.endsWith('Z'));
+  const nightPath = buildNightPolygonPath(new Date('2026-06-21T12:00:00Z'));
+  assert.ok(nightPath.startsWith('M') && nightPath.endsWith('Z'));
+});
+
+test('World: nomenclatura convencional de fusos (nunca exibe IANA como nome convencional)', () => {
+  const sp = getZoneSnapshot('America/Sao_Paulo', new Date('2026-07-15T12:00:00Z'));
+  assert.equal(sp.timeZone, 'America/Sao_Paulo');
+  assert.equal(sp.abbreviation, 'BRT');
+  assert.equal(sp.utcLabel, 'UTC-03:00');
+  assert.ok(sp.timeZoneName && sp.timeZoneName.includes('Brasília'));
+  assert.notEqual(sp.timeZoneName, sp.timeZone);
+  assert.equal(sp.timeZoneName.includes('/'), false);
+
+  const tokyo = getZoneSnapshot('Asia/Tokyo', new Date('2026-07-15T12:00:00Z'));
+  assert.equal(tokyo.abbreviation, 'JST');
+  assert.equal(tokyo.utcLabel, 'UTC+09:00');
+  assert.notEqual(tokyo.timeZoneName, tokyo.timeZone);
+});
+
+test('World: base de aeroportos (IATA/ICAO válidos, 1 por cidade, coordenadas reais e múltiplos fusos)', () => {
+  assert.ok(WORLD_AIRPORTS.length >= 50);
+  const iataSet = new Set();
+  const icaoSet = new Set();
+  const cityKeySet = new Set();
+
+  for (const ap of WORLD_AIRPORTS) {
+    assert.match(ap.iata, /^[A-Z]{3}$/);
+    assert.match(ap.icao, /^[A-Z]{4}$/);
+    assert.equal(iataSet.has(ap.iata), false, `IATA duplicado: ${ap.iata}`);
+    assert.equal(icaoSet.has(ap.icao), false, `ICAO duplicado: ${ap.icao}`);
+    iataSet.add(ap.iata);
+    icaoSet.add(ap.icao);
+
+    const cityKey = `${ap.country}::${ap.city}`;
+    assert.equal(cityKeySet.has(cityKey), false, `Mais de 1 aeroporto na mesma cidade: ${cityKey}`);
+    cityKeySet.add(cityKey);
+
+    assert.ok(ap.lat >= -90 && ap.lat <= 90);
+    assert.ok(ap.lon >= -180 && ap.lon <= 180);
+    const snap = getZoneSnapshot(ap.tz, new Date('2026-07-15T12:00:00Z'));
+    assert.ok(snap.utcLabel.startsWith('UTC'));
+  }
+
+  // Verifica múltiplos fusos no Brasil (GRU -03:00, MAO -04:00, RBR -05:00)
+  const gru = WORLD_AIRPORTS.find((a) => a.iata === 'GRU');
+  const mao = WORLD_AIRPORTS.find((a) => a.iata === 'MAO');
+  const rbr = WORLD_AIRPORTS.find((a) => a.iata === 'RBR');
+  assert.equal(getZoneSnapshot(gru.tz, new Date('2026-07-15T12:00:00Z')).utcLabel, 'UTC-03:00');
+  assert.equal(getZoneSnapshot(mao.tz, new Date('2026-07-15T12:00:00Z')).utcLabel, 'UTC-04:00');
+  assert.equal(getZoneSnapshot(rbr.tz, new Date('2026-07-15T12:00:00Z')).utcLabel, 'UTC-05:00');
+});
+
+test('Digital Tools: QR Code offline, JSON formatter/validator e Text Diff', () => {
+  const qr = encodeQRMatrix('https://meridian.local');
+  assert.ok(qr.size >= 21 && qr.matrix.length === qr.size);
+  const wifi = buildWifiPayload({ ssid: 'MERIDIAN', security: 'WPA', password: 'secret', hidden: false });
+  assert.equal(wifi, 'WIFI:T:WPA;S:MERIDIAN;P:secret;H:false;;');
+
+  const jOk = validateAndFormatJSON('{"a":1,"b":2}', 'minify');
+  assert.equal(jOk.valid, true);
+  assert.equal(jOk.output, '{"a":1,"b":2}');
+  const jErr = validateAndFormatJSON('{"a": }');
+  assert.equal(jErr.valid, false);
+
+  const d = diffTexts('linha1\nlinha2', 'linha1\nlinha2-mod\nlinha3');
+  assert.equal(d.counts.modified, 1);
+  assert.equal(d.counts.added, 1);
+});
+
+test('Science: parser matemático seguro (DEG/RAD, fatorial, notação científica)', () => {
+  assert.equal(evaluateScientificExpression('sin(30)', 'DEG'), 0.5);
+  assert.equal(evaluateScientificExpression('cos(0)', 'RAD'), 1);
+  assert.equal(evaluateScientificExpression('5! + 2^3', 'DEG'), 128);
+  assert.equal(evaluateScientificExpression('1.5e3 / 3', 'DEG'), 500);
+  assert.throws(() => evaluateScientificExpression('10 / 0'));
+  assert.throws(() => evaluateScientificExpression('process.exit()'));
+});
+
+test('Science: bases numéricas BigInt, geometria, resistores, ondas, pressão e energia', () => {
+  const b = convertBase('FFFFFFFFFFFFFFFF', 16);
+  assert.equal(b.dec, '18446744073709551615');
+  assert.equal(calcGeometry('square', { a: 5 }).area, 25);
+  assert.equal(calcGeometry('cube', { a: 3 }).volume, 27);
+  const r4 = decodeResistor({ bands: 4, d1: 'brown', d2: 'black', mult: 'red', tol: 'gold' });
+  assert.equal(r4.ohms, 1000);
+  assert.equal(r4.formatted, '1 kΩ');
+  const w = calcWave({ mode: 'freq', value: 100, unit: 'MHz', velocityMs: 300000000 });
+  assert.equal(w.wavelengthM, 3);
+  assert.ok(Math.abs(convertPressure(1, 'atm', 'kPa') - 101.325) < 0.001);
+  assert.equal(convertEnergy(1, 'kWh', 'kJ'), 3600);
+});
+
+test('Conversores expandidos (Área, Volume, TiB) e Produtividade (Contagem Regressiva)', () => {
+  assert.equal(convertUnit('area', 1, 'ha', 'm2'), 10000);
+  assert.equal(convertUnit('volume', 1, 'm3', 'L'), 1000);
+  assert.equal(convertUnit('storage', 1, 'TiB', 'GiB'), 1024);
+  const future = calcEventCountdown('2026-12-10T12:00:00Z', new Date('2026-12-08T12:00:00Z'));
+  assert.equal(future.isPast, false);
+  assert.equal(future.days, 2);
+  const past = calcEventCountdown('2026-12-01T12:00:00Z', new Date('2026-12-08T12:00:00Z'));
+  assert.equal(past.isPast, true);
+});
+
+test('i18n: paridade completa PT-BR <-> EN-US, formatação regional e fusos localizados', () => {
+  const audit = auditTranslations();
+  assert.ok(audit.ptCount > 100);
+  assert.equal(audit.ptCount, audit.enCount);
+  assert.deepEqual(audit.missingInEn, []);
+  assert.deepEqual(audit.missingInPt, []);
+
+  setLocale('pt-BR');
+  assert.equal(t('nav.home'), 'Início');
+  assert.equal(formatNumber(1234.56, 2), '1.234,56');
+
+  setLocale('en-US');
+  assert.equal(t('nav.home'), 'Home');
+  assert.equal(formatNumber(1234.56, 2), '1,234.56');
+  const spEn = getZoneSnapshot('America/Sao_Paulo', new Date('2026-07-15T15:00:00Z'), 'America/Sao_Paulo', 'en-US');
+  assert.ok(spEn.timeZoneName && spEn.timeZoneName.includes('Brasilia'));
+  assert.ok(/AM|PM/.test(spEn.timeStr));
+
+  // Restore default
+  setLocale('pt-BR');
+});
+
+test('Colors Pastel & Ordenação Alfabética: 500 principais + 90 pastel = 590 HEX únicos e A-Z em pt-BR e en-US', () => {
+  assert.equal(COLOR_LIBRARY.length, 500);
+  assert.equal(PASTEL_FAMILIES.length, 18);
+  assert.equal(PASTEL_LIBRARY.length, 90);
+  assert.equal(ALL_COLORS_LIBRARY.length, 590);
+
+  const uniqueAll = new Set(ALL_COLORS_LIBRARY.map((c) => c.hex));
+  assert.equal(uniqueAll.size, 590);
+
+  for (const c of PASTEL_LIBRARY) {
+    assert.match(c.hex, /^#[0-9A-F]{6}$/);
+    assert.ok(c.oklch.L >= 0.78, `Pastel L muito baixo: ${c.name} (${c.oklch.L})`);
+    assert.ok(c.oklch.C <= 0.10, `Pastel C muito alto: ${c.name} (${c.oklch.C})`);
+  }
+
+  const sortedPt = getSortedFamilies(COLOR_FAMILIES, 'pt-BR').map((f) => getFamilyDisplayName(f.family, 'pt-BR'));
+  assert.equal(sortedPt.length, 50);
+  assert.equal(sortedPt[0], 'Amarelo');
+  assert.equal(sortedPt[1], 'Âmbar');
+  assert.equal(sortedPt[sortedPt.length - 1], 'Violeta');
+
+  const sortedEn = getSortedFamilies(COLOR_FAMILIES, 'en-US').map((f) => getFamilyDisplayName(f.family, 'en-US'));
+  assert.equal(sortedEn.length, 50);
+  assert.equal(sortedEn[0], 'Amber');
+  assert.equal(sortedEn[sortedEn.length - 1], 'Yellow');
+});
+
+test('Segurança Frontend: zero uso de eval() ou Function() em todos os arquivos js/', () => {
+  function walk(dir) {
+    const out = [];
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = `${dir}/${entry.name}`;
+      if (entry.isDirectory()) out.push(...walk(full));
+      else if (entry.name.endsWith('.js')) out.push(full);
+    }
+    return out;
+  }
+  const files = walk('d:/Projetos/Meridian/js');
+  assert.ok(files.length >= 25);
+  for (const file of files) {
+    const content = fs.readFileSync(file, 'utf8');
+    assert.equal(/\beval\s*\(/.test(content), false, `eval() encontrado em ${file}`);
+    assert.equal(/\b(?:new\s+)?Function\s*\(/.test(content), false, `Function() encontrado em ${file}`);
+  }
+});
+
+console.log(`\nTotal passed: ${passed}`);

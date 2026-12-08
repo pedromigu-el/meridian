@@ -1,0 +1,454 @@
+// MERIDIAN Main Application Bootstrap
+import { CATEGORIES, TOOLS, getToolById, getCategoryById } from './core/registry.js';
+import { ICONS } from './core/icons.js';
+import { storage } from './core/storage.js';
+import { escapeHtml, normalizeText, showToast } from './core/utils.js';
+import { initLocale, setLocale, getLocale, subscribeLocale, t, localizeDOM } from './core/i18n.js';
+
+// Lazy-loaded module cache (carrega cada módulo sob demanda para inicialização ultrarrápida)
+const loadedModules = new Map();
+let activeCleanup = null;
+
+async function loadModule(key, importer) {
+  if (!loadedModules.has(key)) {
+    loadedModules.set(key, await importer());
+  }
+  return loadedModules.get(key);
+}
+
+const mainEl = document.getElementById('app-main');
+const sidebarNav = document.getElementById('sidebar-nav');
+const sidebar = document.getElementById('sidebar');
+const backdrop = document.getElementById('sidebar-backdrop');
+const searchInput = document.getElementById('global-search');
+const searchDropdown = document.getElementById('search-results-dropdown');
+const favCountBadge = document.getElementById('fav-count-badge');
+
+// Theme
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  document.getElementById('theme-icon-sun')?.classList.toggle('hidden', theme === 'dark');
+  document.getElementById('theme-icon-moon')?.classList.toggle('hidden', theme === 'light');
+}
+
+applyTheme(storage.getTheme());
+initLocale(storage.getLocale());
+
+const langTopbar = document.getElementById('lang-select-topbar');
+const langModal = document.getElementById('lang-select-modal');
+
+function applyStaticTranslations() {
+  const loc = getLocale();
+  if (langTopbar) langTopbar.value = loc;
+  if (langModal) langModal.value = loc;
+
+  const tagline = document.querySelector('.brand-tagline');
+  if (tagline) tagline.textContent = t('app.tagline');
+  const offlineSpan = document.querySelector('.offline-indicator span:last-child');
+  if (offlineSpan) offlineSpan.textContent = t('app.offlineReady');
+  const settingsBtnSpan = document.querySelector('#open-settings-btn span');
+  if (settingsBtnSpan) settingsBtnSpan.textContent = t('app.dataBackup');
+  if (searchInput) {
+    searchInput.placeholder = t('app.searchPlaceholder');
+    searchInput.setAttribute('aria-label', t('app.searchAria'));
+  }
+  const modalTitle = document.getElementById('settings-modal-title');
+  if (modalTitle) modalTitle.textContent = t('settings.title');
+  const langLabel = document.getElementById('settings-lang-label');
+  if (langLabel) langLabel.textContent = t('settings.language');
+  const descEl = document.getElementById('settings-desc');
+  if (descEl) descEl.textContent = t('settings.desc');
+  const expBtn = document.getElementById('export-json-btn');
+  if (expBtn) expBtn.textContent = t('settings.exportBtn');
+  const clearBtn = document.getElementById('clear-history-btn');
+  if (clearBtn) clearBtn.textContent = t('settings.clearHistoryBtn');
+}
+
+function handleLocaleChange(nextLocale) {
+  storage.setLocale(nextLocale);
+  setLocale(nextLocale);
+}
+
+langTopbar?.addEventListener('change', (e) => handleLocaleChange(e.target.value));
+langModal?.addEventListener('change', (e) => handleLocaleChange(e.target.value));
+
+subscribeLocale(() => {
+  applyStaticTranslations();
+  route();
+});
+applyStaticTranslations();
+
+document.getElementById('theme-toggle-btn')?.addEventListener('click', () => {
+  const next = storage.getTheme() === 'dark' ? 'light' : 'dark';
+  storage.setTheme(next);
+  applyTheme(next);
+});
+
+// Mobile Sidebar Drawer
+function closeSidebar() {
+  sidebar?.classList.remove('open');
+  backdrop?.classList.remove('visible');
+}
+
+document.getElementById('sidebar-toggle-btn')?.addEventListener('click', () => {
+  sidebar?.classList.add('open');
+  backdrop?.classList.add('visible');
+});
+document.getElementById('sidebar-close-btn')?.addEventListener('click', closeSidebar);
+backdrop?.addEventListener('click', closeSidebar);
+
+// Sidebar Navigation
+function renderSidebar(activeCategory) {
+  sidebarNav.innerHTML = `
+    <div class="nav-section-label">${escapeHtml(t('app.navSection'))}</div>
+    ${CATEGORIES.map((c) => `
+      <a href="#/${c.id}" class="nav-item ${c.id === activeCategory ? 'active' : ''}">
+        ${ICONS[c.icon] || ''}
+        <span>${escapeHtml(t(`nav.${c.id}`))}</span>
+        ${c.badge ? `<span class="nav-badge">${escapeHtml(c.badge)}</span>` : ''}
+      </a>
+    `).join('')}
+  `;
+}
+
+function updateFavBadge() {
+  const count = storage.getFavorites().length;
+  if (favCountBadge) {
+    favCountBadge.textContent = count;
+    favCountBadge.classList.toggle('hidden', count === 0);
+  }
+}
+
+storage.subscribe(() => {
+  updateFavBadge();
+});
+updateFavBadge();
+
+// Tool Card Renderer
+function buildToolCardHtml(tool) {
+  const isFav = storage.isFavorite(tool.id);
+  const cat = getCategoryById(tool.category);
+  const route = tool.sub ? `#/${tool.category}/${tool.sub}` : `#/${tool.category}`;
+  return `
+    <article class="tool-card" data-route="${route}" data-tool-id="${tool.id}">
+      <div class="tool-card-top">
+        <span class="tool-icon">${ICONS[cat?.icon || 'bolt']}</span>
+        <button type="button" class="fav-toggle-btn ${isFav ? 'is-fav' : ''}" data-fav-id="${tool.id}" aria-label="Alternar favorito" title="Favoritar">
+          ${ICONS.star}
+        </button>
+      </div>
+      <h3 class="tool-card-title">${escapeHtml(tool.name)}</h3>
+      <p class="tool-card-desc">${escapeHtml(tool.desc)}</p>
+      <div class="tool-card-footer">
+        <span>${escapeHtml(t(`nav.${tool.category}`))}</span>
+        <span>${escapeHtml(t('home.open'))}</span>
+      </div>
+    </article>
+  `;
+}
+
+function bindCardEvents(root) {
+  root.querySelectorAll('.fav-toggle-btn').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const id = btn.dataset.favId;
+      const nowFav = storage.toggleFavorite(id);
+      btn.classList.toggle('is-fav', nowFav);
+      showToast(nowFav ? 'Adicionado aos favoritos.' : 'Removido dos favoritos.', 'info');
+    });
+  });
+
+  root.querySelectorAll('.tool-card').forEach((card) => {
+    card.addEventListener('click', () => {
+      window.location.hash = card.dataset.route;
+    });
+  });
+}
+
+// Home View
+function renderHomeView(container) {
+  const featured = TOOLS.filter((t) => t.featured);
+  const favTools = storage.getFavorites().map(getToolById).filter(Boolean);
+  const history = storage.getHistory().slice(0, 6);
+
+  container.innerHTML = `
+    <section class="hero-banner">
+      <div class="hero-eyebrow">${escapeHtml(t('home.eyebrow'))}</div>
+      <h1 class="hero-title">${escapeHtml(t('home.heroTitle'))}</h1>
+      <p class="hero-desc">${escapeHtml(t('home.heroDesc'))}</p>
+      <div class="form-actions">
+        <a href="#/electrical" class="btn btn-primary">${escapeHtml(t('home.btnElectrical'))}</a>
+        <a href="#/electrical/sizing" class="btn btn-secondary">${escapeHtml(t('home.btnSizing'))}</a>
+        <a href="#/electrical/tables" class="btn btn-secondary">${escapeHtml(t('home.btnTables'))}</a>
+      </div>
+    </section>
+
+    ${favTools.length ? `
+      <div class="section-heading">
+        <h2>${escapeHtml(t('home.yourFavorites'))}</h2>
+        <a href="#/favorites" class="text-sm" style="color:var(--accent);">${escapeHtml(t('home.seeAll'))}</a>
+      </div>
+      <div class="card-grid">${favTools.slice(0, 4).map(buildToolCardHtml).join('')}</div>
+    ` : ''}
+
+    <div class="section-heading">
+      <h2>${escapeHtml(t('home.featuredTools'))}</h2>
+    </div>
+    <div class="card-grid">${featured.map(buildToolCardHtml).join('')}</div>
+
+    <div class="section-heading">
+      <h2>${escapeHtml(t('home.availableCategories'))}</h2>
+    </div>
+    <div class="card-grid">
+      ${CATEGORIES.filter((c) => c.id !== 'home' && c.id !== 'favorites').map((c) => `
+        <a href="#/${c.id}" class="tool-card">
+          <div class="tool-card-top">
+            <span class="tool-icon">${ICONS[c.icon]}</span>
+            ${c.badge ? `<span class="badge badge-reference">${escapeHtml(c.badge)}</span>` : ''}
+          </div>
+          <h3 class="tool-card-title">${escapeHtml(t(`nav.${c.id}`))}</h3>
+          <p class="tool-card-desc">${escapeHtml(t(`catDesc.${c.id}`))}</p>
+          <div class="tool-card-footer"><span>${escapeHtml(t('home.exploreCategory'))}</span><span>→</span></div>
+        </a>
+      `).join('')}
+    </div>
+
+    ${history.length ? `
+      <div class="section-heading">
+        <h2>${escapeHtml(t('home.recentHistory'))}</h2>
+      </div>
+      <div class="history-list">
+        ${history.map((h) => {
+          const tool = getToolById(h.toolId);
+          const route = tool ? (tool.sub ? `#/${tool.category}/${tool.sub}` : `#/${tool.category}`) : '#/home';
+          return `
+            <a href="${route}" class="history-item">
+              <div>
+                <strong>${escapeHtml(tool?.name || h.toolId)}</strong>
+                <div class="text-xs text-secondary">${escapeHtml(h.summary)}</div>
+              </div>
+              <span class="text-xs text-muted mono">${new Date(h.timestamp).toLocaleTimeString(getLocale(), { hour: '2-digit', minute: '2-digit' })}</span>
+            </a>
+          `;
+        }).join('')}
+      </div>
+    ` : ''}
+  `;
+
+  bindCardEvents(container);
+}
+
+// Favorites View
+function renderFavoritesView(container) {
+  const favTools = storage.getFavorites().map(getToolById).filter(Boolean);
+  container.innerHTML = `
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">${escapeHtml(t('nav.favorites'))}</h1>
+        <p class="page-subtitle">${escapeHtml(t('catDesc.favorites'))}</p>
+      </div>
+    </div>
+    ${favTools.length
+      ? `<div class="card-grid">${favTools.map(buildToolCardHtml).join('')}</div>`
+      : `<div class="panel text-secondary">${escapeHtml(t('home.noFavorites'))}</div>`
+    }
+  `;
+  bindCardEvents(container);
+}
+
+// Global Search
+function performSearch(query) {
+  const q = normalizeText(query.trim());
+  if (!q) {
+    searchDropdown.classList.add('hidden');
+    return;
+  }
+  const matches = TOOLS.filter((t) => {
+    const cat = getCategoryById(t.category);
+    const haystack = normalizeText([t.name, t.desc, cat?.name || '', ...(t.keywords || [])].join(' '));
+    return haystack.includes(q);
+  }).slice(0, 8);
+
+  if (!matches.length) {
+    searchDropdown.innerHTML = `<div class="search-result-item"><span class="text-secondary">Nenhuma ferramenta encontrada para "${escapeHtml(query)}".</span></div>`;
+  } else {
+    searchDropdown.innerHTML = matches.map((t) => {
+      const cat = getCategoryById(t.category);
+      const route = t.sub ? `#/${t.category}/${t.sub}` : `#/${t.category}`;
+      return `
+        <div class="search-result-item" data-route="${route}">
+          <div>
+            <div class="search-result-title">${escapeHtml(t.name)}</div>
+            <div class="search-result-meta">${escapeHtml(t.desc)}</div>
+          </div>
+          <span class="badge badge-didactic">${escapeHtml(cat?.name || '')}</span>
+        </div>
+      `;
+    }).join('');
+    searchDropdown.querySelectorAll('[data-route]').forEach((item) => {
+      item.addEventListener('click', () => {
+        window.location.hash = item.dataset.route;
+        searchInput.value = '';
+        searchDropdown.classList.add('hidden');
+      });
+    });
+  }
+  searchDropdown.classList.remove('hidden');
+}
+
+searchInput?.addEventListener('input', (e) => performSearch(e.target.value));
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.global-search-wrap')) {
+    searchDropdown?.classList.add('hidden');
+  }
+});
+
+// Keyboard shortcuts
+document.addEventListener('keydown', (e) => {
+  if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+    e.preventDefault();
+    searchInput?.focus();
+  } else if (e.key === 'Escape') {
+    searchDropdown?.classList.add('hidden');
+    document.getElementById('settings-modal')?.classList.add('hidden');
+    closeSidebar();
+  }
+});
+
+// Settings Modal (Export / Import JSON)
+const settingsModal = document.getElementById('settings-modal');
+document.getElementById('open-settings-btn')?.addEventListener('click', () => {
+  settingsModal?.classList.remove('hidden');
+  closeSidebar();
+});
+document.getElementById('close-settings-btn')?.addEventListener('click', () => {
+  settingsModal?.classList.add('hidden');
+});
+
+document.getElementById('export-json-btn')?.addEventListener('click', () => {
+  const blob = new Blob([storage.exportJSON()], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `meridian-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast('Configurações exportadas em JSON.', 'success');
+});
+
+document.getElementById('import-json-input')?.addEventListener('change', (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const next = storage.importJSON(reader.result);
+      applyTheme(next.theme);
+      route();
+      showToast('Configurações importadas com sucesso.', 'success');
+      settingsModal?.classList.add('hidden');
+    } catch (err) {
+      showToast(err.message || 'Erro ao importar JSON.', 'error');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+document.getElementById('clear-history-btn')?.addEventListener('click', () => {
+  storage.clearHistory();
+  showToast('Histórico limpo.', 'info');
+  if ((window.location.hash || '#/home').startsWith('#/home')) route();
+});
+
+// Router (Lazy-loading de módulos com proteção contra race conditions)
+let routeToken = 0;
+async function route() {
+  const token = ++routeToken;
+  if (typeof activeCleanup === 'function') {
+    activeCleanup();
+    activeCleanup = null;
+  }
+  closeSidebar();
+
+  const hash = (window.location.hash || '#/home').replace(/^#\/?/, '');
+  const [category, sub] = hash.split('/');
+  const activeCat = CATEGORIES.some((c) => c.id === category) ? category : 'home';
+
+  renderSidebar(activeCat);
+
+  try {
+    if (activeCat === 'home') {
+      renderHomeView(mainEl);
+    } else if (activeCat === 'favorites') {
+      renderFavoritesView(mainEl);
+    } else if (activeCat === 'electrical') {
+      const m = await loadModule('electrical', () => import('./modules/electrical/ui.js'));
+      if (token !== routeToken) return;
+      m.renderElectricalModule(mainEl, sub || 'calculators');
+    } else if (activeCat === 'science') {
+      const m = await loadModule('science', () => import('./modules/science/ui.js'));
+      if (token !== routeToken) return;
+      m.renderScienceModule(mainEl, sub || 'scientific');
+    } else if (activeCat === 'world') {
+      const m = await loadModule('world', () => import('./modules/world/ui.js'));
+      if (token !== routeToken) return;
+      activeCleanup = m.cleanupWorldTimers;
+      m.renderWorldModule(mainEl, sub || 'clock');
+    } else if (activeCat === 'colors') {
+      const m = await loadModule('colors', () => import('./modules/colors/ui.js'));
+      if (token !== routeToken) return;
+      m.renderColorsModule(mainEl, sub || 'library');
+    } else if (activeCat === 'security') {
+      const m = await loadModule('security', () => import('./modules/security/ui.js'));
+      if (token !== routeToken) return;
+      m.renderSecurityModule(mainEl);
+    } else if (activeCat === 'digital') {
+      const m = await loadModule('digital', () => import('./modules/digital/ui.js'));
+      if (token !== routeToken) return;
+      m.renderDigitalModule(mainEl, sub || 'qrcode');
+    } else if (activeCat === 'general') {
+      const m = await loadModule('general', () => import('./modules/general/ui.js'));
+      if (token !== routeToken) return;
+      m.renderGeneralModule(mainEl);
+    } else if (activeCat === 'converters') {
+      const m = await loadModule('converters', () => import('./modules/converters/ui.js'));
+      if (token !== routeToken) return;
+      m.renderConvertersModule(mainEl);
+    } else if (activeCat === 'text') {
+      const m = await loadModule('text', () => import('./modules/text/ui.js'));
+      if (token !== routeToken) return;
+      m.renderTextModule(mainEl);
+    } else if (activeCat === 'productivity') {
+      const m = await loadModule('productivity', () => import('./modules/productivity/ui.js'));
+      if (token !== routeToken) return;
+      activeCleanup = m.cleanupProductivityTimers;
+      m.renderProductivityModule(mainEl);
+    } else if (activeCat === 'image') {
+      const m = await loadModule('image', () => import('./modules/image/ui.js'));
+      if (token !== routeToken) return;
+      m.renderImageModule(mainEl);
+    }
+  } catch (err) {
+    mainEl.innerHTML = `<div class="result-box error"><strong>Erro ao carregar módulo:</strong> ${escapeHtml(err.message)}</div>`;
+  }
+
+  mainEl.scrollTop = 0;
+  window.scrollTo(0, 0);
+  localizeDOM(mainEl);
+}
+
+// Observa atualizações dinâmicas (sub-abas, resultados, tabelas) para manter en-US consistente
+let domLocScheduled = false;
+const domObserver = new MutationObserver(() => {
+  if (getLocale() !== 'en-US' || domLocScheduled) return;
+  domLocScheduled = true;
+  requestAnimationFrame(() => {
+    domLocScheduled = false;
+    localizeDOM(mainEl);
+  });
+});
+if (mainEl) domObserver.observe(mainEl, { childList: true, subtree: true });
+
+window.addEventListener('hashchange', route);
+route();

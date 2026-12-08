@@ -1,0 +1,37 @@
+// MERIDIAN Local Passphrase Wordlist (256 palavras distintas, sem acentos, para uso 100% offline)
+// Baseada em substantivos, adjetivos e termos técnicos curtos e memorizáveis.
+
+export const PASSPHRASE_WORDS = [
+  'abaco', 'acero', 'acorde', 'agora', 'aguia', 'alerta', 'alfa', 'alvor',
+  'ambar', 'amplo', 'ancora', 'anel', 'anjo', 'antena', 'apice', 'arco',
+  'arena', 'argila', 'aroma', 'astro', 'ativo', 'atlas', 'atomo', 'aurora',
+  'avela', 'axial', 'azimute', 'balsa', 'bambu', 'barco', 'barra', 'basal',
+  'bateria', 'beira', 'berco', 'beta', 'biela', 'binario', 'bloco', 'bobina',
+  'borda', 'bosque', 'brasa', 'brisa', 'bronze', 'bussola', 'cabine', 'cabo',
+  'cacau', 'cadeia', 'calma', 'campo', 'canal', 'canela', 'canto', 'capa',
+  'carga', 'carta', 'casco', 'cedro', 'celula', 'centro', 'cerne', 'chave',
+  'chuva', 'ciclo', 'cifra', 'cimo', 'cinza', 'circulo', 'claro', 'clima',
+  'cobre', 'codigo', 'cofre', 'colina', 'cometa', 'compasso', 'cone', 'coral',
+  'corda', 'coroa', 'costa', 'cratera', 'cristal', 'cromo', 'cubo', 'cume',
+  'curva', 'dados', 'dardo', 'delta', 'denso', 'disco', 'dobra', 'domo',
+  'duna', 'eco', 'eixo', 'elipse', 'elo', 'energia', 'enigma', 'epoca',
+  'escala', 'escudo', 'esfera', 'espaco', 'espelho', 'espiral', 'estaca', 'estrela',
+  'etapa', 'eter', 'facho', 'faixa', 'farol', 'fase', 'fator', 'fauna',
+  'feixe', 'fenda', 'ferro', 'fibra', 'filtro', 'firma', 'flama', 'flora',
+  'fluxo', 'foco', 'folha', 'fonte', 'forca', 'forma', 'forno', 'foton',
+  'fraga', 'frente', 'frio', 'fruto', 'fuso', 'gama', 'garra', 'gema',
+  'germe', 'gesto', 'giro', 'globo', 'golfo', 'grade', 'grafo', 'grama',
+  'grao', 'gruta', 'guia', 'haste', 'helice', 'helio', 'heroi', 'hertz',
+  'horizonte', 'icone', 'ideia', 'ilha', 'iman', 'impulso', 'indice', 'ion',
+  'iris', 'jade', 'janela', 'jato', 'joia', 'joule', 'junta', 'kelvin',
+  'lago', 'lama', 'lanca', 'laser', 'latao', 'leito', 'lente', 'leque',
+  'leste', 'letra', 'liga', 'limiar', 'linha', 'lirio', 'livro', 'lote',
+  'lumen', 'lunar', 'lupa', 'luz', 'macro', 'magma', 'malha', 'manga',
+  'manto', 'mapa', 'marca', 'mare', 'marfim', 'massa', 'mastro', 'matriz',
+  'medida', 'menta', 'mercurio', 'meta', 'metal', 'metro', 'micro', 'mira',
+  'mito', 'modulo', 'mola', 'molde', 'monte', 'motor', 'muro', 'musgo',
+  'nave', 'neblina', 'neon', 'nervo', 'neve', 'ninho', 'nivel', 'nodo',
+  'norma', 'norte', 'nota', 'nuvem', 'oasis', 'obra', 'oceano', 'octal',
+  'oeste', 'oliva', 'omega', 'onda', 'onix', 'opala', 'orbita', 'ordem',
+  'orvalho', 'ouro', 'oxido', 'padrao', 'painel', 'palco', 'palma', 'pampa'
+];

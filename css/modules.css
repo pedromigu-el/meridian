@@ -1,0 +1,356 @@
+/* MERIDIAN Module-specific Styles */
+
+/* Home Hero */
+.hero-banner {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  margin-bottom: 28px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-banner::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--accent);
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+
+.hero-title {
+  margin: 0 0 8px;
+  font-size: 1.9rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.hero-desc {
+  margin: 0;
+  max-width: 680px;
+  color: var(--text-secondary);
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 26px 0 14px;
+}
+
+.section-heading h2 {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+}
+
+/* Electrical Banner */
+.electrical-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--accent-border);
+  border-left: 5px solid var(--accent);
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+  margin-bottom: 20px;
+}
+
+.electrical-badge {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* Standard Calculator */
+.std-calc {
+  max-width: 360px;
+  margin: 0 auto;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 16px;
+}
+
+.std-calc-display {
+  background: var(--bg-code);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  text-align: right;
+  margin-bottom: 14px;
+  min-height: 76px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.std-calc-expr {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  min-height: 18px;
+}
+
+.std-calc-val {
+  font-family: var(--font-mono);
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  overflow-x: auto;
+}
+
+.std-calc-keys {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.calc-key {
+  height: 48px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.calc-key:hover { background: var(--bg-surface-elevated); }
+.calc-key.op { color: var(--accent); font-weight: 700; }
+.calc-key.eq { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.calc-key.span-2 { grid-column: span 2; }
+
+/* Timer / Stopwatch */
+.clock-display {
+  font-family: var(--font-mono);
+  font-size: clamp(2.2rem, 6vw, 3.4rem);
+  font-weight: 700;
+  text-align: center;
+  padding: 24px 16px;
+  background: var(--bg-code);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  color: var(--accent);
+  letter-spacing: 0.04em;
+}
+
+/* Image Preview & Color Swatch */
+.image-preview-box {
+  margin-top: 16px;
+  padding: 16px;
+  background: var(--bg-code);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  text-align: center;
+}
+
+.image-preview-box img, .image-preview-box canvas {
+  max-width: 100%;
+  max-height: 360px;
+  border-radius: var(--radius-sm);
+}
+
+.color-swatch-large {
+  width: 100%;
+  height: 88px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  margin-bottom: 14px;
+}
+
+/* Technical Table Metadata */
+.table-meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  padding: 12px 14px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  margin-bottom: 12px;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.table-meta-bar strong { color: var(--text-primary); }
+
+/* History list */
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.history-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.history-item:hover { border-color: var(--border-strong); }
+
+/* Steps list in Conductor Sizing */
+.sizing-steps {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sizing-step {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  font-size: 0.86rem;
+}
+
+.sizing-step-status {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sizing-step-status.ok { color: var(--success); }
+.sizing-step-status.warn { color: var(--warning); }
+.sizing-step-status.fail { color: var(--danger); }
+
+/* MERIDIAN World Interactive Map 2.1 */
+.world-map-layout {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 14px;
+  align-items: start;
+}
+
+.world-map-stage {
+  position: relative;
+  background: #0F141B;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  user-select: none;
+  cursor: grab;
+}
+
+.world-map-stage:active { cursor: grabbing; }
+
+.world-map-stage svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.geo-country {
+  fill: #252E3A;
+  stroke: #3B4758;
+  stroke-width: 0.45;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+  transition: fill 120ms ease;
+}
+
+.geo-country:hover {
+  fill: #324052;
+}
+
+.geo-country.selected {
+  fill: var(--accent);
+  stroke: #15191F;
+  stroke-width: 0.9;
+}
+
+.geo-pin { cursor: pointer; }
+.geo-pin-dot {
+  fill: var(--accent);
+  stroke: #15191F;
+  stroke-width: 0.9;
+}
+.geo-pin:hover .geo-pin-dot { fill: #FFFFFF; }
+
+.geo-pin-label {
+  fill: #F4F5F7;
+  font-size: 6.5px;
+  font-weight: 600;
+  pointer-events: none;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+
+.geo-airport { cursor: pointer; }
+.geo-airport-icon {
+  fill: #38BDF8;
+  stroke: #0F141B;
+  stroke-width: 0.9;
+}
+.geo-airport:hover .geo-airport-icon { fill: #FFFFFF; }
+
+.geo-airport-label {
+  fill: #38BDF8;
+  font-family: var(--font-mono);
+  font-size: 6px;
+  font-weight: 700;
+  pointer-events: none;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+}
+
+.map-tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: var(--bg-surface-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--accent-border);
+  padding: 4px 9px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  z-index: 10;
+  box-shadow: var(--shadow-md);
+}
+
+.world-map-panel {
+  padding: 16px;
+}
+
+@media (max-width: 960px) {
+  .world-map-layout {
+    grid-template-columns: 1fr;
+  }
+}
