@@ -8,6 +8,8 @@ export const CATEGORIES = [
   { id: 'colors', name: 'Colors', icon: 'palette', badge: '500', description: 'Biblioteca 500 cores (OKLCH), contraste WCAG, gradientes CSS, harmonias e extrator.' },
   { id: 'security', name: 'Security', icon: 'shield', badge: 'NEW', description: 'Senhas (1–120), frases-senha criptográficas e analisador de força.' },
   { id: 'digital', name: 'Digital Tools', icon: 'code', badge: 'NEW', description: 'QR Code offline, formatador/validador JSON e comparador de textos.' },
+  { id: 'food', name: 'Food', icon: 'food', badge: 'NEW', description: 'Central nutricional offline (120 alimentos TACO/TBCA/USDA), comparador e refeições.' },
+  { id: 'everyday', name: 'Cotidiano', icon: 'everyday', badge: 'NEW', description: 'Descontos e ofertas, culinária, viagens, datas e roleta personalizável.' },
   { id: 'general', name: 'Calculadoras Gerais', icon: 'calculator', description: 'Calculadora padrão, porcentagem, juros compostos e regra de três.' },
   { id: 'converters', name: 'Conversores', icon: 'repeat', description: 'Comprimento, massa, área, volume, temperatura, armazenamento, tempo e velocidade.' },
   { id: 'text', name: 'Ferramentas de Texto', icon: 'text', description: 'Contadores, formatação, limpeza de texto e gerador de senhas.' },
@@ -82,7 +84,19 @@ export const TOOLS = [
   { id: 'sci-res', category: 'science', sub: 'resistor', name: 'Resistores por Código de Cores (4/5/6)', desc: 'Decodifique resistores com visualização SVG das faixas.', keywords: ['resistor', 'codigo de cores', 'ohms', 'faixas'] },
   { id: 'sci-wave', category: 'science', sub: 'waves', name: 'Frequência, Período e Comprimento de Onda', desc: 'Cálculo de f, T e λ com velocidade de propagação configurável.', keywords: ['frequencia', 'periodo', 'onda', 'hertz', 'lambda'] },
   { id: 'sci-press', category: 'science', sub: 'pressure', name: 'Conversor de Pressão', desc: 'Pa, kPa, MPa, bar, mbar, atm, PSI e mmHg.', keywords: ['pressao', 'bar', 'psi', 'atm', 'pascal'] },
-  { id: 'sci-energy', category: 'science', sub: 'energy', name: 'Conversor de Energia', desc: 'J, kJ, Wh, kWh, cal, kcal e BTU.', keywords: ['energia', 'joule', 'kwh', 'caloria', 'btu'] }
+  { id: 'sci-energy', category: 'science', sub: 'energy', name: 'Conversor de Energia', desc: 'J, kJ, Wh, kWh, cal, kcal e BTU.', keywords: ['energia', 'joule', 'kwh', 'caloria', 'btu'] },
+
+  // MERIDIAN Food
+  { id: 'food-library', category: 'food', sub: 'library', name: 'MERIDIAN Food — Biblioteca Nutricional', desc: '120 alimentos (52 frutas + 68 essenciais) por 100g e porção comum (TACO/TBCA/USDA).', keywords: ['alimentos', 'nutricao', 'calorias', 'proteina', 'taco', 'tbca', 'frutas', 'carnes'], featured: true },
+  { id: 'food-compare', category: 'food', sub: 'compare', name: 'Comparador de Alimentos', desc: 'Compare calorias, proteínas, carboidratos, fibras e gorduras entre alimentos.', keywords: ['comparar alimentos', 'nutricao', 'calorias', 'proteinas'] },
+  { id: 'food-meal', category: 'food', sub: 'meal', name: 'Montagem de Refeição', desc: 'Monte refeições, some macros/micros e exporte em CSV ou JSON.', keywords: ['refeicao', 'dieta', 'macros', 'calorias', 'csv', 'json'] },
+
+  // Everyday Tools
+  { id: 'ev-discounts', category: 'everyday', sub: 'discounts', name: 'Calculadora de Descontos e Ofertas', desc: 'Descontos, aumentos, descontos sucessivos e comparador de custo-benefício.', keywords: ['desconto', 'oferta', 'preco', 'economia', 'custo beneficio', 'compras'], featured: true },
+  { id: 'ev-culinary', category: 'everyday', sub: 'culinary', name: 'Conversor Culinário', desc: 'Medidas com densidade real por ingrediente, forno (°C/°F/K) e ajuste de receitas.', keywords: ['culinaria', 'receita', 'xicara', 'colher', 'gramas', 'forno'] },
+  { id: 'ev-travel', category: 'everyday', sub: 'travel', name: 'Calculadora de Viagens', desc: 'Estime litros, combustível, pedágios, custo por passageiro e compare cenários.', keywords: ['viagem', 'combustivel', 'gasolina', 'etanol', 'pedagio', 'km'] },
+  { id: 'ev-dates', category: 'everyday', sub: 'dates', name: 'Calculadora de Datas e Idade (Completa)', desc: 'Idade exata, dias úteis, semanas, horas, dia da semana e anos bissextos.', keywords: ['datas', 'idade', 'dias uteis', 'bissexto', 'calendario'] },
+  { id: 'ev-roulette', category: 'everyday', sub: 'roulette', name: 'Roleta e Sorteador Personalizável', desc: 'Roleta visual CSPRNG, sorteio de números e formação de equipes.', keywords: ['roleta', 'sorteio', 'sorteador', 'equipes', 'aleatorio'], featured: true }
 ];
 
 export function getToolById(id) {

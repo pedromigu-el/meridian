@@ -407,6 +407,14 @@ async function route() {
       const m = await loadModule('digital', () => import('./modules/digital/ui.js'));
       if (token !== routeToken) return;
       m.renderDigitalModule(mainEl, sub || 'qrcode');
+    } else if (activeCat === 'food') {
+      const m = await loadModule('food', () => import('./modules/food/ui.js'));
+      if (token !== routeToken) return;
+      m.renderFoodModule(mainEl, sub || 'library');
+    } else if (activeCat === 'everyday') {
+      const m = await loadModule('everyday', () => import('./modules/everyday/ui.js'));
+      if (token !== routeToken) return;
+      m.renderEverydayModule(mainEl, sub || 'discounts');
     } else if (activeCat === 'general') {
       const m = await loadModule('general', () => import('./modules/general/ui.js'));
       if (token !== routeToken) return;

@@ -1,5 +1,13 @@
 // MERIDIAN Automated Mathematical, Technical & Validation Test Suite
 import assert from 'node:assert/strict';
+import {
+  calcDiscount, calcIncrease, calcDiscountBetween, calcSuccessiveDiscounts, compareOffers,
+  convertCulinary, convertOvenTemp, scaleRecipe, calcTrip,
+  calcExactAge, calcDateDiffComplete, isLeapYear, shiftDateComplete,
+  drawWinners, drawNumberRange, formTeams
+} from '../js/modules/everyday/calc.js';
+import { FOOD_CATEGORIES, FOOD_DATABASE, FOOD_REFERENCES } from '../js/data/food-database.js';
+import { scaleFoodNutrients, filterAndSortFoods, sumMealNutrients, mealToCSV } from '../js/modules/food/calc.js';
 
 import {
   calcOhm,
@@ -461,6 +469,101 @@ test('Segurança Frontend: zero uso de eval() ou Function() em todos os arquivos
     assert.equal(/\beval\s*\(/.test(content), false, `eval() encontrado em ${file}`);
     assert.equal(/\b(?:new\s+)?Function\s*\(/.test(content), false, `Function() encontrado em ${file}`);
   }
+});
+
+test('Everyday: descontos, aumentos, descontos sucessivos e comparador de ofertas', () => {
+  const d = calcDiscount(200, 15);
+  assert.equal(d.finalPrice, 170);
+  assert.equal(d.saved, 30);
+  assert.equal(calcIncrease(100, 20).finalPrice, 120);
+  assert.equal(calcDiscountBetween(100, 75).percent, 25);
+  const succ = calcSuccessiveDiscounts(100, [10, 10]);
+  assert.equal(succ.finalPrice, 81);
+  assert.equal(succ.effectivePercent, 19);
+
+  const cmp = compareOffers([
+    { name: 'Produto A', price: 12.9, quantity: 500, unit: 'g' },
+    { name: 'Produto B', price: 17.5, quantity: 750, unit: 'g' }
+  ]);
+  assert.equal(cmp.best.name, 'Produto B');
+  assert.equal(cmp.best.pricePerRef, 2.33);
+});
+
+test('Everyday: conversor culinário com densidade real, forno e escala de receitas', () => {
+  assert.throws(() => convertCulinary(100, 'g', 'ml', ''));
+  const flour = convertCulinary(1, 'cup', 'g', 'wheat_flour');
+  assert.equal(flour.usedDensity, true);
+  assert.ok(flour.value > 120 && flour.value < 135);
+  const oven = convertOvenTemp(180, 'C');
+  assert.equal(oven.F, 356);
+  const scaled = scaleRecipe([{ qty: 200, unit: 'g', name: 'Farinha' }], 4, 10);
+  assert.equal(scaled.items[0].scaledQty, 500);
+});
+
+test('Everyday: calculadora de viagens (litros, total, passageiro e km)', () => {
+  const trip = calcTrip({ distanceKm: 250, consumptionKmL: 10, fuelPrice: 6, passengers: 4, tolls: 50, parking: 0, otherCosts: 0 });
+  assert.equal(trip.liters, 25);
+  assert.equal(trip.fuelCost, 150);
+  assert.equal(trip.totalCost, 200);
+  assert.equal(trip.costPerPassenger, 50);
+  assert.equal(trip.costPerKm, 0.8);
+});
+
+test('Everyday: datas e idade (idade exata, dias úteis, bissexto e deslocamento)', () => {
+  const age = calcExactAge('2000-05-15', '2026-05-15');
+  assert.equal(age.years, 26);
+  assert.equal(age.months, 0);
+  assert.equal(age.days, 0);
+  const diff = calcDateDiffComplete('2026-12-07', '2026-12-11');
+  assert.equal(diff.totalDays, 4);
+  assert.equal(diff.businessDays, 5);
+  assert.equal(isLeapYear(2024), true);
+  assert.equal(isLeapYear(2026), false);
+  assert.equal(shiftDateComplete('2026-12-08', 10).dateISO, '2026-12-18');
+});
+
+test('Everyday: roleta e sorteador CSPRNG (vencedores, números e equipes)', () => {
+  const w = drawWinners(['A', 'B', 'C', 'D'], 3, false);
+  assert.equal(new Set(w).size, 3);
+  const nums = drawNumberRange(1, 10, 5, false);
+  assert.equal(new Set(nums).size, 5);
+  const teams = formTeams(['Ana', 'Bruno', 'Carlos', 'Daniela', 'Eduardo', 'Fernanda'], 2);
+  assert.equal(teams.length, 2);
+  assert.equal(teams[0].members.length, 3);
+  assert.equal(teams[1].members.length, 3);
+});
+
+test('MERIDIAN Food: base >=50 frutas + >=50 outros, 17 categorias, porções, filtros e refeições', () => {
+  assert.equal(FOOD_CATEGORIES.length, 17);
+  assert.ok(FOOD_REFERENCES.length >= 3);
+  const fruits = FOOD_DATABASE.filter((x) => x.category === 'fruits');
+  const others = FOOD_DATABASE.filter((x) => x.category !== 'fruits');
+  assert.ok(fruits.length >= 50, `Esperado >= 50 frutas, encontrado ${fruits.length}`);
+  assert.ok(others.length >= 50, `Esperado >= 50 outros alimentos, encontrado ${others.length}`);
+
+  const ids = new Set(FOOD_DATABASE.map((x) => x.id));
+  assert.equal(ids.size, FOOD_DATABASE.length);
+  for (const item of FOOD_DATABASE) {
+    assert.ok(item.portionGrams > 0, `Porção inválida em ${item.id}`);
+    assert.ok(item.source && item.prep, `Fonte/preparo ausente em ${item.id}`);
+  }
+
+  const banana = FOOD_DATABASE.find((x) => x.id === 'fr-banana-prata');
+  const scaled = scaleFoodNutrients(banana, banana.portionGrams);
+  assert.equal(scaled.grams, 65);
+  assert.equal(scaled.macros.kcal, 63.7);
+
+  const beefList = filterAndSortFoods(FOOD_DATABASE, { category: 'beef', sortBy: 'protein-desc' });
+  assert.ok(beefList.length >= 10);
+  assert.ok(beefList[0].per100g.protein >= beefList[beefList.length - 1].per100g.protein);
+
+  const chicken = FOOD_DATABASE.find((x) => x.id === 'ch-peito-grelhado');
+  const meal = [{ food: banana, grams: 100 }, { food: chicken, grams: 100 }];
+  const totals = sumMealNutrients(meal);
+  assert.equal(totals.kcal, 257);
+  assert.equal(totals.protein, 33.3);
+  const csv = mealToCSV(meal, totals);
+  assert.ok(csv.includes('Banana-prata') && csv.includes('TOTAL'));
 });
 
 console.log(`\nTotal passed: ${passed}`);
