@@ -1,9 +1,26 @@
-// MERIDIAN 4.0 — Reusable Module Hub (Level 2) & Individual Tool Page Shell (Level 3)
+// MERIDIAN 6.0 — Editorial Bento Module Hubs (Level 2) & Individual Tool Page Shell (Level 3)
 import { escapeHtml } from './utils.js';
 import { t, getLocale } from './i18n.js';
 import { storage } from './storage.js';
 import { getHeroIllustration, getToolIllustration } from './illustrations.js';
 import { getCategoryById, getToolsByCategory, getToolByRoute } from './registry.js';
+
+const MODULE_BADGES = {
+  electrical: ['NBR 5410', 'NR-10', 'SVG Técnico'],
+  science: ['Safe Parser', 'DEG / RAD', 'SI'],
+  world: ['IANA TZDB', '177 Países', 'IATA / ICAO'],
+  colors: ['590 Cores', 'OKLCH', 'WCAG AA/AAA'],
+  security: ['CSPRNG', 'Zero Storage', '0–100 Score'],
+  digital: ['Myers Diff', 'ISO QR', 'JSON'],
+  food: ['TACO / USDA', 'Macros', 'CSV'],
+  everyday: ['CSPRNG', 'Canvas', 'Offline'],
+  mobility: ['EV / Flex', 'A × B', 'Custo/km'],
+  general: ['Alta Precisão', 'Instantâneo'],
+  converters: ['SI & IEC', 'Tempo Real'],
+  text: ['Instantâneo', 'Web Crypto'],
+  productivity: ['Cronômetros', 'Datas Exatas'],
+  image: ['Canvas API', 'PDF 1.4', 'Local']
+};
 
 function pickText(obj, field) {
   const loc = getLocale();
@@ -18,6 +35,7 @@ function getHubUiLabels() {
     return {
       explore: 'Explore tools',
       openTool: 'Open tool',
+      featuredTag: 'Featured',
       backTo: 'Back to',
       home: 'Home',
       related: 'More in this module',
@@ -29,6 +47,7 @@ function getHubUiLabels() {
     return {
       explore: 'Explorar herramientas',
       openTool: 'Abrir herramienta',
+      featuredTag: 'Destacada',
       backTo: 'Volver a',
       home: 'Inicio',
       related: 'Más en este módulo',
@@ -39,6 +58,7 @@ function getHubUiLabels() {
   return {
     explore: 'Explorar ferramentas',
     openTool: 'Abrir ferramenta',
+    featuredTag: 'Destaque',
     backTo: 'Voltar para',
     home: 'Início',
     related: 'Mais neste módulo',
@@ -56,6 +76,7 @@ export function renderModuleHub(container, categoryId, onNavigate) {
   const catName = t(`nav.${categoryId}`) || cat.name;
   const heroTitle = pickText(cat, 'heroTitle') || catName;
   const heroDesc = pickText(cat, 'heroDesc') || '';
+  const specs = MODULE_BADGES[categoryId] || ['100% Offline'];
 
   // Group tools if any tool defines a group
   const hasGroups = tools.some((tl) => Boolean(tl.group));
@@ -76,33 +97,42 @@ export function renderModuleHub(container, categoryId, onNavigate) {
     groups.push({ key: 'all', label: '', items: tools });
   }
 
-  const renderCard = (tl) => {
+  const renderCard = (tl, isFeatured = false) => {
     const isFav = storage.isFavorite(tl.id);
     const title = pickText(tl, 'name');
     const desc = pickText(tl, 'desc');
     const badge = pickText(tl, 'groupLabel') || catName;
     const illus = getToolIllustration(tl.illustration || categoryId);
     return `
-      <article class="hub-tool-card" data-route="${escapeHtml(tl.route)}" tabindex="0" role="button" aria-label="${escapeHtml(title)}">
+      <article class="hub-tool-card ${isFeatured ? 'hub-card-featured' : ''}" data-route="${escapeHtml(tl.route)}" tabindex="0" role="button" aria-label="${escapeHtml(title)}">
         <div class="hub-card-visual">
-          ${illus}
+          <div class="hub-card-grid-bg" aria-hidden="true"></div>
+          <div class="hub-card-glow" aria-hidden="true"></div>
+          <div class="hub-card-illus-wrap">${illus}</div>
+          ${isFeatured ? `<span class="hub-featured-pill">${escapeHtml(ui.featuredTag)}</span>` : ''}
           <button type="button" class="hub-fav-btn ${isFav ? 'active' : ''}" data-fav="${escapeHtml(tl.id)}" aria-label="${escapeHtml(ui.favorite)}" title="${escapeHtml(ui.favorite)}">
             ${isFav ? '★' : '☆'}
           </button>
         </div>
         <div class="hub-card-body">
-          <span class="hub-card-eyebrow">${escapeHtml(badge)}</span>
+          <div class="hub-card-top-meta">
+            <span class="hub-card-eyebrow">${escapeHtml(badge)}</span>
+          </div>
           <h3 class="hub-card-title">${escapeHtml(title)}</h3>
           <p class="hub-card-desc">${escapeHtml(desc)}</p>
-          <span class="hub-card-cta">${escapeHtml(ui.openTool)} <span aria-hidden="true">→</span></span>
+          <div class="hub-card-footer">
+            <span class="hub-card-cta">${escapeHtml(ui.openTool)} <span class="hub-cta-arrow" aria-hidden="true">→</span></span>
+          </div>
         </div>
       </article>
     `;
   };
 
   container.innerHTML = `
-    <div class="module-hub-view">
+    <div class="module-hub-view" data-module="${escapeHtml(categoryId)}">
       <section class="module-hero">
+        <div class="module-hero-bg-grid" aria-hidden="true"></div>
+        <div class="module-hero-glow" aria-hidden="true"></div>
         <div class="module-hero-copy">
           <div class="module-hero-meta">
             <span class="module-hero-eyebrow">${escapeHtml(catName)}</span>
@@ -110,23 +140,33 @@ export function renderModuleHub(container, categoryId, onNavigate) {
           </div>
           <h1 class="module-hero-title">${escapeHtml(heroTitle)}</h1>
           <p class="module-hero-desc">${escapeHtml(heroDesc)}</p>
+          <div class="module-hero-specs">
+            ${specs.map((sp) => `<span class="module-spec-pill">${escapeHtml(sp)}</span>`).join('')}
+          </div>
           <div class="module-hero-actions">
             <button type="button" class="btn btn-primary module-hero-cta" id="hub-explore-btn">
-              ${escapeHtml(ui.explore)}
+              ${escapeHtml(ui.explore)} <span aria-hidden="true">↓</span>
             </button>
           </div>
         </div>
         <div class="module-hero-visual">
-          ${getHeroIllustration(categoryId)}
+          <div class="module-hero-stage">
+            ${getHeroIllustration(categoryId)}
+          </div>
         </div>
       </section>
 
       <div id="hub-catalog" class="hub-catalog">
-        ${groups.map((g) => `
+        ${groups.map((g, gIdx) => `
           <section class="hub-group">
-            ${g.label ? `<h2 class="hub-group-title">${escapeHtml(g.label)}</h2>` : ''}
-            <div class="hub-tools-grid">
-              ${g.items.map(renderCard).join('')}
+            ${g.label ? `
+              <div class="hub-group-head">
+                <h2 class="hub-group-title">${escapeHtml(g.label)}</h2>
+                <span class="hub-group-count">${g.items.length}</span>
+              </div>
+            ` : ''}
+            <div class="hub-tools-grid ${g.items.length === 2 ? 'hub-grid-duo' : ''}">
+              ${g.items.map((tl, i) => renderCard(tl, gIdx === 0 && i === 0 && g.items.length >= 3)).join('')}
             </div>
           </section>
         `).join('')}
@@ -176,7 +216,7 @@ export function renderToolPageShell(container, categoryId, toolSlug, onNavigate)
   const siblings = getToolsByCategory(categoryId).filter((tl) => tl.route !== route).slice(0, 6);
 
   container.innerHTML = `
-    <div class="tool-page-view">
+    <div class="tool-page-view" data-module="${escapeHtml(categoryId)}">
       <nav class="tool-breadcrumb" aria-label="Breadcrumb">
         <a href="#/home" class="crumb-link" data-nav="home">${escapeHtml(ui.home)}</a>
         <span class="crumb-sep" aria-hidden="true">/</span>

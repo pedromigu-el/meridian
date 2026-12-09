@@ -235,6 +235,32 @@ export function renderProfessionalDiffTool(el) {
 
   el.innerHTML = `
     <div class="diff-studio">
+      <!-- Diff Studio Pro Header -->
+      <section class="diff-studio-hero">
+        <div class="diff-studio-hero-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="6" width="18" height="36" rx="4" fill="#15191F" stroke="#F87171" stroke-width="2"/>
+            <rect x="26" y="6" width="18" height="36" rx="4" fill="#15191F" stroke="#34D399" stroke-width="2"/>
+            <line x1="9" y1="15" x2="17" y2="15" stroke="#F87171" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="9" y1="22" x2="15" y2="22" stroke="#A0A7B2" stroke-width="2" stroke-linecap="round"/>
+            <line x1="9" y1="29" x2="17" y2="29" stroke="#F87171" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="31" y1="15" x2="39" y2="15" stroke="#34D399" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="31" y1="22" x2="37" y2="22" stroke="#A0A7B2" stroke-width="2" stroke-linecap="round"/>
+            <line x1="31" y1="29" x2="39" y2="29" stroke="#F5CB45" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="diff-studio-hero-copy">
+          <div class="diff-studio-kicker">MERIDIAN DIFF STUDIO</div>
+          <h2 class="diff-studio-title">${escapeHtml(L.title)}</h2>
+          <p class="diff-studio-sub">${escapeHtml(L.subtitle)}</p>
+        </div>
+        <div class="diff-studio-pills">
+          <span class="diff-cap-pill">Myers / LCS</span>
+          <span class="diff-cap-pill">Inline Diff</span>
+          <span class="diff-cap-pill">TXT &amp; HTML</span>
+        </div>
+      </section>
+
       <!-- Top Action Bar -->
       <div class="diff-toolbar panel">
         <div class="diff-toolbar-left">
@@ -459,7 +485,11 @@ export function renderProfessionalDiffTool(el) {
           <div class="diff-stat rem"><span class="diff-stat-val mono">−${stats.removed}</span><span class="diff-stat-lbl">${escapeHtml(L.statRemoved)}</span></div>
           <div class="diff-stat mod"><span class="diff-stat-val mono">~${stats.modified}</span><span class="diff-stat-lbl">${escapeHtml(L.statModified)}</span></div>
           <div class="diff-stat"><span class="diff-stat-val mono">${stats.equal}</span><span class="diff-stat-lbl">${escapeHtml(L.statEqual)}</span></div>
-          <div class="diff-stat acc"><span class="diff-stat-val mono">${stats.diffPercent}%</span><span class="diff-stat-lbl">${escapeHtml(L.statPercent)}</span></div>
+          <div class="diff-stat acc">
+            <span class="diff-stat-val mono">${stats.diffPercent}%</span>
+            <span class="diff-stat-lbl">${escapeHtml(L.statPercent)}</span>
+            <div class="diff-pct-bar"><div class="diff-pct-fill" style="width:${Math.min(100, stats.diffPercent)}%"></div></div>
+          </div>
         </div>
 
         <div class="diff-results-bar">
