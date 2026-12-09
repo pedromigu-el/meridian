@@ -785,4 +785,62 @@ test('Operação 4: Arquitetura 3 níveis — 14 Module Hubs, 64 rotas individua
   }
 });
 
+test('Operação 5: Diff Profissional — Myers/LCS, intra-linha, opções, XSS, Unicode, textos grandes e exportadores', async () => {
+  const {
+    computeAdvancedDiff,
+    filterRowsWithContext,
+    formatDiffAsText,
+    formatDiffAsHtml
+  } = await import('../js/modules/digital/diff-engine.js');
+
+  // 1. Idênticos e vazios
+  const same = computeAdvancedDiff('linha 1\nlinha 2', 'linha 1\nlinha 2');
+  assert.equal(same.stats.totalChanges, 0);
+  assert.equal(same.stats.diffPercent, 0);
+  const empty = computeAdvancedDiff('', '');
+  assert.equal(empty.stats.totalLines, 0);
+
+  // 2. Adições, remoções e modificações com inline word/char diff
+  const mod = computeAdvancedDiff('const x = 10;\nold line\nkeep', 'const x = 20;\nkeep\nnew line');
+  assert.equal(mod.stats.modified, 1);
+  assert.equal(mod.stats.removed, 1);
+  assert.equal(mod.stats.added, 1);
+  assert.equal(mod.stats.equal, 1);
+  assert.ok(mod.rows[0].leftTokens.some((t) => t.type === 'removed' && t.text === '10'));
+  assert.ok(mod.rows[0].rightTokens.some((t) => t.type === 'added' && t.text === '20'));
+
+  // 3. Opções: case-insensitive, espaços, acentos, CRLF/LF, linhas vazias
+  const optRes = computeAdvancedDiff('  Café  \r\n\r\nOlá Mundo', 'cafe\nola   mundo', {
+    caseSensitive: false,
+    ignoreWhitespace: true,
+    ignoreEmptyLines: true,
+    ignoreLineEndings: true,
+    ignoreAccents: true
+  });
+  assert.equal(optRes.stats.totalChanges, 0);
+
+  // 4. Context filter ("Apenas diferenças")
+  const ctxRows = filterRowsWithContext(
+    computeAdvancedDiff('a\nb\nc\nd\ne\nf\ng', 'a\nb\nc\nX\ne\nf\ng').rows,
+    1
+  );
+  assert.ok(ctxRows.some((r) => r.type === 'separator'));
+  assert.ok(ctxRows.some((r) => r.type === 'modified'));
+
+  // 5. Caracteres especiais / XSS / Unicode / Exportadores TXT e HTML
+  const xss = computeAdvancedDiff('<script>alert(1)</script> 🚀', '<b>safe</b> 🚀');
+  const html = formatDiffAsHtml(xss);
+  assert.equal(html.includes('<script>alert(1)</script>'), false);
+  assert.ok(html.includes('&lt;script&gt;'));
+  const txt = formatDiffAsText(xss, true);
+  assert.ok(txt.includes('MERIDIAN Text Diff Report'));
+
+  // 6. Texto grande (500 linhas) sem travamento
+  const bigA = Array.from({ length: 500 }, (_, i) => `line ${i}`).join('\n');
+  const bigB = Array.from({ length: 500 }, (_, i) => (i === 250 ? 'line 250 edited' : `line ${i}`)).join('\n');
+  const bigRes = computeAdvancedDiff(bigA, bigB);
+  assert.equal(bigRes.stats.modified, 1);
+  assert.equal(bigRes.stats.equal, 499);
+});
+
 console.log(`\nTotal passed: ${passed}`);

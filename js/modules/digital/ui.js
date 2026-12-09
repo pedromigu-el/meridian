@@ -1,6 +1,7 @@
 // MERIDIAN Digital Tools UI (QR Code, JSON Formatter/Validator, Text Diff)
 import { encodeQRMatrix, buildWifiPayload } from './qrcode.js';
-import { validateAndFormatJSON, diffTexts } from './calc.js';
+import { validateAndFormatJSON } from './calc.js';
+import { renderProfessionalDiffTool } from './diff-ui.js';
 import { escapeHtml, copyToClipboard, showToast } from '../../core/utils.js';
 import { t } from '../../core/i18n.js';
 
@@ -36,7 +37,7 @@ export function renderDigitalModule(container, initialSub = 'qrcode', opts = {})
     tabsEl?.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.sub === id));
     if (id === 'qrcode') renderQRTool(subEl);
     else if (id === 'json') renderJSONTool(subEl);
-    else if (id === 'diff') renderDiffTool(subEl);
+    else if (id === 'diff') renderProfessionalDiffTool(subEl);
   }
 
   tabsEl?.addEventListener('click', (e) => {
