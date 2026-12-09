@@ -68,14 +68,11 @@
         </div>
 
         <div class="topbar-actions">
-          <div style="display:inline-flex; align-items:center; gap:6px;">
-            <span id="lang-flag-topbar" aria-hidden="true" style="display:inline-flex; align-items:center;"></span>
-            <select id="lang-select-topbar" class="form-select" aria-label="Idioma / Language" style="width:auto; min-height:38px; padding:4px 10px; font-size:0.84rem;">
-              <option value="pt-BR">🇧🇷 PT-BR</option>
-              <option value="en-US">🇺🇸 EN-US</option>
-              <option value="es-ES">🇪🇸 ES-ES</option>
-            </select>
-          </div>
+          <select id="lang-select-topbar" class="form-select lang-select-with-flag" aria-label="Idioma / Language" style="width:auto; min-height:38px; padding:4px 10px 4px 38px; font-size:0.84rem; background-repeat:no-repeat; background-position:10px center; background-size:20px 14px;">
+            <option value="pt-BR">PT-BR</option>
+            <option value="en-US">EN-US</option>
+            <option value="es-ES">ES-ES</option>
+          </select>
           <a href="#/favorites" class="icon-btn" title="Favoritos" aria-label="Ver favoritos">
             <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
             <span id="fav-count-badge" class="badge-pill hidden">0</span>
@@ -105,14 +102,11 @@
       <div class="modal-body">
         <div class="form-group" style="margin-bottom:16px;">
           <label class="form-label" for="lang-select-modal" id="settings-lang-label">Idioma da Interface</label>
-          <div style="display:flex; align-items:center; gap:8px;">
-            <span id="lang-flag-modal" aria-hidden="true" style="display:inline-flex; align-items:center; flex-shrink:0;"></span>
-            <select id="lang-select-modal" class="form-select">
-              <option value="pt-BR">🇧🇷 PT-BR — Português (Brasil)</option>
-              <option value="en-US">🇺🇸 EN-US — English (United States)</option>
-              <option value="es-ES">🇪🇸 ES-ES — Español (España)</option>
-            </select>
-          </div>
+          <select id="lang-select-modal" class="form-select lang-select-with-flag" style="padding-left:38px; background-repeat:no-repeat; background-position:10px center; background-size:20px 14px;">
+            <option value="pt-BR">PT-BR — Português (Brasil)</option>
+            <option value="en-US">EN-US — English (United States)</option>
+            <option value="es-ES">ES-ES — Español (España)</option>
+          </select>
         </div>
 
         <div class="form-group" style="margin-bottom:14px;">
