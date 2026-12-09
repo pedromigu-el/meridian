@@ -230,8 +230,13 @@ export function renderToolPageShell(container, categoryId, toolSlug, onNavigate)
           <button type="button" class="btn btn-ghost btn-sm tool-back-btn" id="tool-back-btn">
             ← ${escapeHtml(ui.backTo)} ${escapeHtml(catName)}
           </button>
-          <h1 class="tool-page-title">${escapeHtml(toolTitle)}</h1>
-          ${toolDesc ? `<p class="tool-page-desc">${escapeHtml(toolDesc)}</p>` : ''}
+          <div class="tool-page-identity">
+            ${tool ? `<div class="tool-page-emblem" aria-hidden="true">${getToolIllustration(tool.illustration || categoryId)}</div>` : ''}
+            <div>
+              <h1 class="tool-page-title">${escapeHtml(toolTitle)}</h1>
+              ${toolDesc ? `<p class="tool-page-desc">${escapeHtml(toolDesc)}</p>` : ''}
+            </div>
+          </div>
         </div>
         ${tool ? `
           <div class="tool-page-header-right">

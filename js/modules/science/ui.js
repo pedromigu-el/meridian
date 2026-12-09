@@ -305,65 +305,85 @@ function renderBases(el) {
   update();
 }
 
+const GEO_SHAPES = [
+  { id: 'square', dim: '2D', name: 'Quadrado', fields: [{ key: 'a', label: 'Lado (a)', def: 5 }], svg: '<rect x="26" y="26" width="68" height="68" rx="3" fill="rgba(56,189,248,.16)" stroke="#38BDF8" stroke-width="2.5"/><text x="60" y="109" text-anchor="middle" fill="#F5CB45" font-size="11" font-family="monospace">a</text>' },
+  { id: 'rectangle', dim: '2D', name: 'Retângulo', fields: [{ key: 'a', label: 'Base (b)', def: 8 }, { key: 'b', label: 'Altura (h)', def: 4 }], svg: '<rect x="18" y="34" width="84" height="52" rx="3" fill="rgba(56,189,248,.16)" stroke="#38BDF8" stroke-width="2.5"/><text x="60" y="101" text-anchor="middle" fill="#F5CB45" font-size="11" font-family="monospace">b</text><text x="110" y="64" text-anchor="middle" fill="#F5CB45" font-size="11" font-family="monospace">h</text>' },
+  { id: 'triangle', dim: '2D', name: 'Triângulo', fields: [{ key: 'a', label: 'Base (b)', def: 6 }, { key: 'b', label: 'Altura (h)', def: 5 }], svg: '<polygon points="60,22 102,94 18,94" fill="rgba(56,189,248,.16)" stroke="#38BDF8" stroke-width="2.5"/><line x1="60" y1="22" x2="60" y2="94" stroke="#F5CB45" stroke-dasharray="4 3" stroke-width="1.6"/><text x="68" y="64" fill="#F5CB45" font-size="11" font-family="monospace">h</text><text x="60" y="110" text-anchor="middle" fill="#F5CB45" font-size="11" font-family="monospace">b</text>' },
+  { id: 'circle', dim: '2D', name: 'Círculo', fields: [{ key: 'a', label: 'Raio (r)', def: 5 }], svg: '<circle cx="60" cy="60" r="38" fill="rgba(56,189,248,.16)" stroke="#38BDF8" stroke-width="2.5"/><line x1="60" y1="60" x2="98" y2="60" stroke="#F5CB45" stroke-width="2"/><circle cx="60" cy="60" r="3" fill="#F5CB45"/><text x="79" y="53" text-anchor="middle" fill="#F5CB45" font-size="11" font-family="monospace">r</text>' },
+  { id: 'trapezoid', dim: '2D', name: 'Trapézio', fields: [{ key: 'a', label: 'Base Maior (B)', def: 10 }, { key: 'b', label: 'Base Menor (b)', def: 6 }, { key: 'c', label: 'Altura (h)', def: 4 }], svg: '<polygon points="34,32 86,32 104,88 16,88" fill="rgba(56,189,248,.16)" stroke="#38BDF8" stroke-width="2.5"/><text x="60" y="25" text-anchor="middle" fill="#F5CB45" font-size="11" font-family="monospace">b</text><text x="60" y="104" text-anchor="middle" fill="#F5CB45" font-size="11" font-family="monospace">B</text>' },
+  { id: 'rhombus', dim: '2D', name: 'Losango', fields: [{ key: 'a', label: 'Diagonal Maior (D)', def: 10 }, { key: 'b', label: 'Diagonal Menor (d)', def: 6 }], svg: '<polygon points="60,18 98,60 60,102 22,60" fill="rgba(56,189,248,.16)" stroke="#38BDF8" stroke-width="2.5"/><line x1="60" y1="18" x2="60" y2="102" stroke="#F5CB45" stroke-dasharray="3 3"/><line x1="22" y1="60" x2="98" y2="60" stroke="#F5CB45" stroke-dasharray="3 3"/>' },
+  { id: 'cube', dim: '3D', name: 'Cubo', fields: [{ key: 'a', label: 'Aresta (a)', def: 4 }], svg: '<rect x="28" y="42" width="48" height="48" fill="rgba(245,203,69,.14)" stroke="#F5CB45" stroke-width="2.2"/><polygon points="28,42 46,26 94,26 76,42" fill="rgba(56,189,248,.18)" stroke="#38BDF8" stroke-width="2"/><polygon points="76,42 94,26 94,74 76,90" fill="rgba(56,189,248,.1)" stroke="#38BDF8" stroke-width="2"/><text x="52" y="105" text-anchor="middle" fill="#F5CB45" font-size="11" font-family="monospace">a</text>' },
+  { id: 'box', dim: '3D', name: 'Paralelepípedo', fields: [{ key: 'a', label: 'Comprimento (a)', def: 6 }, { key: 'b', label: 'Largura (b)', def: 4 }, { key: 'c', label: 'Altura (c)', def: 3 }], svg: '<rect x="20" y="46" width="60" height="40" fill="rgba(245,203,69,.14)" stroke="#F5CB45" stroke-width="2.2"/><polygon points="20,46 38,30 98,30 80,46" fill="rgba(56,189,248,.18)" stroke="#38BDF8" stroke-width="2"/><polygon points="80,46 98,30 98,70 80,86" fill="rgba(56,189,248,.1)" stroke="#38BDF8" stroke-width="2"/>' },
+  { id: 'cylinder', dim: '3D', name: 'Cilindro', fields: [{ key: 'a', label: 'Raio (r)', def: 3 }, { key: 'b', label: 'Altura (h)', def: 8 }], svg: '<ellipse cx="60" cy="30" rx="28" ry="11" fill="rgba(56,189,248,.22)" stroke="#38BDF8" stroke-width="2.2"/><path d="M32 30 V88 A28 11 0 0 0 88 88 V30" fill="rgba(56,189,248,.12)" stroke="#38BDF8" stroke-width="2.2"/><text x="98" y="64" fill="#F5CB45" font-size="11" font-family="monospace">h</text>' },
+  { id: 'cone', dim: '3D', name: 'Cone', fields: [{ key: 'a', label: 'Raio (r)', def: 3 }, { key: 'b', label: 'Altura (h)', def: 7 }], svg: '<path d="M60 20 L30 86 A30 10 0 0 0 90 86 Z" fill="rgba(56,189,248,.16)" stroke="#38BDF8" stroke-width="2.2"/><ellipse cx="60" cy="86" rx="30" ry="10" fill="rgba(245,203,69,.14)" stroke="#F5CB45" stroke-width="2"/>' },
+  { id: 'sphere', dim: '3D', name: 'Esfera', fields: [{ key: 'a', label: 'Raio (r)', def: 5 }], svg: '<circle cx="60" cy="60" r="38" fill="rgba(56,189,248,.16)" stroke="#38BDF8" stroke-width="2.4"/><ellipse cx="60" cy="60" rx="38" ry="13" fill="none" stroke="#F5CB45" stroke-dasharray="4 3" stroke-width="1.8"/><line x1="60" y1="60" x2="98" y2="60" stroke="#F5CB45" stroke-width="2"/>' },
+  { id: 'pyramid', dim: '3D', name: 'Pirâmide', fields: [{ key: 'a', label: 'Lado da Base (b)', def: 5 }, { key: 'b', label: 'Altura (h)', def: 7 }], svg: '<polygon points="60,18 98,84 60,98 22,84" fill="rgba(56,189,248,.16)" stroke="#38BDF8" stroke-width="2.2"/><line x1="60" y1="18" x2="60" y2="98" stroke="#F5CB45" stroke-width="2"/>' }
+];
+
 function renderGeometry(el) {
+  let activeId = 'circle';
+  let unit = 'cm';
+
   el.innerHTML = `
-    <section class="panel">
-      <h2 style="margin-top:0;">Calculadora Geométrica (Figuras Planas e Sólidos)</h2>
-      <form id="form-geo">
-        <div class="form-grid">
-          <div class="form-group">
-            <label class="form-label" for="geo-shape">Forma Geométrica</label>
-            <select id="geo-shape" class="form-select">
-              <optgroup label="Figuras Planas (2D)">
-                <option value="square">Quadrado (a)</option>
-                <option value="rectangle">Retângulo (b, h)</option>
-                <option value="triangle">Triângulo (b, h)</option>
-                <option value="circle">Círculo (r)</option>
-                <option value="trapezoid">Trapézio (B, b, h)</option>
-                <option value="rhombus">Losango (D, d)</option>
-              </optgroup>
-              <optgroup label="Sólidos Geométricos (3D)">
-                <option value="cube">Cubo (a)</option>
-                <option value="box">Paralelepípedo (a, b, c)</option>
-                <option value="cylinder">Cilindro (r, h)</option>
-                <option value="cone">Cone (r, h)</option>
-                <option value="sphere">Esfera (r)</option>
-                <option value="pyramid">Pirâmide Base Quadrada (b, h)</option>
-              </optgroup>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="geo-a">Dimensão A</label>
-            <input id="geo-a" class="form-input" type="number" step="any" value="5">
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="geo-b">Dimensão B (se aplicável)</label>
-            <input id="geo-b" class="form-input" type="number" step="any" value="3">
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="geo-c">Dimensão C (se aplicável)</label>
-            <input id="geo-c" class="form-input" type="number" step="any" value="2">
-          </div>
+    <section class="panel geo-studio">
+      <div class="geo-studio-head">
+        <div>
+          <h2 style="margin:0;">Calculadora Geométrica Visual (2D &amp; 3D)</h2>
+          <p class="text-sm text-secondary" style="margin:4px 0 0;">Selecione uma figura plana ou sólido geométrico para adaptar automaticamente os campos e o diagrama.</p>
         </div>
-        <div class="form-actions"><button type="submit" class="btn btn-primary">Calcular Geometria</button></div>
-      </form>
-      <div id="res-geo"></div>
+        <div class="form-group" style="min-width:110px; margin:0;">
+          <label class="form-label" for="geo-unit">Unidade</label>
+          <select id="geo-unit" class="form-select">
+            <option value="mm">mm</option>
+            <option value="cm" selected>cm</option>
+            <option value="m">m</option>
+            <option value="in">in</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="geo-shape-grid" id="geo-shape-grid" role="radiogroup" aria-label="Selecionar forma geométrica">
+        ${GEO_SHAPES.map((sh) => `
+          <button type="button" class="geo-shape-card ${sh.id === activeId ? 'active' : ''}" data-shape="${sh.id}">
+            <span class="geo-dim-tag">${sh.dim}</span>
+            <svg viewBox="0 0 120 120" class="geo-mini-svg" aria-hidden="true">${sh.svg}</svg>
+            <span class="geo-shape-name">${sh.name}</span>
+          </button>
+        `).join('')}
+      </div>
+
+      <div class="geo-workspace">
+        <div class="geo-diagram-stage" id="geo-diagram-stage"></div>
+        <form id="form-geo" class="geo-form-col">
+          <div id="geo-dynamic-fields" class="form-grid"></div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Calcular Geometria</button>
+          </div>
+          <div id="res-geo" style="margin-top:14px;"></div>
+        </form>
+      </div>
     </section>
   `;
 
-  el.querySelector('#form-geo').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const resEl = el.querySelector('#res-geo');
+  const gridEl = el.querySelector('#geo-shape-grid');
+  const stageEl = el.querySelector('#geo-diagram-stage');
+  const fieldsEl = el.querySelector('#geo-dynamic-fields');
+  const resEl = el.querySelector('#res-geo');
+  const unitSel = el.querySelector('#geo-unit');
+
+  function calculate() {
+    const shape = GEO_SHAPES.find((s) => s.id === activeId);
+    const params = { a: 0, b: 0, c: 0 };
+    shape.fields.forEach((f) => {
+      const inp = fieldsEl.querySelector(`#geo-in-${f.key}`);
+      if (inp) params[f.key] = inp.value;
+    });
     try {
-      const r = calcGeometry(el.querySelector('#geo-shape').value, {
-        a: el.querySelector('#geo-a').value,
-        b: el.querySelector('#geo-b').value,
-        c: el.querySelector('#geo-c').value
-      });
+      const r = calcGeometry(activeId, params);
       const metrics = [];
-      if (r.area !== undefined) metrics.push({ label: 'Área', value: `${formatNumber(r.area, 4)} u²` });
-      if (r.perimeter !== undefined) metrics.push({ label: 'Perímetro / Circunf.', value: `${formatNumber(r.perimeter, 4)} u` });
-      if (r.volume !== undefined) metrics.push({ label: 'Volume', value: `${formatNumber(r.volume, 4)} u³` });
+      if (r.area !== undefined) metrics.push({ label: shape.dim === '3D' ? 'Área Superficial' : 'Área', value: `${formatNumber(r.area, 4)} ${unit}²` });
+      if (r.perimeter !== undefined) metrics.push({ label: 'Perímetro / Circunf.', value: `${formatNumber(r.perimeter, 4)} ${unit}` });
+      if (r.volume !== undefined) metrics.push({ label: 'Volume', value: `${formatNumber(r.volume, 4)} ${unit}³` });
 
       resEl.innerHTML = `
         <div class="result-box success">
@@ -374,7 +394,45 @@ function renderGeometry(el) {
     } catch (err) {
       resEl.innerHTML = `<div class="result-box error">${escapeHtml(err.message)}</div>`;
     }
+  }
+
+  function mountShape(id) {
+    activeId = id;
+    const shape = GEO_SHAPES.find((s) => s.id === id) || GEO_SHAPES[0];
+    gridEl.querySelectorAll('.geo-shape-card').forEach((b) => b.classList.toggle('active', b.dataset.shape === id));
+
+    stageEl.innerHTML = `
+      <span class="badge badge-didactic">${shape.dim} · ${shape.name}</span>
+      <svg viewBox="0 0 120 120" class="geo-stage-svg" aria-hidden="true">${shape.svg}</svg>
+    `;
+
+    fieldsEl.innerHTML = shape.fields.map((f) => `
+      <div class="form-group">
+        <label class="form-label" for="geo-in-${f.key}">${f.label} <span class="form-unit">${unit}</span></label>
+        <input id="geo-in-${f.key}" class="form-input mono" type="number" step="any" value="${f.def}">
+      </div>
+    `).join('');
+
+    fieldsEl.querySelectorAll('input').forEach((inp) => inp.addEventListener('input', calculate));
+    calculate();
+  }
+
+  gridEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('.geo-shape-card');
+    if (btn) mountShape(btn.dataset.shape);
   });
+
+  unitSel.addEventListener('change', () => {
+    unit = unitSel.value;
+    mountShape(activeId);
+  });
+
+  el.querySelector('#form-geo').addEventListener('submit', (e) => {
+    e.preventDefault();
+    calculate();
+  });
+
+  mountShape(activeId);
 }
 
 function renderResistor(el) {

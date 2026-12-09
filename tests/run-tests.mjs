@@ -843,4 +843,13 @@ test('Operação 5: Diff Profissional — Myers/LCS, intra-linha, opções, XSS,
   assert.equal(bigRes.stats.equal, 499);
 });
 
+test('Operação Global 100%: docs/QUALITY_AUDIT.md cobre todas as 64 rotas individuais e 14 módulos', async () => {
+  const { TOOLS } = await import('../js/core/registry.js');
+  const auditMd = fs.readFileSync('d:/Projetos/Meridian/docs/QUALITY_AUDIT.md', 'utf8');
+  assert.equal(TOOLS.length, 64);
+  for (const tl of TOOLS) {
+    assert.ok(auditMd.includes(`#/${tl.route}`), `Rota ausente em QUALITY_AUDIT.md: #/${tl.route}`);
+  }
+});
+
 console.log(`\nTotal passed: ${passed}`);
