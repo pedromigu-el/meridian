@@ -36,11 +36,22 @@ initLocale(storage.getLocale());
 
 const langTopbar = document.getElementById('lang-select-topbar');
 const langModal = document.getElementById('lang-select-modal');
+const langFlagTopbar = document.getElementById('lang-flag-topbar');
+const langFlagModal = document.getElementById('lang-flag-modal');
+
+const FLAG_SVGS = {
+  'pt-BR': '<svg viewBox="0 0 24 16" width="22" height="15" style="border-radius:2px;display:block;"><rect width="24" height="16" fill="#009B3A"/><polygon points="12,2 21,8 12,14 3,8" fill="#FFDF00"/><circle cx="12" cy="8" r="3.4" fill="#002776"/><path d="M9.1 7.6c1.9-.6 3.9-.3 5.7.7" stroke="#FFFFFF" stroke-width="0.7" fill="none"/></svg>',
+  'en-US': '<svg viewBox="0 0 24 16" width="22" height="15" style="border-radius:2px;display:block;"><rect width="24" height="16" fill="#B22234"/><g fill="#FFFFFF"><rect y="1.6" width="24" height="1.3"/><rect y="4.2" width="24" height="1.3"/><rect y="6.8" width="24" height="1.3"/><rect y="9.4" width="24" height="1.3"/><rect y="12.0" width="24" height="1.3"/><rect y="14.6" width="24" height="1.4"/></g><rect width="10.5" height="8.5" fill="#3C3B6E"/></svg>',
+  'es-ES': '<svg viewBox="0 0 24 16" width="22" height="15" style="border-radius:2px;display:block;"><rect width="24" height="16" fill="#AA151B"/><rect y="4" width="24" height="8" fill="#F1BF00"/><rect x="5" y="6" width="2.4" height="4" rx="0.6" fill="#AA151B"/></svg>'
+};
 
 function applyStaticTranslations() {
   const loc = getLocale();
   if (langTopbar) langTopbar.value = loc;
   if (langModal) langModal.value = loc;
+  const flagSvg = FLAG_SVGS[loc] || FLAG_SVGS['pt-BR'];
+  if (langFlagTopbar) langFlagTopbar.innerHTML = flagSvg;
+  if (langFlagModal) langFlagModal.innerHTML = flagSvg;
 
   const tagline = document.querySelector('.brand-tagline');
   if (tagline) tagline.textContent = t('app.tagline');

@@ -17,6 +17,7 @@ import {
   extractSmartPalette
 } from './calc.js';
 import { hexToRgb, rgbToHex } from '../image/ui.js';
+import { generateAllPalettes, normalizeBaseColor } from './palettes.js';
 import { escapeHtml, normalizeText, copyToClipboard, showToast } from '../../core/utils.js';
 import { t, getLocale } from '../../core/i18n.js';
 
@@ -507,68 +508,325 @@ function renderGradients(el) {
   update();
 }
 
+const PALETTE_FAVS_KEY = 'meridian_v1_palette_favs';
+function getPaletteFavs() {
+  try { return JSON.parse(localStorage.getItem(PALETTE_FAVS_KEY) || '[]'); } catch { return []; }
+}
+function togglePaletteFav(entry) {
+  const list = getPaletteFavs();
+  const exists = list.some((x) => x.key === entry.key);
+  const next = exists ? list.filter((x) => x.key !== entry.key) : [entry, ...list].slice(0, 40);
+  localStorage.setItem(PALETTE_FAVS_KEY, JSON.stringify(next));
+  return !exists;
+}
+
 function renderHarmonies(el) {
+  const locale = getLocale();
+  const L = locale === 'en-US' ? {
+    title: 'Harmonious Palettes',
+    basePicker: 'Base Color',
+    hexLabel: 'HEX',
+    libPick: 'Pick from MERIDIAN Library',
+    libPlaceholder: 'Select a library color...',
+    techTitle: 'Technical Combinations',
+    techSub: 'Harmonies grounded in color theory.',
+    aiTitle: '✦ Smart Inspirations',
+    aiBadge: '✦ AI',
+    aiSub: 'Intelligent combinations to spark new ideas (100% local deterministic engine).',
+    groups: { styles: 'Styles & Moods', nature: 'Nature-Inspired Palettes', functional: 'Functional Combinations' },
+    favsTitle: 'Favorite Palettes',
+    copyPal: 'Copy Palette',
+    preview: 'Preview',
+    previewTitle: 'Compact UI Preview',
+    previewCardTitle: 'Sample Interface Card',
+    previewCardText: 'Typography, hierarchy, and visual balance applied from your selected palette.',
+    previewBtn: 'Primary Action',
+    close: 'Close'
+  } : locale === 'es-ES' ? {
+    title: 'Paletas Armónicas',
+    basePicker: 'Color Base',
+    hexLabel: 'HEX',
+    libPick: 'Elegir de la Biblioteca MERIDIAN',
+    libPlaceholder: 'Selecciona un color de la biblioteca...',
+    techTitle: 'Combinaciones Técnicas',
+    techSub: 'Armonías fundamentadas en la teoría del color.',
+    aiTitle: '✦ Inspiraciones Inteligentes',
+    aiBadge: '✦ IA',
+    aiSub: 'Combinaciones inteligentes para despertar nuevas ideas (motor determinista 100% local).',
+    groups: { styles: 'Estilos y sensaciones', nature: 'Paletas inspiradas en la naturaleza', functional: 'Combinaciones funcionales' },
+    favsTitle: 'Paletas Favoritas',
+    copyPal: 'Copiar Paleta',
+    preview: 'Vista previa',
+    previewTitle: 'Vista Previa Compacta de UI',
+    previewCardTitle: 'Tarjeta de Ejemplo',
+    previewCardText: 'Tipografía, jerarquía y equilibrio visual aplicados desde la paleta seleccionada.',
+    previewBtn: 'Acción Principal',
+    close: 'Cerrar'
+  } : {
+    title: 'Paletas Harmoniosas',
+    basePicker: 'Cor Base',
+    hexLabel: 'HEX',
+    libPick: 'Escolher da Biblioteca MERIDIAN',
+    libPlaceholder: 'Selecione uma cor da biblioteca...',
+    techTitle: 'Combinações Técnicas',
+    techSub: 'Harmonias fundamentadas na teoria das cores.',
+    aiTitle: '✦ Inspirações Inteligentes',
+    aiBadge: '✦ IA',
+    aiSub: 'Combinações inteligentes para despertar novas ideias (motor determinístico 100% local).',
+    groups: { styles: 'Estilos e sensações', nature: 'Paletas inspiradas na natureza', functional: 'Combinações funcionais' },
+    favsTitle: 'Paletas Favoritas',
+    copyPal: 'Copiar Paleta',
+    preview: 'Pré-visualizar',
+    previewTitle: 'Pré-visualização Compacta de UI',
+    previewCardTitle: 'Cartão de Exemplo',
+    previewCardText: 'Tipografia, hierarquia e equilíbrio visual aplicados a partir da paleta selecionada.',
+    previewBtn: 'Ação Principal',
+    close: 'Fechar'
+  };
+
+  const libSampleOptions = COLOR_FAMILIES.map((f) => {
+    const origHex = f.hexes[5];
+    return `<option value="${origHex}">${escapeHtml(getFamilyDisplayName(f.family, locale))} (${origHex})</option>`;
+  }).join('');
+
   el.innerHTML = `
-    <section class="panel">
-      <h2 style="margin-top:0;">Gerador de Paletas Harmoniosas</h2>
+    <section class="panel" style="margin-bottom:18px;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+        <h2 style="margin:0;">${escapeHtml(L.title)}</h2>
+        <span id="hm-base-match" class="badge badge-reference"></span>
+      </div>
       <div class="form-grid">
         <div class="form-group">
-          <label class="form-label" for="hm-picker">Cor Base (Seletor)</label>
-          <input id="hm-picker" class="form-input" type="color" value="#F5CB45" style="padding:4px; height:44px;">
+          <label class="form-label" for="hm-picker">${escapeHtml(L.basePicker)}</label>
+          <input id="hm-picker" class="form-input" type="color" value="#F5CB45" style="padding:4px; height:42px;">
         </div>
         <div class="form-group">
-          <label class="form-label" for="hm-hex">Cor Base (HEX)</label>
+          <label class="form-label" for="hm-hex">${escapeHtml(L.hexLabel)}</label>
           <input id="hm-hex" class="form-input mono" type="text" value="#F5CB45">
         </div>
         <div class="form-group">
-          <label class="form-label" for="hm-type">Harmonia</label>
-          <select id="hm-type" class="form-select">
-            <option value="complementary">Complementar</option>
-            <option value="analogous">Análoga</option>
-            <option value="triadic">Triádica</option>
+          <label class="form-label" for="hm-rgb">RGB (R, G, B)</label>
+          <input id="hm-rgb" class="form-input mono" type="text" value="245, 203, 69" placeholder="245, 203, 69">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="hm-lib">${escapeHtml(L.libPick)}</label>
+          <select id="hm-lib" class="form-select">
+            <option value="">${escapeHtml(L.libPlaceholder)}</option>
+            ${libSampleOptions}
           </select>
         </div>
       </div>
-      <div id="hm-result" style="margin-top:16px;"></div>
+      <div id="hm-err"></div>
     </section>
+
+    <!-- Pré-visualização Compacta -->
+    <section id="hm-preview-panel" class="panel hidden" style="margin-bottom:18px;"></section>
+
+    <!-- Paletas Favoritas -->
+    <section id="hm-favs-panel" class="panel hidden" style="margin-bottom:18px;"></section>
+
+    <!-- Seção 1: Combinações Técnicas -->
+    <div style="margin-bottom:10px;">
+      <h2 style="margin:0;">${escapeHtml(L.techTitle)}</h2>
+      <p class="text-sm text-secondary" style="margin:2px 0 0;">${escapeHtml(L.techSub)}</p>
+    </div>
+    <div id="hm-tech-grid" class="card-grid" style="margin-bottom:28px;"></div>
+
+    <!-- Seção 2: ✦ Inspirações Inteligentes (IA) -->
+    <div style="margin-bottom:12px; display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+      <h2 style="margin:0;">${escapeHtml(L.aiTitle)}</h2>
+      <span class="badge badge-reference" style="font-family:var(--font-mono);">${escapeHtml(L.aiBadge)}</span>
+      <p class="text-sm text-secondary" style="margin:0; width:100%;">${escapeHtml(L.aiSub)}</p>
+    </div>
+    <div id="hm-ai-wrap" style="display:grid; gap:22px;"></div>
   `;
 
   const picker = el.querySelector('#hm-picker');
   const hexIn = el.querySelector('#hm-hex');
-  const typeSel = el.querySelector('#hm-type');
-  const resEl = el.querySelector('#hm-result');
+  const rgbIn = el.querySelector('#hm-rgb');
+  const libSel = el.querySelector('#hm-lib');
+  const matchBadge = el.querySelector('#hm-base-match');
+  const errEl = el.querySelector('#hm-err');
+  const previewPanel = el.querySelector('#hm-preview-panel');
+  const favsPanel = el.querySelector('#hm-favs-panel');
+  const techGrid = el.querySelector('#hm-tech-grid');
+  const aiWrap = el.querySelector('#hm-ai-wrap');
 
-  function update(srcHex) {
-    try {
-      const palette = generateHarmonyPalette(srcHex, typeSel.value);
-      resEl.innerHTML = `
-        <div class="result-header">
-          <span class="result-label">Paleta Gerada (${palette.length} cores)</span>
-          <button type="button" class="btn btn-primary btn-sm copy-all-btn">Copiar Paleta</button>
+  let currentData = null;
+
+  function renderPaletteCard(pal, baseHex, favKeys) {
+    const palKey = `${baseHex}::${pal.id}`;
+    const isFav = favKeys.has(palKey);
+    const wcagHtml = pal.wcag
+      ? `<div class="text-xs mono text-secondary" style="margin-top:6px;">WCAG: ${pal.wcag.bgTextContrast.ratio}:1 (${pal.wcag.bgTextContrast.aaaNormal ? 'AAA' : pal.wcag.bgTextContrast.aaNormal ? 'AA' : 'Baixo'})</div>`
+      : '';
+
+    return `
+      <article class="panel hm-card" data-pal-id="${pal.id}" style="padding:14px; display:flex; flex-direction:column; gap:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+          <div>
+            <h3 style="margin:0; font-size:0.96rem;">${escapeHtml(pal.name)}</h3>
+            <p class="text-xs text-secondary" style="margin:2px 0 0;">${escapeHtml(pal.description)}</p>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm hm-fav-btn" data-pal-id="${pal.id}" aria-label="Favoritar paleta" style="min-height:28px; padding:2px 7px; color:${isFav ? 'var(--accent)' : 'var(--text-muted)'};">${isFav ? '★' : '☆'}</button>
         </div>
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:12px;">
-          ${palette.map((hex) => {
-            const ink = getContrastingTextColor(hex);
+
+        <div style="display:flex; border-radius:var(--radius-sm); overflow:hidden; border:1px solid var(--border-subtle); min-height:64px;">
+          ${pal.colors.map((c) => {
+            const ink = getContrastingTextColor(c.hex);
+            const title = c.libraryMatch ? `${c.hex} (≈ ${c.libraryMatch.name})` : c.hex;
             return `
-              <div style="background:${hex}; color:${ink}; border-radius:var(--radius-md); padding:28px 14px; text-align:center; border:1px solid var(--border-subtle);">
-                <div class="mono" style="font-weight:700; font-size:1.1rem;">${hex}</div>
-                <button type="button" class="btn btn-sm copy-one" data-hex="${hex}" style="margin-top:10px; background:rgba(0,0,0,0.22); color:${ink}; min-height:28px;">Copiar</button>
-              </div>
+              <button type="button" class="hm-swatch" data-hex="${c.hex}" title="${escapeHtml(title)}" style="flex:1; background:${c.hex}; color:${ink}; border:none; padding:6px 2px; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; font-family:var(--font-mono); font-size:0.68rem; font-weight:700;">
+                <span>${c.hex}</span>
+              </button>
             `;
           }).join('')}
         </div>
-      `;
-      resEl.querySelector('.copy-all-btn').addEventListener('click', () => copyToClipboard(palette.join(', ')));
-      resEl.querySelectorAll('.copy-one').forEach((b) => b.addEventListener('click', () => copyToClipboard(b.dataset.hex)));
+        ${wcagHtml}
+        <div style="display:flex; gap:6px; justify-content:flex-end; margin-top:auto;">
+          <button type="button" class="btn btn-ghost btn-sm hm-prev-btn" data-pal-id="${pal.id}">${escapeHtml(L.preview)}</button>
+          <button type="button" class="btn btn-secondary btn-sm hm-copy-pal" data-hexes="${pal.hexes.join(', ')}">${escapeHtml(L.copyPal)}</button>
+        </div>
+      </article>
+    `;
+  }
+
+  function renderFavs() {
+    const favs = getPaletteFavs();
+    if (!favs.length) {
+      favsPanel.classList.add('hidden');
+      return;
+    }
+    favsPanel.classList.remove('hidden');
+    favsPanel.innerHTML = `
+      <div class="result-header" style="margin-bottom:10px;">
+        <span class="result-label">${escapeHtml(L.favsTitle)} (${favs.length})</span>
+      </div>
+      <div style="display:grid; gap:8px;">
+        ${favs.map((f) => `
+          <div class="history-item">
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <strong>${escapeHtml(f.name)}</strong>
+              <span class="text-xs mono text-muted">${escapeHtml(f.baseHex)}</span>
+              <div style="display:flex; gap:3px;">
+                ${f.hexes.map((h) => `<span style="width:18px; height:18px; border-radius:4px; background:${h}; border:1px solid var(--border-subtle);" title="${h}"></span>`).join('')}
+              </div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-secondary btn-sm fav-copy-btn" data-hexes="${f.hexes.join(', ')}">${escapeHtml(L.copyPal)}</button>
+              <button type="button" class="btn btn-ghost btn-sm fav-del-btn" data-key="${escapeHtml(f.key)}" aria-label="Remover favorito">✕</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    favsPanel.querySelectorAll('.fav-copy-btn').forEach((b) => b.addEventListener('click', () => copyToClipboard(b.dataset.hexes)));
+    favsPanel.querySelectorAll('.fav-del-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        const next = getPaletteFavs().filter((x) => x.key !== b.dataset.key);
+        localStorage.setItem(PALETTE_FAVS_KEY, JSON.stringify(next));
+        renderFavs();
+        if (currentData) paintAll(currentData.baseHex);
+      });
+    });
+  }
+
+  function openPreview(pal) {
+    const bg = pal.hexes[0];
+    const accent = pal.hexes[Math.min(2, pal.hexes.length - 1)];
+    const surface = pal.hexes[1] || bg;
+    const inkBg = getContrastingTextColor(bg);
+    const inkAcc = getContrastingTextColor(accent);
+    const contrast = getWcagContrast(bg, inkBg);
+
+    previewPanel.classList.remove('hidden');
+    previewPanel.innerHTML = `
+      <div class="result-header" style="margin-bottom:12px;">
+        <span class="result-label">${escapeHtml(L.previewTitle)} — ${escapeHtml(pal.name)}</span>
+        <button type="button" id="hm-prev-close" class="btn btn-ghost btn-sm">${escapeHtml(L.close)}</button>
+      </div>
+      <div style="background:${bg}; color:${inkBg}; padding:20px; border-radius:var(--radius-md); border:1px solid var(--border-strong);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+          <strong style="font-size:1.05rem;">MERIDIAN UI</strong>
+          <span class="mono text-xs">WCAG ${contrast.ratio}:1 (${contrast.aaaNormal ? 'AAA' : contrast.aaNormal ? 'AA' : 'Check'})</span>
+        </div>
+        <div style="background:${surface}; color:${getContrastingTextColor(surface)}; padding:14px; border-radius:var(--radius-sm); margin-bottom:12px;">
+          <strong>${escapeHtml(L.previewCardTitle)}</strong>
+          <p class="text-sm" style="margin:4px 0 0; opacity:0.9;">${escapeHtml(L.previewCardText)}</p>
+        </div>
+        <button type="button" style="background:${accent}; color:${inkAcc}; border:none; padding:8px 16px; border-radius:6px; font-weight:700; cursor:default;">${escapeHtml(L.previewBtn)}</button>
+      </div>
+    `;
+    previewPanel.querySelector('#hm-prev-close').addEventListener('click', () => previewPanel.classList.add('hidden'));
+    previewPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function paintAll(rawInput) {
+    errEl.innerHTML = '';
+    try {
+      const data = generateAllPalettes(rawInput, locale);
+      currentData = data;
+      picker.value = data.baseHex;
+      hexIn.value = data.baseHex;
+      rgbIn.value = `${data.baseRgb.r}, ${data.baseRgb.g}, ${data.baseRgb.b}`;
+      matchBadge.textContent = data.baseNearest
+        ? `≈ ${getFamilyDisplayName(data.baseNearest.family, locale)} (${data.baseNearest.name})`
+        : data.baseHex;
+
+      const favKeys = new Set(getPaletteFavs().map((x) => x.key));
+      techGrid.innerHTML = data.technical.map((p) => renderPaletteCard(p, data.baseHex, favKeys)).join('');
+
+      const groupsOrder = ['styles', 'nature', 'functional'];
+      aiWrap.innerHTML = groupsOrder.map((gKey) => {
+        const items = data.inspirations.filter((p) => p.group === gKey);
+        return `
+          <div>
+            <h3 style="margin:0 0 10px; font-size:0.98rem; color:var(--accent);">${escapeHtml(L.groups[gKey])} (${items.length})</h3>
+            <div class="card-grid">${items.map((p) => renderPaletteCard(p, data.baseHex, favKeys)).join('')}</div>
+          </div>
+        `;
+      }).join('');
     } catch (err) {
-      resEl.innerHTML = `<div class="result-box error">${escapeHtml(err.message)}</div>`;
+      errEl.innerHTML = `<div class="result-box error">${escapeHtml(err.message)}</div>`;
     }
   }
 
-  picker.addEventListener('input', () => { hexIn.value = picker.value.toUpperCase(); update(hexIn.value); });
-  hexIn.addEventListener('change', () => { try { hexToRgb(hexIn.value); picker.value = hexIn.value; } catch {} update(hexIn.value); });
-  typeSel.addEventListener('change', () => update(hexIn.value));
-  update(hexIn.value);
+  // Event delegation para todos os 40 cards (performance máxima)
+  el.addEventListener('click', (e) => {
+    const sw = e.target.closest('.hm-swatch');
+    if (sw) { copyToClipboard(sw.dataset.hex); return; }
+    const cp = e.target.closest('.hm-copy-pal');
+    if (cp) { copyToClipboard(cp.dataset.hexes); return; }
+    const pv = e.target.closest('.hm-prev-btn');
+    if (pv && currentData) {
+      const all = [...currentData.technical, ...currentData.inspirations];
+      const pal = all.find((x) => x.id === pv.dataset.palId);
+      if (pal) openPreview(pal);
+      return;
+    }
+    const fv = e.target.closest('.hm-fav-btn');
+    if (fv && currentData) {
+      const all = [...currentData.technical, ...currentData.inspirations];
+      const pal = all.find((x) => x.id === fv.dataset.palId);
+      if (pal) {
+        const added = togglePaletteFav({ key: `${currentData.baseHex}::${pal.id}`, baseHex: currentData.baseHex, name: pal.name, hexes: pal.hexes });
+        fv.textContent = added ? '★' : '☆';
+        fv.style.color = added ? 'var(--accent)' : 'var(--text-muted)';
+        renderFavs();
+      }
+    }
+  });
+
+  picker.addEventListener('input', () => paintAll(picker.value));
+  hexIn.addEventListener('change', () => paintAll(hexIn.value));
+  rgbIn.addEventListener('change', () => {
+    const parts = rgbIn.value.split(',').map((s) => Number(s.trim()));
+    if (parts.length === 3) paintAll({ r: parts[0], g: parts[1], b: parts[2] });
+  });
+  libSel.addEventListener('change', () => { if (libSel.value) paintAll(libSel.value); });
+
+  renderFavs();
+  paintAll('#F5CB45');
 }
 
 function renderExtractor(el) {

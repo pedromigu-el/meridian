@@ -17,6 +17,7 @@ import { generatePasswordBatch, getEffectiveCharset, calcEntropyBits } from '../
 import { calcCombustionTrip, calcFlexComparison, calcElectricTrip, calcHybridTrip, calcTruckTrip, compareMobilityScenarios } from '../js/modules/mobility/calc.js';
 import { buildPdfFromJpegBytes } from '../js/modules/image/pdf.js';
 import { extractSmartPalette, matchNearestMeridianColor } from '../js/modules/colors/calc.js';
+import { generateAllPalettes, PALETTE_ALGO_VERSION } from '../js/modules/colors/palettes.js';
 import { MOTOR_CLOSURES, MOTOR_STARTERS } from '../js/modules/electrical/motors-diagrams.js';
 
 import {
@@ -699,6 +700,39 @@ test('i18n 3 Idiomas (PT-BR, EN-US, ES-ES): paridade 100% e todas as categorias 
     assert.ok(ES_ES_DICT.nav[cat.id], `Faltando ES-ES nav.${cat.id}`);
     assert.ok(ES_ES_DICT.catDesc[cat.id], `Faltando ES-ES catDesc.${cat.id}`);
   }
+});
+
+test('Paletas Harmoniosas: determinismo absoluto (100x), 8 técnicas + 32 inspirações, RGB=HEX, 3 idiomas e WCAG', () => {
+  const ref = generateAllPalettes('#F5CB45', 'pt-BR');
+  assert.equal(ref.algorithmVersion, PALETTE_ALGO_VERSION);
+  assert.equal(ref.technical.length, 8);
+  assert.equal(ref.inspirations.length, 32);
+
+  const refJson = JSON.stringify(ref);
+  for (let i = 0; i < 100; i++) {
+    assert.equal(JSON.stringify(generateAllPalettes('#F5CB45', 'pt-BR')), refJson);
+  }
+
+  // Equivalência HEX minúsculo / RGB
+  const fromLower = generateAllPalettes('f5cb45', 'pt-BR');
+  const fromRgb = generateAllPalettes({ r: 245, g: 203, b: 69 }, 'pt-BR');
+  assert.equal(JSON.stringify(fromLower), refJson);
+  assert.equal(JSON.stringify(fromRgb), refJson);
+
+  // Independência matemática entre PT-BR, EN-US e ES-ES
+  const en = generateAllPalettes('#F5CB45', 'en-US');
+  const es = generateAllPalettes('#F5CB45', 'es-ES');
+  assert.deepEqual(en.technical.map((x) => x.hexes), ref.technical.map((x) => x.hexes));
+  assert.deepEqual(es.inspirations.map((x) => x.hexes), ref.inspirations.map((x) => x.hexes));
+  assert.notEqual(en.technical[0].name, ref.technical[0].name);
+
+  // Cor diferente gera paletas diferentes
+  const other = generateAllPalettes('#2563EB', 'pt-BR');
+  assert.notDeepEqual(other.technical[0].hexes, ref.technical[0].hexes);
+
+  // Contraste WCAG na categoria Fundo e texto
+  const bgText = ref.inspirations.find((x) => x.id === 'ai-bg-text');
+  assert.ok(bgText && bgText.wcag && bgText.wcag.bgTextContrast.ratio >= 7);
 });
 
 console.log(`\nTotal passed: ${passed}`);
