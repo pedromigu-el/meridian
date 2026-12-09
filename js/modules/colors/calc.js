@@ -148,3 +148,63 @@ export function buildGradientCSS({ type = 'linear', angle = 135, stops = [] }) {
   if (type === 'conic') return `conic-gradient(from ${angle}deg, ${stopStr})`;
   throw new Error('Tipo de gradiente inválido.');
 }
+
+// Paleta Inteligente de Imagens — Quantização, Deduplicação e Correspondência com MERIDIAN Colors
+export function matchNearestMeridianColor(hex, library) {
+  const { r, g, b } = hexToRgb(hex);
+  let best = null;
+  let bestDist = Infinity;
+  for (const item of library) {
+    const dr = r - item.rgb.r;
+    const dg = g - item.rgb.g;
+    const db = b - item.rgb.b;
+    const d = Math.sqrt(dr * dr + dg * dg + db * db);
+    if (d < bestDist) {
+      bestDist = d;
+      best = item;
+    }
+  }
+  return {
+    nearest: best,
+    exact: bestDist === 0,
+    distance: Math.round(bestDist * 10) / 10
+  };
+}
+
+export function extractSmartPalette(rgbaData, library, { maxColors = 12, tolerance = 28 } = {}) {
+  const step = Math.max(8, Math.min(32, Math.round(tolerance * 0.7)));
+  const buckets = new Map();
+  let totalValid = 0;
+
+  for (let i = 0; i < rgbaData.length; i += 4) {
+    if (rgbaData[i + 3] < 128) continue;
+    totalValid++;
+    const r = Math.min(255, Math.round(rgbaData[i] / step) * step);
+    const g = Math.min(255, Math.round(rgbaData[i + 1] / step) * step);
+    const b = Math.min(255, Math.round(rgbaData[i + 2] / step) * step);
+    const key = `${r},${g},${b}`;
+    buckets.set(key, (buckets.get(key) || 0) + 1);
+  }
+
+  const sorted = [...buckets.entries()].sort((a, b) => b[1] - a[1]);
+  const selected = [];
+  for (const [key, count] of sorted) {
+    if (selected.length >= maxColors) break;
+    const [r, g, b] = key.split(',').map(Number);
+    const tooClose = selected.some((s) => {
+      const d = Math.sqrt((r - s.r) ** 2 + (g - s.g) ** 2 + (b - s.b) ** 2);
+      return d < tolerance;
+    });
+    if (tooClose) continue;
+    const hex = rgbToHex(r, g, b);
+    const hsl = rgbToHsl(r, g, b);
+    const oklch = hexToOklch(hex);
+    const match = library?.length ? matchNearestMeridianColor(hex, library) : null;
+    selected.push({
+      r, g, b, hex, hsl, oklch,
+      percent: totalValid > 0 ? Math.round((count / totalValid) * 1000) / 10 : 0,
+      match
+    });
+  }
+  return selected;
+}

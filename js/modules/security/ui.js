@@ -1,5 +1,12 @@
-// MERIDIAN Security Module UI
-import { generatePassword, generatePassphrase, analyzePasswordStrength } from './calc.js';
+// MERIDIAN Security 2.0 Module UI
+import {
+  PASSWORD_PROFILES,
+  getEffectiveCharset,
+  generatePasswordBatch,
+  generatePassphrase,
+  estimatePassphraseEntropy,
+  analyzePasswordStrength
+} from './calc.js';
 import { copyToClipboard, escapeHtml } from '../../core/utils.js';
 import { t } from '../../core/i18n.js';
 
@@ -17,27 +24,59 @@ export function renderSecurityModule(container) {
     </div>
 
     <div style="display:grid; gap:20px;">
-      <!-- 1. Gerador de Senhas Aprimorado -->
+      <!-- 1. Gerador de Senhas 2.0 -->
       <section class="panel">
-        <h2 style="margin-top:0;">Gerador de Senhas Seguras (1 a 120 caracteres)</h2>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <h2 style="margin:0;">Gerador Avançado de Senhas (1 a 120 caracteres)</h2>
+          <span class="badge badge-normative">CSPRNG • crypto.getRandomValues()</span>
+        </div>
+
         <form id="form-sec-pwd">
           <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="sp-profile">Perfil de Caracteres</label>
+              <select id="sp-profile" class="form-select">
+                <option value="universal" selected>Compatibilidade Universal (ASCII comum)</option>
+                <option value="alphanumeric">Alfanumérico (A-Z, a-z, 0-9)</option>
+                <option value="easy">Fácil Digitação (sem ambíguos)</option>
+                <option value="max">Máxima Complexidade (ASCII completo)</option>
+                <option value="custom">Personalizado</option>
+              </select>
+            </div>
             <div class="form-group">
               <label class="form-label" for="sp-len-num">Comprimento exato <span class="form-unit" id="sp-len-badge">16 caracteres</span></label>
               <input id="sp-len-num" class="form-input mono" type="number" min="1" max="120" value="16">
               <input id="sp-len-range" type="range" min="1" max="120" value="16" aria-label="Controle deslizante de comprimento">
             </div>
             <div class="form-group">
-              <label class="form-label">Conjuntos de caracteres</label>
-              <div style="display:flex; flex-wrap:wrap; gap:12px; padding-top:6px;">
-                <label><input type="checkbox" id="sp-upper" checked> Maiúsculas (A-Z)</label>
-                <label><input type="checkbox" id="sp-lower" checked> Minúsculas (a-z)</label>
-                <label><input type="checkbox" id="sp-num" checked> Números (0-9)</label>
-                <label><input type="checkbox" id="sp-sym" checked> Símbolos (!@#$)</label>
-                <label><input type="checkbox" id="sp-amb"> Excluir ambíguos (O, 0, I, l, 1, |)</label>
-              </div>
+              <label class="form-label" for="sp-count">Quantidade em lote (1–20)</label>
+              <input id="sp-count" class="form-input mono" type="number" min="1" max="20" value="1">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="sp-min-sym">Mínimo de símbolos</label>
+              <input id="sp-min-sym" class="form-input mono" type="number" min="0" max="30" value="0">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="sp-excl">Excluir caracteres específicos</label>
+              <input id="sp-excl" class="form-input mono" type="text" placeholder="Ex: {}[]~">
+            </div>
+            <div class="form-group hidden" id="sp-custom-wrap">
+              <label class="form-label" for="sp-custom-chars">Conjunto personalizado (ASCII)</label>
+              <input id="sp-custom-chars" class="form-input mono" type="text" placeholder="Ex: ABCDEF0123456789!@#">
             </div>
           </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:14px; margin-top:12px;">
+            <label><input type="checkbox" id="sp-upper" checked> Maiúsculas (A-Z)</label>
+            <label><input type="checkbox" id="sp-lower" checked> Minúsculas (a-z)</label>
+            <label><input type="checkbox" id="sp-num" checked> Números (0-9)</label>
+            <label><input type="checkbox" id="sp-sym" checked> Símbolos</label>
+            <label><input type="checkbox" id="sp-amb"> Excluir ambíguos (O, 0, I, l, 1, |)</label>
+          </div>
+
+          <div id="sp-charset-preview" class="formula-bar" style="margin-top:12px; word-break:break-all; font-size:0.78rem;"></div>
+          <p class="text-xs text-muted" style="margin:6px 0 0;">Nota de compatibilidade: o perfil Compatibilidade Universal prioriza ASCII imprimível comum em Android, iOS, Windows, macOS e Linux; alguns serviços podem impor regras próprias de símbolos.</p>
+
           <div class="form-actions">
             <button type="submit" class="btn btn-primary">Gerar Senha</button>
           </div>
@@ -82,15 +121,59 @@ export function renderSecurityModule(container) {
           <input id="sa-input" class="form-input mono" type="text" autocomplete="off" spellcheck="false" placeholder="Digite ou cole uma senha para avaliar...">
         </div>
         <div id="res-sec-analyze"></div>
-        <p class="text-xs text-muted" style="margin:12px 0 0;">Nota: esta análise é uma estimativa matemática baseada em entropia e padrões conhecidos, não uma garantia absoluta de segurança.</p>
+        <p class="text-xs text-muted" style="margin:12px 0 0;">Nota: esta análise é local e estimativa baseada em entropia e padrões conhecidos. Não verifica bases externas de vazamentos nem garante inviolabilidade.</p>
       </section>
     </div>
   `;
 
-  // Sync slider & number
+  const profSel = container.querySelector('#sp-profile');
   const numIn = container.querySelector('#sp-len-num');
   const rangeIn = container.querySelector('#sp-len-range');
   const badge = container.querySelector('#sp-len-badge');
+  const countIn = container.querySelector('#sp-count');
+  const minSymIn = container.querySelector('#sp-min-sym');
+  const exclIn = container.querySelector('#sp-excl');
+  const customWrap = container.querySelector('#sp-custom-wrap');
+  const customIn = container.querySelector('#sp-custom-chars');
+  const upperCb = container.querySelector('#sp-upper');
+  const lowerCb = container.querySelector('#sp-lower');
+  const numCb = container.querySelector('#sp-num');
+  const symCb = container.querySelector('#sp-sym');
+  const ambCb = container.querySelector('#sp-amb');
+  const charsetPreview = container.querySelector('#sp-charset-preview');
+
+  function getOpts() {
+    return {
+      length: Number(numIn.value),
+      profile: profSel.value,
+      upper: upperCb.checked,
+      lower: lowerCb.checked,
+      numbers: numCb.checked,
+      symbols: symCb.checked,
+      excludeAmbiguous: ambCb.checked,
+      excludeChars: exclIn.value,
+      customCharset: customIn.value,
+      minSymbols: Number(minSymIn.value) || 0
+    };
+  }
+
+  function updateCharsetPreview() {
+    const { combined } = getEffectiveCharset(getOpts());
+    charsetPreview.textContent = `Caracteres habilitados (${combined.length}): ${combined || '(nenhum)'}`;
+  }
+
+  profSel.addEventListener('change', () => {
+    const p = PASSWORD_PROFILES[profSel.value];
+    customWrap.classList.toggle('hidden', profSel.value !== 'custom');
+    if (p && profSel.value !== 'custom') {
+      upperCb.checked = p.upper;
+      lowerCb.checked = p.lower;
+      numCb.checked = p.numbers;
+      symCb.checked = p.symbols;
+      ambCb.checked = p.excludeAmbiguous;
+    }
+    updateCharsetPreview();
+  });
 
   function syncLen(val) {
     badge.textContent = `${val} caractere${Number(val) === 1 ? '' : 's'}`;
@@ -105,32 +188,37 @@ export function renderSecurityModule(container) {
     syncLen(rangeIn.value);
   });
 
+  [upperCb, lowerCb, numCb, symCb, ambCb, exclIn, customIn].forEach((el) => el.addEventListener('input', updateCharsetPreview));
+
   function runPwdGen() {
     const resEl = container.querySelector('#res-sec-pwd');
     try {
-      const requested = Number(numIn.value);
-      const pwd = generatePassword({
-        length: requested,
-        upper: container.querySelector('#sp-upper').checked,
-        lower: container.querySelector('#sp-lower').checked,
-        numbers: container.querySelector('#sp-num').checked,
-        symbols: container.querySelector('#sp-sym').checked,
-        excludeAmbiguous: container.querySelector('#sp-amb').checked
-      });
+      const opts = getOpts();
+      const count = Number(countIn.value) || 1;
+      const batch = generatePasswordBatch(opts, count);
+      const first = batch.items[0];
       resEl.innerHTML = `
         <div class="result-box success">
           <div class="result-header">
-            <span class="result-label">Senha Gerada (CSPRNG) — ${pwd.length} / ${requested} caracteres</span>
-            <div style="display:flex; gap:6px;">
+            <span class="result-label">Senha Gerada (CSPRNG) — ${first.length} / ${opts.length} caracteres • ${batch.entropyBits} bits</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button type="button" class="btn btn-secondary btn-sm regen-btn">Gerar Nova</button>
-              <button type="button" class="btn btn-primary btn-sm copy-btn">Copiar</button>
+              <button type="button" class="btn btn-primary btn-sm copy-all-btn">${batch.items.length > 1 ? `Copiar Todas (${batch.items.length})` : 'Copiar'}</button>
             </div>
           </div>
-          <div class="result-value" style="font-size:1.2rem;">${escapeHtml(pwd)}</div>
+          <div style="display:grid; gap:8px; margin-top:8px;">
+            ${batch.items.map((pwd) => `
+              <div class="history-item" style="background:var(--bg-surface);">
+                <span class="mono" style="font-size:1.05rem; word-break:break-all; font-weight:700; color:var(--accent);">${escapeHtml(pwd)}</span>
+                <button type="button" class="btn btn-ghost btn-sm copy-one" data-pwd="${escapeHtml(pwd)}">Copiar</button>
+              </div>
+            `).join('')}
+          </div>
         </div>
       `;
-      resEl.querySelector('.copy-btn').addEventListener('click', () => copyToClipboard(pwd));
+      resEl.querySelector('.copy-all-btn').addEventListener('click', () => copyToClipboard(batch.items.join('\n')));
       resEl.querySelector('.regen-btn').addEventListener('click', runPwdGen);
+      resEl.querySelectorAll('.copy-one').forEach((b) => b.addEventListener('click', () => copyToClipboard(b.dataset.pwd)));
     } catch (err) {
       resEl.innerHTML = `<div class="result-box error">${escapeHtml(err.message)}</div>`;
     }
@@ -144,17 +232,19 @@ export function renderSecurityModule(container) {
   function runPhraseGen() {
     const resEl = container.querySelector('#res-sec-phrase');
     try {
-      const phrase = generatePassphrase({
+      const opts = {
         wordCount: Number(container.querySelector('#pp-words').value),
         separator: container.querySelector('#pp-sep').value,
         includeNumber: container.querySelector('#pp-num').checked,
         includeSymbol: container.querySelector('#pp-sym').checked,
         capitalize: container.querySelector('#pp-cap').checked
-      });
+      };
+      const phrase = generatePassphrase(opts);
+      const entropy = estimatePassphraseEntropy(opts);
       resEl.innerHTML = `
         <div class="result-box success">
           <div class="result-header">
-            <span class="result-label">Frase-Senha Gerada (${phrase.length} caracteres)</span>
+            <span class="result-label">Frase-Senha Gerada (${phrase.length} caracteres • ~${entropy} bits)</span>
             <div style="display:flex; gap:6px;">
               <button type="button" class="btn btn-secondary btn-sm regen-btn">Gerar Nova</button>
               <button type="button" class="btn btn-primary btn-sm copy-btn">Copiar</button>
@@ -175,15 +265,11 @@ export function renderSecurityModule(container) {
     runPhraseGen();
   });
 
-  // Strength Analyzer
   const saInput = container.querySelector('#sa-input');
   const saRes = container.querySelector('#res-sec-analyze');
   saInput.addEventListener('input', () => {
     const val = saInput.value;
-    if (!val) {
-      saRes.innerHTML = '';
-      return;
-    }
+    if (!val) { saRes.innerHTML = ''; return; }
     const r = analyzePasswordStrength(val);
     const boxClass = r.status === 'ok' ? 'success' : r.status === 'fail' ? 'error' : '';
     saRes.innerHTML = `
@@ -203,5 +289,6 @@ export function renderSecurityModule(container) {
     `;
   });
 
+  updateCharsetPreview();
   runPwdGen();
 }

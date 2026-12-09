@@ -1,10 +1,11 @@
-// MERIDIAN Centralized i18n Engine (pt-BR default | en-US)
+// MERIDIAN Centralized i18n Engine (pt-BR default | en-US | es-ES)
 import ptBR from '../i18n/pt-BR.js';
 import enUS from '../i18n/en-US.js';
+import esES from '../i18n/es-ES.js';
 import { translatePhraseToEn } from '../i18n/en-US-phrases.js';
 
-export const SUPPORTED_LOCALES = ['pt-BR', 'en-US'];
-const DICTIONARIES = { 'pt-BR': ptBR, 'en-US': enUS };
+export const SUPPORTED_LOCALES = ['pt-BR', 'en-US', 'es-ES'];
+const DICTIONARIES = { 'pt-BR': ptBR, 'en-US': enUS, 'es-ES': esES };
 
 let currentLocale = 'pt-BR';
 const listeners = new Set();
@@ -56,11 +57,15 @@ export function t(key, params = null) {
 }
 
 export function getCurrencyCode() {
-  return currentLocale === 'en-US' ? 'USD' : 'BRL';
+  if (currentLocale === 'en-US') return 'USD';
+  if (currentLocale === 'es-ES') return 'EUR';
+  return 'BRL';
 }
 
 export function getCurrencySymbol() {
-  return currentLocale === 'en-US' ? '$' : 'R$';
+  if (currentLocale === 'en-US') return '$';
+  if (currentLocale === 'es-ES') return '€';
+  return 'R$';
 }
 
 export function flattenKeys(obj, prefix = '') {
@@ -79,12 +84,16 @@ export function flattenKeys(obj, prefix = '') {
 export function auditTranslations() {
   const ptKeys = flattenKeys(ptBR);
   const enKeys = flattenKeys(enUS);
+  const esKeys = flattenKeys(esES);
   const missingInEn = Object.keys(ptKeys).filter((k) => !(k in enKeys) || !String(enKeys[k]).trim());
+  const missingInEs = Object.keys(ptKeys).filter((k) => !(k in esKeys) || !String(esKeys[k]).trim());
   const missingInPt = Object.keys(enKeys).filter((k) => !(k in ptKeys) || !String(ptKeys[k]).trim());
   return {
     ptCount: Object.keys(ptKeys).length,
     enCount: Object.keys(enKeys).length,
+    esCount: Object.keys(esKeys).length,
     missingInEn,
+    missingInEs,
     missingInPt
   };
 }

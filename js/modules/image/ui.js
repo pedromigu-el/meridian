@@ -1,6 +1,7 @@
-// MERIDIAN Image Tools UI (100% Local Canvas API + HEX/RGB Color Converter)
+// MERIDIAN Image Tools UI (100% Local Canvas API + PDF 1.4 Exporter + HEX/RGB Color Converter)
 import { copyToClipboard, escapeHtml, showToast } from '../../core/utils.js';
 import { t } from '../../core/i18n.js';
+import { buildPdfFromJpegBytes } from './pdf.js';
 
 export function hexToRgb(hex) {
   const clean = String(hex ?? '').trim().replace(/^#/, '');
@@ -54,15 +55,21 @@ export function renderImageModule(container) {
             <label class="form-label" for="img-fmt">Formato de Saída</label>
             <select id="img-fmt" class="form-select">
               <option value="image/jpeg">JPEG (.jpg)</option>
-              <option value="image/png">PNG (.png)</option>
+              <option value="image/png">PNG (.png — sem perdas)</option>
               <option value="image/webp">WebP (.webp)</option>
+              <option value="application/pdf">PDF (.pdf — documento válido)</option>
             </select>
           </div>
           <div class="form-group">
-            <label class="form-label" for="img-q">Qualidade (JPG/WebP) <span class="form-unit" id="img-q-val">85%</span></label>
+            <label class="form-label" for="img-name">Nome do Arquivo</label>
+            <input id="img-name" class="form-input" type="text" value="meridian-image" placeholder="meridian-image">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="img-q">Qualidade (JPG/WebP/PDF) <span class="form-unit" id="img-q-val">85%</span></label>
             <input id="img-q" class="form-input" type="range" min="10" max="100" value="85">
           </div>
         </div>
+        <p class="text-xs text-muted" style="margin:8px 0 0;">Nota de formatos: PNG, JPEG, WebP e PDF geram arquivos reais e válidos localmente. Codificação HEIC/HEIF não é suportada nativamente pela Canvas API dos navegadores e portanto não é simulada.</p>
 
         <div class="form-actions">
           <button type="button" id="img-process-btn" class="btn btn-primary">Processar e Baixar Imagem</button>
@@ -148,11 +155,30 @@ export function renderImageModule(container) {
     canvas.width = w;
     canvas.height = h;
     const ctx = canvas.getContext('2d');
-    if (mime === 'image/jpeg') {
+    if (mime === 'image/jpeg' || mime === 'application/pdf') {
       ctx.fillStyle = '#FFFFFF';
       ctx.fillRect(0, 0, w, h);
     }
     ctx.drawImage(loadedImg, 0, 0, w, h);
+
+    const baseName = (container.querySelector('#img-name')?.value || 'meridian-image').trim().replace(/[^a-zA-Z0-9_-]/g, '_') || 'meridian-image';
+
+    if (mime === 'application/pdf') {
+      canvas.toBlob(async (jpegBlob) => {
+        if (!jpegBlob) return showToast('Erro ao gerar PDF.', 'error');
+        const buf = new Uint8Array(await jpegBlob.arrayBuffer());
+        const pdfBytes = buildPdfFromJpegBytes(buf, w, h);
+        const pdfBlob = new Blob([pdfBytes], { type: 'application/pdf' });
+        const url = URL.createObjectURL(pdfBlob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${baseName}-${w}x${h}.pdf`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`PDF gerado (${(pdfBlob.size / 1024).toFixed(1)} KB).`, 'success');
+      }, 'image/jpeg', quality);
+      return;
+    }
 
     canvas.toBlob((blob) => {
       if (!blob) return showToast('Erro ao processar imagem neste formato.', 'error');
@@ -160,7 +186,7 @@ export function renderImageModule(container) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `meridian-image-${w}x${h}.${ext}`;
+      a.download = `${baseName}-${w}x${h}.${ext}`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       showToast(`Imagem exportada (${(blob.size / 1024).toFixed(1)} KB).`, 'success');

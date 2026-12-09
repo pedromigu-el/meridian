@@ -16,12 +16,15 @@ import { TECHNICAL_TABLES, RELIABILITY_LABELS } from '../../data/electrical-tabl
 import { formatNumber, escapeHtml, copyToClipboard, normalizeText } from '../../core/utils.js';
 import { t } from '../../core/i18n.js';
 import { storage } from '../../core/storage.js';
+import { renderMotorClosuresSection, renderMotorStartersSection } from './motors-diagrams.js';
 
 const SUBTABS = [
   { id: 'calculators', label: 'Calculadoras' },
   { id: 'tables', label: 'Tabelas Técnicas' },
   { id: 'sizing', label: 'Dimensionamento' },
   { id: 'motors', label: 'Motores Elétricos' },
+  { id: 'closures', label: 'Fechamentos de Motores' },
+  { id: 'starters', label: 'Partidas de Motores' },
   { id: 'electronics', label: 'Eletrônica Básica' },
   { id: 'formulas', label: 'Fórmulas e Referências' }
 ];
@@ -55,6 +58,8 @@ export function renderElectricalModule(container, initialSub = 'calculators') {
     else if (subId === 'tables') renderTables(subContent);
     else if (subId === 'sizing') renderSizing(subContent);
     else if (subId === 'motors') renderMotors(subContent);
+    else if (subId === 'closures') renderMotorClosuresSection(subContent);
+    else if (subId === 'starters') renderMotorStartersSection(subContent);
     else if (subId === 'electronics') renderElectronics(subContent);
     else if (subId === 'formulas') renderFormulas(subContent);
   }

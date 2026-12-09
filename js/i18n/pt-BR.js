@@ -23,6 +23,7 @@ export default {
     digital: 'Ferramentas Digitais',
     food: 'Food & Nutrição',
     everyday: 'Cotidiano',
+    mobility: 'Mobilidade',
     general: 'Calculadoras Gerais',
     converters: 'Conversores',
     text: 'Ferramentas de Texto',
@@ -40,6 +41,7 @@ export default {
     digital: 'QR Code offline, formatador/validador JSON e comparador de textos.',
     food: 'Central nutricional offline (120 alimentos TACO/TBCA/USDA), comparador e refeições.',
     everyday: 'Descontos e ofertas, culinária, viagens, datas e roleta personalizável.',
+    mobility: 'Combustão, flex, híbridos, elétricos (EV), motos, caminhões e comparador.',
     general: 'Calculadora padrão, porcentagem, juros compostos e regra de três.',
     converters: 'Comprimento, massa, área, volume, temperatura, armazenamento, tempo e velocidade.',
     text: 'Contadores, formatação, limpeza de texto e gerador de senhas.',
@@ -68,6 +70,7 @@ export default {
     title: 'Configurações e Backup Local',
     desc: 'Seus favoritos, histórico e preferências ficam salvos apenas no navegador (localStorage). Você pode exportar ou importar um arquivo JSON a qualquer momento.',
     language: 'Idioma da Interface',
+    historyToggle: 'Registrar histórico global de consultas (nunca salva senhas)',
     exportBtn: 'Exportar Configurações (JSON)',
     importBtn: 'Importar Configurações (JSON)',
     clearHistoryTitle: 'Limpar Histórico',
@@ -202,6 +205,8 @@ export default {
       tables: 'Tabelas Técnicas',
       sizing: 'Dimensionamento',
       motors: 'Motores Elétricos',
+      closures: 'Fechamentos de Motores',
+      starters: 'Partidas de Motores',
       electronics: 'Eletrônica Básica',
       formulas: 'Fórmulas e Referências'
     }

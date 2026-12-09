@@ -1,11 +1,55 @@
-// MERIDIAN Security — Pure Logic (CSPRNG Passwords, Passphrases, Strength Analyzer)
+// MERIDIAN Security 2.0 — Pure Logic (CSPRNG Passwords, Universal ASCII Profiles, Batch, Passphrases, Analyzer)
 import { PASSPHRASE_WORDS } from '../../data/wordlist.js';
 
 const CHARSETS = {
   upper: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
   lower: 'abcdefghijklmnopqrstuvwxyz',
   numbers: '0123456789',
-  symbols: '!@#$%^&*()-_=+[]{}|;:,.<>?'
+  symbolsUniversal: '!@#$%&*+-=?_',
+  symbolsMax: '!@#$%^&*()-_=+[]{}|;:,.<>?/~'
+};
+
+export const PASSWORD_PROFILES = {
+  universal: {
+    id: 'universal',
+    name: 'Compatibilidade Universal',
+    desc: 'ASCII imprimível amplamente disponível em Android, iOS, Windows, macOS e Linux.',
+    upper: true, lower: true, numbers: true, symbols: true,
+    symbolsSet: CHARSETS.symbolsUniversal,
+    excludeAmbiguous: false
+  },
+  alphanumeric: {
+    id: 'alphanumeric',
+    name: 'Alfanumérico',
+    desc: 'Apenas letras (A-Z, a-z) e números (0-9).',
+    upper: true, lower: true, numbers: true, symbols: false,
+    symbolsSet: '',
+    excludeAmbiguous: false
+  },
+  easy: {
+    id: 'easy',
+    name: 'Fácil Digitação',
+    desc: 'Remove caracteres ambíguos (O, 0, I, l, 1, |) mantendo boa legibilidade.',
+    upper: true, lower: true, numbers: true, symbols: true,
+    symbolsSet: '!@#$%&*-_',
+    excludeAmbiguous: true
+  },
+  max: {
+    id: 'max',
+    name: 'Máxima Complexidade',
+    desc: 'Conjunto ASCII imprimível mais amplo para máxima entropia.',
+    upper: true, lower: true, numbers: true, symbols: true,
+    symbolsSet: CHARSETS.symbolsMax,
+    excludeAmbiguous: false
+  },
+  custom: {
+    id: 'custom',
+    name: 'Personalizado',
+    desc: 'Define exatamente os caracteres permitidos.',
+    upper: true, lower: true, numbers: true, symbols: true,
+    symbolsSet: CHARSETS.symbolsUniversal,
+    excludeAmbiguous: false
+  }
 };
 
 const AMBIGUOUS_RE = /[O0Il1|]/g;
@@ -25,34 +69,91 @@ function secureRandomInt(maxExclusive) {
   }
 }
 
-export function generatePassword({
-  length = 16,
+function dedupeChars(str) {
+  return [...new Set(String(str ?? '').split(''))].join('');
+}
+
+export function getEffectiveCharset({
+  profile = 'universal',
   upper = true,
   lower = true,
   numbers = true,
   symbols = true,
-  excludeAmbiguous = false
+  excludeAmbiguous = false,
+  excludeChars = '',
+  customCharset = ''
+} = {}) {
+  const filterStr = (s) => {
+    let out = excludeAmbiguous ? s.replace(AMBIGUOUS_RE, '') : s;
+    if (excludeChars) {
+      const excl = new Set(String(excludeChars).split(''));
+      out = out.split('').filter((ch) => !excl.has(ch)).join('');
+    }
+    return dedupeChars(out);
+  };
+
+  if (profile === 'custom' && String(customCharset).trim()) {
+    const clean = filterStr(String(customCharset).replace(/[^\x21-\x7E]/g, ''));
+    return { pools: clean ? [clean] : [], combined: clean };
+  }
+
+  const prof = PASSWORD_PROFILES[profile] || PASSWORD_PROFILES.universal;
+  const symPool = prof.symbolsSet || CHARSETS.symbolsUniversal;
+  const pools = [];
+  if (upper) pools.push(filterStr(CHARSETS.upper));
+  if (lower) pools.push(filterStr(CHARSETS.lower));
+  if (numbers) pools.push(filterStr(CHARSETS.numbers));
+  if (symbols && symPool) pools.push(filterStr(symPool));
+
+  const validPools = pools.filter((p) => p.length > 0);
+  const combined = dedupeChars(validPools.join(''));
+  return { pools: validPools, combined };
+}
+
+export function calcEntropyBits(length, poolSize) {
+  if (length <= 0 || poolSize <= 1) return 0;
+  return Math.round(length * Math.log2(poolSize) * 10) / 10;
+}
+
+export function generatePassword({
+  length = 16,
+  profile = 'universal',
+  upper = true,
+  lower = true,
+  numbers = true,
+  symbols = true,
+  excludeAmbiguous = false,
+  excludeChars = '',
+  customCharset = '',
+  minSymbols = 0
 } = {}) {
   const len = Number(length);
   if (!Number.isInteger(len) || len < 1 || len > 120) {
     throw new Error('O comprimento da senha deve ser um número inteiro entre 1 e 120.');
   }
 
-  const activePools = [];
-  if (upper) activePools.push(excludeAmbiguous ? CHARSETS.upper.replace(AMBIGUOUS_RE, '') : CHARSETS.upper);
-  if (lower) activePools.push(excludeAmbiguous ? CHARSETS.lower.replace(AMBIGUOUS_RE, '') : CHARSETS.lower);
-  if (numbers) activePools.push(excludeAmbiguous ? CHARSETS.numbers.replace(AMBIGUOUS_RE, '') : CHARSETS.numbers);
-  if (symbols) activePools.push(excludeAmbiguous ? CHARSETS.symbols.replace(AMBIGUOUS_RE, '') : CHARSETS.symbols);
+  const { pools, combined } = getEffectiveCharset({
+    profile, upper, lower, numbers, symbols, excludeAmbiguous, excludeChars, customCharset
+  });
 
-  const combined = activePools.join('');
   if (!combined.length) {
-    throw new Error('Selecione ao menos uma categoria de caracteres.');
+    throw new Error('Selecione ao menos uma categoria de caracteres válida.');
   }
 
   const chars = [];
-  // Garante pelo menos 1 caractere de cada categoria selecionada quando o comprimento permite
-  if (len >= activePools.length) {
-    for (const pool of activePools) {
+  const reqSym = Math.max(0, Math.min(len, Number(minSymbols) || 0));
+  if (reqSym > 0 && symbols) {
+    const prof = PASSWORD_PROFILES[profile] || PASSWORD_PROFILES.universal;
+    const symStr = dedupeChars((prof.symbolsSet || CHARSETS.symbolsUniversal).split('').filter((c) => combined.includes(c)).join(''));
+    if (symStr.length) {
+      for (let i = 0; i < reqSym && chars.length < len; i++) {
+        chars.push(symStr[secureRandomInt(symStr.length)]);
+      }
+    }
+  }
+
+  if (len - chars.length >= pools.length) {
+    for (const pool of pools) {
       chars.push(pool[secureRandomInt(pool.length)]);
     }
   }
@@ -60,7 +161,7 @@ export function generatePassword({
     chars.push(combined[secureRandomInt(combined.length)]);
   }
 
-  // Embaralhamento Fisher-Yates com CSPRNG
+  // Fisher-Yates CSPRNG shuffle
   for (let i = chars.length - 1; i > 0; i--) {
     const j = secureRandomInt(i + 1);
     const tmp = chars[i];
@@ -69,6 +170,20 @@ export function generatePassword({
   }
 
   return chars.join('');
+}
+
+export function generatePasswordBatch(options = {}, count = 5) {
+  const n = Number(count);
+  if (!Number.isInteger(n) || n < 1 || n > 20) {
+    throw new Error('A quantidade de senhas em lote deve ser entre 1 e 20.');
+  }
+  const { combined } = getEffectiveCharset(options);
+  const entropyBits = calcEntropyBits(Number(options.length ?? 16), combined.length);
+  const items = [];
+  for (let i = 0; i < n; i++) {
+    items.push(generatePassword(options));
+  }
+  return { items, charsetSize: combined.length, entropyBits, charsetPreview: combined };
 }
 
 export function generatePassphrase({
@@ -90,7 +205,7 @@ export function generatePassphrase({
     words.push(w);
   }
   if (includeNumber) {
-    const num = secureRandomInt(90) + 10; // 10..99
+    const num = secureRandomInt(90) + 10;
     words[secureRandomInt(words.length)] += String(num);
   }
   if (includeSymbol) {
@@ -98,6 +213,13 @@ export function generatePassphrase({
     words[secureRandomInt(words.length)] += syms[secureRandomInt(syms.length)];
   }
   return words.join(sep);
+}
+
+export function estimatePassphraseEntropy({ wordCount = 4, includeNumber = true, includeSymbol = false } = {}) {
+  let bits = Number(wordCount) * Math.log2(PASSPHRASE_WORDS.length);
+  if (includeNumber) bits += Math.log2(90);
+  if (includeSymbol) bits += Math.log2(8);
+  return Math.round(bits * 10) / 10;
 }
 
 const COMMON_PATTERNS = [

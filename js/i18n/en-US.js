@@ -23,6 +23,7 @@ export default {
     digital: 'Digital Tools',
     food: 'Food & Nutrition',
     everyday: 'Everyday Tools',
+    mobility: 'Mobility',
     general: 'General Calculators',
     converters: 'Converters',
     text: 'Text Tools',
@@ -40,6 +41,7 @@ export default {
     digital: 'Offline QR Code generator, JSON formatter/validator, and text diff.',
     food: 'Offline nutrition hub (120 TACO/TBCA/USDA foods), comparator, and meal builder.',
     everyday: 'Discounts & offers, culinary converter, trips, dates, and customizable roulette.',
+    mobility: 'ICE, flex, hybrid, electric vehicles (EV), motorcycles, trucks, and comparator.',
     general: 'Standard calculator, percentage, compound interest, and rule of three.',
     converters: 'Length, mass, area, volume, temperature, digital storage, time, and speed.',
     text: 'Word/character counters, formatting, text cleanup, and password generator.',
@@ -68,6 +70,7 @@ export default {
     title: 'Settings & Local Backup',
     desc: 'Your favorites, history, and preferences are stored strictly in your browser (localStorage). You can export or import a JSON backup at any time.',
     language: 'Interface Language',
+    historyToggle: 'Record global query history (never saves passwords)',
     exportBtn: 'Export Settings (JSON)',
     importBtn: 'Import Settings (JSON)',
     clearHistoryTitle: 'Clear History',
@@ -202,6 +205,8 @@ export default {
       tables: 'Technical Tables',
       sizing: 'Conductor Sizing',
       motors: 'Electric Motors',
+      closures: 'Motor Closures',
+      starters: 'Motor Starters',
       electronics: 'Basic Electronics',
       formulas: 'Formulas & References'
     }

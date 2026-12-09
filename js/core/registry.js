@@ -10,6 +10,7 @@ export const CATEGORIES = [
   { id: 'digital', name: 'Digital Tools', icon: 'code', badge: 'NEW', description: 'QR Code offline, formatador/validador JSON e comparador de textos.' },
   { id: 'food', name: 'Food', icon: 'food', badge: 'NEW', description: 'Central nutricional offline (120 alimentos TACO/TBCA/USDA), comparador e refeições.' },
   { id: 'everyday', name: 'Cotidiano', icon: 'everyday', badge: 'NEW', description: 'Descontos e ofertas, culinária, viagens, datas e roleta personalizável.' },
+  { id: 'mobility', name: 'Mobilidade', icon: 'car', badge: 'NEW', description: 'Combustão, flex, híbridos, elétricos (EV), motos, caminhões e comparador.' },
   { id: 'general', name: 'Calculadoras Gerais', icon: 'calculator', description: 'Calculadora padrão, porcentagem, juros compostos e regra de três.' },
   { id: 'converters', name: 'Conversores', icon: 'repeat', description: 'Comprimento, massa, área, volume, temperatura, armazenamento, tempo e velocidade.' },
   { id: 'text', name: 'Ferramentas de Texto', icon: 'text', description: 'Contadores, formatação, limpeza de texto e gerador de senhas.' },
@@ -27,6 +28,9 @@ export const TOOLS = [
   { id: 'elec-sizing', category: 'electrical', sub: 'sizing', name: 'Dimensionamento de Condutores', desc: 'Dimensionamento preliminar conforme critérios da ABNT NBR 5410.', keywords: ['dimensionamento', 'condutor', 'cabo', 'bitola', 'nbr 5410', 'disjuntor'], featured: true },
   { id: 'elec-tables', category: 'electrical', sub: 'tables', name: 'Tabelas Técnicas Elétricas', desc: 'Central de consulta com filtros, fontes normativas e classificação.', keywords: ['tabela', 'nbr 5410', 'ampacidade', 'eletroduto', 'cores', 'disjuntor', 'resistividade'], featured: true },
   { id: 'elec-motors', category: 'electrical', sub: 'motors', name: 'Motores Elétricos (CV/HP/kW, RPM, Escorregamento)', desc: 'Conversão CV/HP/kW, rotação síncrona, escorregamento e corrente nominal.', keywords: ['motor', 'cv', 'hp', 'kw', 'rpm', 'escorregamento', 'polos', 'frequencia'] },
+  { id: 'elec-closures', category: 'electrical', sub: 'closures', name: 'Fechamentos de Motores (6, 9, 12 Pontas e Dahlander)', desc: 'Diagramas SVG de ligações estrela, triângulo, série/paralelo e Dahlander.', keywords: ['fechamento', 'motor', 'estrela', 'triangulo', '6 pontas', '9 pontas', '12 pontas', 'dahlander'] },
+  { id: 'elec-starters', category: 'electrical', sub: 'starters', name: 'Partidas de Motores (Direta, Y-Δ, Soft-Starter, VFD)', desc: 'Diagramas de potência/comando e comparador de partidas industriais.', keywords: ['partida', 'estrela triangulo', 'soft starter', 'inversor', 'vfd', 'reversao', 'compensadora'] },
+  { id: 'mob-calc', category: 'mobility', name: 'Mobilidade Inteligente (EV, Híbrido, Flex, Moto, Caminhão)', desc: 'Cálculos de energia EV, combustíveis, custo por km/t e comparador de veículos.', keywords: ['mobilidade', 'carro eletrico', 'ev', 'hibrido', 'flex', 'caminhao', 'moto', 'viagem'], featured: true },
   { id: 'elec-electronics', category: 'electrical', sub: 'electronics', name: 'Eletrônica Básica (Resistores, Capacitores, Divisor)', desc: 'Associação série/paralelo de resistores e capacitores e divisor de tensão.', keywords: ['resistor', 'capacitor', 'serie', 'paralelo', 'divisor de tensao', 'resistencia equivalente'] },
   { id: 'elec-formulas', category: 'electrical', sub: 'formulas', name: 'Fórmulas e Referências Elétricas', desc: 'Resumo rápido de equações fundamentais de elétrica e eletrotécnica.', keywords: ['formulas', 'equacoes', 'referencia', 'lei de ohm'] },
 

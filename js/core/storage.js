@@ -1,26 +1,45 @@
-// MERIDIAN LocalStorage Manager (Favorites, History, Preferences, JSON Export/Import)
+// MERIDIAN LocalStorage Manager (Favorites, Global History w/ Privacy Guard, Preferences, JSON Export/Import)
 
 const STORAGE_KEY = 'meridian_v1_state';
+const VALID_LOCALES = ['pt-BR', 'en-US', 'es-ES'];
+const SENSITIVE_TOOL_RE = /(password|passphrase|security|sec-pwd|token|secret|credential)/i;
 
 const DEFAULT_STATE = {
   version: 1,
   theme: 'dark',
   locale: 'pt-BR',
+  historyEnabled: true,
   favorites: [],
   history: []
 };
 
+function sanitizeHistoryList(list) {
+  if (!Array.isArray(list)) return [];
+  return list
+    .filter((item) => item && typeof item.toolId === 'string' && !SENSITIVE_TOOL_RE.test(item.toolId))
+    .slice(0, 50)
+    .map((item, idx) => ({
+      id: item.id || `h_${Date.now()}_${idx}`,
+      toolId: item.toolId,
+      summary: String(item.summary || '').slice(0, 180),
+      category: item.category || '',
+      timestamp: item.timestamp || new Date().toISOString()
+    }));
+}
+
 function loadState() {
   try {
+    if (typeof localStorage === 'undefined') return { ...DEFAULT_STATE, favorites: [], history: [] };
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return { ...DEFAULT_STATE, favorites: [], history: [] };
     const parsed = JSON.parse(raw);
     return {
       version: 1,
       theme: parsed.theme === 'light' ? 'light' : 'dark',
-      locale: parsed.locale === 'en-US' ? 'en-US' : 'pt-BR',
+      locale: VALID_LOCALES.includes(parsed.locale) ? parsed.locale : 'pt-BR',
+      historyEnabled: parsed.historyEnabled !== false,
       favorites: Array.isArray(parsed.favorites) ? parsed.favorites : [],
-      history: Array.isArray(parsed.history) ? parsed.history.slice(0, 30) : []
+      history: sanitizeHistoryList(parsed.history)
     };
   } catch {
     return { ...DEFAULT_STATE, favorites: [], history: [] };
@@ -32,7 +51,9 @@ const listeners = new Set();
 
 function persist() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
   } catch {
     // Ignore quota errors
   }
@@ -59,7 +80,16 @@ export const storage = {
   },
 
   setLocale(locale) {
-    state.locale = locale === 'en-US' ? 'en-US' : 'pt-BR';
+    state.locale = VALID_LOCALES.includes(locale) ? locale : 'pt-BR';
+    persist();
+  },
+
+  isHistoryEnabled() {
+    return state.historyEnabled !== false;
+  },
+
+  setHistoryEnabled(enabled) {
+    state.historyEnabled = Boolean(enabled);
     persist();
   },
 
@@ -85,17 +115,36 @@ export const storage = {
     return [...state.history];
   },
 
-  addHistory(toolId, summary = '') {
+  addHistory(toolId, summary = '', category = '') {
+    if (!state.historyEnabled) return false;
+    // REGRA ABSOLUTA: nunca registrar senhas, frases-senha ou conteúdos sensíveis
+    if (!toolId || SENSITIVE_TOOL_RE.test(String(toolId)) || SENSITIVE_TOOL_RE.test(String(summary))) {
+      return false;
+    }
+    const cleanSummary = String(summary || '').trim().slice(0, 180);
     const entry = {
-      toolId,
-      summary,
+      id: `h_${Date.now()}_${Math.floor(Math.random() * 10000)}`,
+      toolId: String(toolId),
+      summary: cleanSummary,
+      category: String(category || ''),
       timestamp: new Date().toISOString()
     };
     state.history = [
       entry,
-      ...state.history.filter((item) => !(item.toolId === toolId && item.summary === summary))
-    ].slice(0, 25);
+      ...state.history.filter((item) => !(item.toolId === entry.toolId && item.summary === entry.summary))
+    ].slice(0, 50);
     persist();
+    return entry;
+  },
+
+  removeHistoryItem(id) {
+    const before = state.history.length;
+    state.history = state.history.filter((item) => item.id !== id);
+    if (state.history.length !== before) {
+      persist();
+      return true;
+    }
+    return false;
   },
 
   clearHistory() {
@@ -119,9 +168,10 @@ export const storage = {
     state = {
       version: 1,
       theme: parsed.theme === 'light' ? 'light' : 'dark',
-      locale: parsed.locale === 'en-US' ? 'en-US' : 'pt-BR',
+      locale: VALID_LOCALES.includes(parsed.locale) ? parsed.locale : 'pt-BR',
+      historyEnabled: parsed.historyEnabled !== false,
       favorites: Array.isArray(parsed.favorites) ? parsed.favorites.filter((x) => typeof x === 'string') : [],
-      history: Array.isArray(parsed.history) ? parsed.history.slice(0, 25) : []
+      history: sanitizeHistoryList(parsed.history)
     };
     persist();
     return state;

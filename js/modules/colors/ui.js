@@ -13,7 +13,8 @@ import {
   getContrastingTextColor,
   getWcagContrast,
   generateHarmonyPalette,
-  buildGradientCSS
+  buildGradientCSS,
+  extractSmartPalette
 } from './calc.js';
 import { hexToRgb, rgbToHex } from '../image/ui.js';
 import { escapeHtml, normalizeText, copyToClipboard, showToast } from '../../core/utils.js';
@@ -574,16 +575,25 @@ function renderExtractor(el) {
   let extracted = [];
   el.innerHTML = `
     <section class="panel">
-      <h2 style="margin-top:0;">Extrator de Cores de Imagens (Canvas Local)</h2>
-      <p class="text-sm text-secondary" style="margin-top:0;">Envie uma imagem (PNG, JPG ou WebP) para extrair localmente a paleta predominante.</p>
+      <h2 style="margin-top:0;">Paleta Inteligente de Imagens (Canvas Local + MERIDIAN Colors)</h2>
+      <p class="text-sm text-secondary" style="margin-top:0;">Envie uma imagem (PNG, JPG ou WebP) para extrair localmente cores representativas com deduplicação, proporção visual e correspondência automática com as 590 cores do MERIDIAN.</p>
       <div class="form-grid">
         <div class="form-group">
           <label class="form-label" for="ext-file">Imagem</label>
           <input id="ext-file" class="form-input" type="file" accept="image/png,image/jpeg,image/webp">
         </div>
         <div class="form-group">
-          <label class="form-label" for="ext-count">Quantidade de cores (3–10)</label>
-          <input id="ext-count" class="form-input" type="number" min="3" max="10" value="6">
+          <label class="form-label" for="ext-level">Nível de Extração</label>
+          <select id="ext-level" class="form-select">
+            <option value="6">Essencial (até 6 cores)</option>
+            <option value="12" selected>Detalhada (até 12 cores)</option>
+            <option value="20">Avançada (até 20 cores)</option>
+            <option value="32">Máxima Diversidade (até 32 cores)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ext-tol">Tolerância de Deduplicação <span class="form-unit" id="ext-tol-val">28</span></label>
+          <input id="ext-tol" class="form-input" type="range" min="12" max="60" value="28">
         </div>
       </div>
       <div id="ext-preview" class="image-preview-box hidden"></div>
@@ -592,14 +602,19 @@ function renderExtractor(el) {
   `;
 
   const fileIn = el.querySelector('#ext-file');
-  const countIn = el.querySelector('#ext-count');
+  const levelSel = el.querySelector('#ext-level');
+  const tolIn = el.querySelector('#ext-tol');
+  const tolVal = el.querySelector('#ext-tol-val');
   const preview = el.querySelector('#ext-preview');
   const resEl = el.querySelector('#ext-result');
 
   function extractFromImage(img) {
-    const k = Math.max(3, Math.min(10, Number(countIn.value) || 6));
+    const maxColors = Number(levelSel.value) || 12;
+    const tolerance = Number(tolIn.value) || 28;
+    tolVal.textContent = String(tolerance);
+
     const canvas = document.createElement('canvas');
-    const maxDim = 120;
+    const maxDim = 180;
     const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
     canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
     canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
@@ -607,39 +622,36 @@ function renderExtractor(el) {
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
     const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
 
-    const buckets = new Map();
-    for (let i = 0; i < data.length; i += 4) {
-      if (data[i + 3] < 128) continue;
-      const r = Math.round(data[i] / 24) * 24;
-      const g = Math.round(data[i + 1] / 24) * 24;
-      const b = Math.round(data[i + 2] / 24) * 24;
-      const key = `${Math.min(255, r)},${Math.min(255, g)},${Math.min(255, b)}`;
-      buckets.set(key, (buckets.get(key) || 0) + 1);
-    }
-
-    extracted = [...buckets.entries()]
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, k)
-      .map(([rgbStr]) => {
-        const [r, g, b] = rgbStr.split(',').map(Number);
-        return { r, g, b, hex: rgbToHex(r, g, b) };
-      });
+    extracted = extractSmartPalette(data, ALL_COLORS_LIBRARY, { maxColors, tolerance });
 
     resEl.innerHTML = `
       <div class="result-header">
-        <span class="result-label">Paleta Extraída (${extracted.length} cores)</span>
-        <div style="display:flex; gap:8px;">
+        <span class="result-label">Paleta Inteligente Extraída (${extracted.length} cores representativas)</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button type="button" class="btn btn-secondary btn-sm copy-all">Copiar HEX</button>
+          <button type="button" class="btn btn-secondary btn-sm copy-css">Copiar CSS</button>
           <button type="button" class="btn btn-primary btn-sm export-pal">Exportar JSON</button>
         </div>
       </div>
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px;">
+      <!-- Barra proporcional -->
+      <div style="display:flex; height:22px; border-radius:var(--radius-sm); overflow:hidden; margin-bottom:14px; border:1px solid var(--border-subtle);">
+        ${extracted.map((c) => `<div style="flex:${Math.max(1, c.percent)}; background:${c.hex};" title="${c.hex} (${c.percent}%)"></div>`).join('')}
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(185px, 1fr)); gap:10px;">
         ${extracted.map((c) => {
           const ink = getContrastingTextColor(c.hex);
+          const near = c.match?.nearest;
+          const matchTxt = near ? (c.match.exact ? `Exata: ${near.name}` : `≈ ${near.family} (${near.shade})`) : '';
           return `
-            <div style="background:${c.hex}; color:${ink}; border-radius:var(--radius-sm); padding:16px 10px; text-align:center;">
-              <div class="mono" style="font-weight:700;">${c.hex}</div>
-              <div class="text-xs mono">rgb(${c.r}, ${c.g}, ${c.b})</div>
+            <div class="panel" style="padding:0; overflow:hidden;">
+              <div style="background:${c.hex}; color:${ink}; padding:14px 10px; text-align:center;">
+                <div class="mono" style="font-weight:700;">${c.hex}</div>
+                <div class="text-xs mono">${c.percent}% • rgb(${c.r},${c.g},${c.b})</div>
+              </div>
+              <div style="padding:8px 10px; font-size:0.76rem;">
+                <div style="font-weight:600;">${escapeHtml(matchTxt)}</div>
+                <div class="text-muted mono">oklch(${c.oklch.L} ${c.oklch.C} ${c.oklch.H})</div>
+              </div>
             </div>
           `;
         }).join('')}
@@ -647,12 +659,16 @@ function renderExtractor(el) {
     `;
 
     resEl.querySelector('.copy-all').addEventListener('click', () => copyToClipboard(extracted.map((c) => c.hex).join(', ')));
+    resEl.querySelector('.copy-css').addEventListener('click', () => {
+      const css = `:root {\n${extracted.map((c, i) => `  --img-color-${i + 1}: ${c.hex};`).join('\n')}\n}`;
+      copyToClipboard(css);
+    });
     resEl.querySelector('.export-pal').addEventListener('click', () => {
       const blob = new Blob([JSON.stringify(extracted, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'meridian-palette.json';
+      a.download = 'meridian-smart-palette.json';
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
@@ -678,5 +694,6 @@ function renderExtractor(el) {
     reader.readAsDataURL(file);
   });
 
-  countIn.addEventListener('change', () => { if (currentImg) extractFromImage(currentImg); });
+  levelSel.addEventListener('change', () => { if (currentImg) extractFromImage(currentImg); });
+  tolIn.addEventListener('input', () => { tolVal.textContent = tolIn.value; if (currentImg) extractFromImage(currentImg); });
 }

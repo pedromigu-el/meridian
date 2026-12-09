@@ -11,6 +11,13 @@ import { scaleFoodNutrients, filterAndSortFoods, sumMealNutrients, mealToCSV } f
 import { CATEGORIES } from '../js/core/registry.js';
 import PT_BR_DICT from '../js/i18n/pt-BR.js';
 import EN_US_DICT from '../js/i18n/en-US.js';
+import ES_ES_DICT from '../js/i18n/es-ES.js';
+import { storage } from '../js/core/storage.js';
+import { generatePasswordBatch, getEffectiveCharset, calcEntropyBits } from '../js/modules/security/calc.js';
+import { calcCombustionTrip, calcFlexComparison, calcElectricTrip, calcHybridTrip, calcTruckTrip, compareMobilityScenarios } from '../js/modules/mobility/calc.js';
+import { buildPdfFromJpegBytes } from '../js/modules/image/pdf.js';
+import { extractSmartPalette, matchNearestMeridianColor } from '../js/modules/colors/calc.js';
+import { MOTOR_CLOSURES, MOTOR_STARTERS } from '../js/modules/electrical/motors-diagrams.js';
 
 import {
   calcOhm,
@@ -581,6 +588,117 @@ test('Regressão Global: todas as categorias com i18n PT-BR/EN-US, tokens CSS e 
   assert.ok(tokensCss.includes('--accent-track:'), 'Token --accent-track ausente em tokens.css');
   const indexHtml = fs.readFileSync('d:/Projetos/Meridian/index.html', 'utf8');
   assert.equal(/localhost|127\.0\.0\.1/.test(indexHtml), false, 'Referência localhost encontrada em index.html');
+});
+
+// === OPERAÇÃO 2 TESTS ===
+
+test('Security 2.0: perfis ASCII universais, lote CSPRNG, exclusões e entropia', () => {
+  const batch = generatePasswordBatch({ length: 24, profile: 'universal', excludeChars: 'aeiou' }, 5);
+  assert.equal(batch.items.length, 5);
+  for (const pwd of batch.items) {
+    assert.equal(pwd.length, 24);
+    assert.match(pwd, /^[\x21-\x7E]+$/);
+    assert.equal(/[aeiou]/.test(pwd), false);
+  }
+  const alpha = getEffectiveCharset({ profile: 'alphanumeric', symbols: false });
+  assert.equal(alpha.combined.length, 62);
+  assert.ok(calcEntropyBits(16, 74) > 95);
+});
+
+test('Mobility: combustão, flex, EV (bateria vs tomada), híbrido, caminhão e comparador', () => {
+  const ice = calcCombustionTrip({ distanceKm: 200, consumptionKmL: 10, fuelPrice: 6, occupants: 2 });
+  assert.equal(ice.litersNeeded, 20);
+  assert.equal(ice.totalCost, 120);
+  assert.equal(ice.costPerPerson, 60);
+
+  const flex = calcFlexComparison({ distanceKm: 100, gasKmL: 12, gasPrice: 6, ethKmL: 9, ethPrice: 3.6 });
+  assert.equal(flex.cheaper, 'ethanol');
+
+  const ev = calcElectricTrip({ distanceKm: 200, kwhPer100Km: 15, batteryKwh: 60, kwhPrice: 1, chargerEfficiencyPct: 90, chargerPowerKw: 10 });
+  assert.equal(ev.batteryEnergyKwh, 30);
+  assert.equal(ev.batteryEnergyWh, 30000);
+  assert.ok(ev.gridEnergyKwh > ev.batteryEnergyKwh);
+  assert.ok(ev.chargingLossKwh > 0);
+
+  const hyb = calcHybridTrip({ distanceKm: 200, electricSharePct: 50, kwhPer100Km: 16, kwhPrice: 1, consumptionKmL: 20, fuelPrice: 6 });
+  assert.equal(hyb.distElec, 100);
+  assert.equal(hyb.distIce, 100);
+
+  const trk = calcTruckTrip({ distanceKm: 500, consumptionKmL: 2.5, dieselPrice: 6, cargoTons: 20, tolls: 200 });
+  assert.equal(trk.totalCost, 1400);
+  assert.equal(trk.costPerTon, 70);
+
+  const cmp = compareMobilityScenarios(ice, ev);
+  assert.equal(cmp.cheaper, 'B');
+});
+
+test('Image PDF 1.4 Exporter: gera estrutura PDF válida com DCTDecode e xref', () => {
+  const fakeJpeg = new Uint8Array([0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, 0xFF, 0xD9]);
+  const pdf = buildPdfFromJpegBytes(fakeJpeg, 400, 300);
+  const text = new TextDecoder('latin1').decode(pdf);
+  assert.ok(text.startsWith('%PDF-1.4'));
+  assert.ok(text.includes('/Filter /DCTDecode'));
+  assert.ok(text.includes('xref') && text.includes('%%EOF'));
+});
+
+test('Colors Image Intelligence: extração, deduplicação e correspondência MERIDIAN Colors', () => {
+  // 4 pixels: 2 vermelhos puros, 2 azuis puros
+  const rgba = new Uint8ClampedArray([
+    220, 38, 38, 255, 220, 38, 38, 255,
+    37, 99, 235, 255, 37, 99, 235, 255
+  ]);
+  const pal = extractSmartPalette(rgba, ALL_COLORS_LIBRARY, { maxColors: 6, tolerance: 25 });
+  assert.equal(pal.length, 2);
+  assert.equal(pal[0].percent, 50);
+  assert.ok(pal[0].match && pal[0].match.nearest);
+  const near = matchNearestMeridianColor('#DC2626', ALL_COLORS_LIBRARY);
+  assert.ok(near.nearest && near.distance < 35);
+});
+
+test('Electrical: 5 fechamentos de motores e 6 partidas com diagramas SVG coerentes', () => {
+  assert.equal(MOTOR_CLOSURES.length, 5);
+  assert.equal(MOTOR_STARTERS.length, 6);
+  for (const c of MOTOR_CLOSURES) {
+    assert.ok(c.svg.includes('<svg') && c.terminals && c.leads >= 6);
+  }
+  for (const s of MOTOR_STARTERS) {
+    assert.ok(s.svg.includes('<svg') && s.objective && s.components);
+  }
+});
+
+test('Global History: adição, exclusão individual (X), toggle e bloqueio absoluto de senhas', () => {
+  storage.clearHistory();
+  storage.setHistoryEnabled(true);
+  const blocked1 = storage.addHistory('sec-pwd', 'MinhaSenha123!');
+  const blocked2 = storage.addHistory('text-password', 'abc');
+  assert.equal(blocked1, false);
+  assert.equal(blocked2, false);
+  assert.equal(storage.getHistory().length, 0);
+
+  const e1 = storage.addHistory('elec-ohm', '220 V');
+  const e2 = storage.addHistory('mob-calc', 'EV 250 km');
+  assert.equal(storage.getHistory().length, 2);
+  assert.equal(storage.removeHistoryItem(e1.id), true);
+  assert.equal(storage.getHistory().length, 1);
+  assert.equal(storage.getHistory()[0].id, e2.id);
+
+  storage.setHistoryEnabled(false);
+  assert.equal(storage.addHistory('elec-ohm', '110 V'), false);
+  storage.setHistoryEnabled(true);
+  storage.clearHistory();
+});
+
+test('i18n 3 Idiomas (PT-BR, EN-US, ES-ES): paridade 100% e todas as categorias cobertas', () => {
+  const audit = auditTranslations();
+  assert.equal(audit.ptCount, audit.enCount);
+  assert.equal(audit.ptCount, audit.esCount);
+  assert.deepEqual(audit.missingInEn, []);
+  assert.deepEqual(audit.missingInEs, []);
+  assert.deepEqual(audit.missingInPt, []);
+  for (const cat of CATEGORIES) {
+    assert.ok(ES_ES_DICT.nav[cat.id], `Faltando ES-ES nav.${cat.id}`);
+    assert.ok(ES_ES_DICT.catDesc[cat.id], `Faltando ES-ES catDesc.${cat.id}`);
+  }
 });
 
 console.log(`\nTotal passed: ${passed}`);

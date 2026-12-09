@@ -62,7 +62,16 @@ function applyStaticTranslations() {
   if (expBtn) expBtn.textContent = t('settings.exportBtn');
   const clearBtn = document.getElementById('clear-history-btn');
   if (clearBtn) clearBtn.textContent = t('settings.clearHistoryBtn');
+  const histToggleLbl = document.getElementById('settings-history-toggle-label');
+  if (histToggleLbl) histToggleLbl.textContent = t('settings.historyToggle');
+  const histToggle = document.getElementById('history-enabled-toggle');
+  if (histToggle) histToggle.checked = storage.isHistoryEnabled();
 }
+
+document.getElementById('history-enabled-toggle')?.addEventListener('change', (e) => {
+  storage.setHistoryEnabled(e.target.checked);
+  showToast(e.target.checked ? 'Histórico global ativado.' : 'Histórico global desativado.', 'info');
+});
 
 function handleLocaleChange(nextLocale) {
   storage.setLocale(nextLocale);
@@ -217,23 +226,35 @@ function renderHomeView(container) {
       <div class="section-heading">
         <h2>${escapeHtml(t('home.recentHistory'))}</h2>
       </div>
-      <div class="history-list">
+      <div class="history-list" id="global-history-list">
         ${history.map((h) => {
           const tool = getToolById(h.toolId);
           const route = tool ? (tool.sub ? `#/${tool.category}/${tool.sub}` : `#/${tool.category}`) : '#/home';
           return `
             <a href="${route}" class="history-item">
-              <div>
+              <div style="min-width:0; flex:1;">
                 <strong>${escapeHtml(tool?.name || h.toolId)}</strong>
                 <div class="text-xs text-secondary">${escapeHtml(h.summary)}</div>
               </div>
-              <span class="text-xs text-muted mono">${new Date(h.timestamp).toLocaleTimeString(getLocale(), { hour: '2-digit', minute: '2-digit' })}</span>
+              <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+                <span class="text-xs text-muted mono">${new Date(h.timestamp).toLocaleTimeString(getLocale(), { hour: '2-digit', minute: '2-digit' })}</span>
+                <button type="button" class="btn btn-ghost btn-sm del-hist-btn" data-hist-id="${escapeHtml(h.id)}" aria-label="Excluir registro do histórico" title="Excluir registro" style="min-height:28px; padding:2px 8px;">✕</button>
+              </div>
             </a>
           `;
         }).join('')}
       </div>
     ` : ''}
   `;
+
+  container.querySelectorAll('.del-hist-btn').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      storage.removeHistoryItem(btn.dataset.histId);
+      renderHomeView(container);
+    });
+  });
 
   bindCardEvents(container);
 }
@@ -407,6 +428,10 @@ async function route() {
       const m = await loadModule('digital', () => import('./modules/digital/ui.js'));
       if (token !== routeToken) return;
       m.renderDigitalModule(mainEl, sub || 'qrcode');
+    } else if (activeCat === 'mobility') {
+      const m = await loadModule('mobility', () => import('./modules/mobility/ui.js'));
+      if (token !== routeToken) return;
+      m.renderMobilityModule(mainEl);
     } else if (activeCat === 'food') {
       const m = await loadModule('food', () => import('./modules/food/ui.js'));
       if (token !== routeToken) return;
