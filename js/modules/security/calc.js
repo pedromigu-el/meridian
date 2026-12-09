@@ -269,28 +269,56 @@ export function analyzePasswordStrength(password) {
   if (hasRepeated) entropyBits *= 0.85;
   entropyBits = Math.max(0, Math.round(entropyBits * 10) / 10);
 
-  let level = 'Muito Fraca';
+  // Deterministic 0–100 score combining length, diversity, entropy, and penalties
+  let score = 0;
+  if (length > 0) {
+    const lenPts = Math.min(35, length * 2.2);
+    const divCount = [hasLower, hasUpper, hasDigits, hasSymbols].filter(Boolean).length;
+    const divPts = divCount * 6.5; // up to 26
+    const entPts = Math.min(39, entropyBits * 0.42);
+    score = lenPts + divPts + entPts;
+    if (hasCommon) score -= 35;
+    if (hasSeq) score -= 18;
+    if (hasRepeated) score -= 12;
+    if (hasYear) score -= 8;
+    if (length < 6) score = Math.min(score, 22);
+    score = Math.max(0, Math.min(100, Math.round(score)));
+  }
+
+  let levelKey = 'extremelyWeak';
+  let level = 'Extremamente fraca';
   let status = 'fail';
   let crackEstimate = 'Instantes a poucos minutos';
-  if (entropyBits >= 80) {
-    level = 'Muito Forte';
+  if (score >= 90) {
+    levelKey = 'excellent';
+    level = 'Excelente';
     status = 'ok';
     crackEstimate = 'Séculos (em ataques offline convencionais)';
-  } else if (entropyBits >= 60) {
+  } else if (score >= 80) {
+    levelKey = 'veryStrong';
+    level = 'Muito forte';
+    status = 'ok';
+    crackEstimate = 'Décadas a séculos';
+  } else if (score >= 60) {
+    levelKey = 'strong';
     level = 'Forte';
     status = 'ok';
     crackEstimate = 'Anos a décadas';
-  } else if (entropyBits >= 40) {
+  } else if (score >= 40) {
+    levelKey = 'moderate';
     level = 'Moderada';
     status = 'warn';
     crackEstimate = 'Horas a semanas';
-  } else if (entropyBits >= 25) {
+  } else if (score >= 20) {
+    levelKey = 'weak';
     level = 'Fraca';
     status = 'fail';
     crackEstimate = 'Segundos a horas';
   }
 
   return {
+    score,
+    levelKey,
     length,
     diversity: { hasLower, hasUpper, hasDigits, hasSymbols },
     entropyBits,

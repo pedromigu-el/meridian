@@ -64,59 +64,193 @@ export function renderScienceModule(container, initialSub = 'scientific') {
 }
 
 function renderScientific(el) {
+  let angleMode = 'DEG';
+  let shiftOn = false;
+  let memoryVal = 0;
+  let lastNumericResult = 0;
+
   el.innerHTML = `
-    <section class="panel">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-        <h2 style="margin:0;">Calculadora Científica</h2>
-        <select id="sci-angle" class="form-select" style="width:auto;" aria-label="Modo de ângulo">
-          <option value="DEG">Graus (DEG)</option>
-          <option value="RAD">Radianos (RAD)</option>
-        </select>
+    <div class="sci-calc-body" id="sci-calc-body">
+      <div class="sci-calc-brand">
+        <span>MERIDIAN FX-SCIENTIFIC</span>
+        <span>SAFE PARSER</span>
       </div>
-      <form id="form-sci">
-        <div class="form-group">
-          <label class="form-label" for="sci-expr">Expressão matemática (suporta sin, cos, tan, asin, acos, atan, sqrt, log, ln, pi, e, ^, !, 1e-3)</label>
-          <input id="sci-expr" class="form-input mono" type="text" value="sin(30) + sqrt(16) * 2^3" placeholder="Ex: (5! + log(1000)) / 2">
+
+      <div class="sci-calc-screen">
+        <div class="sci-screen-flags">
+          <span id="sci-flag-deg" class="flag-on">DEG</span>
+          <span id="sci-flag-rad">RAD</span>
+          <span id="sci-flag-shift">SHIFT</span>
+          <span id="sci-flag-mem">M</span>
         </div>
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary">Calcular</button>
-          ${['sin(', 'cos(', 'tan(', 'sqrt(', 'log(', 'ln(', 'pi', '^', '!'].map((tok) => `<button type="button" class="btn btn-secondary btn-sm sci-ins" data-tok="${tok}">${tok}</button>`).join('')}
-        </div>
-      </form>
-      <div id="res-sci"></div>
-    </section>
+        <input id="sci-expr" class="sci-screen-expr" type="text" value="sin(30) + sqrt(16) * 2^3" aria-label="Expressão científica" spellcheck="false" autocomplete="off">
+        <div id="sci-res" class="sci-screen-res">0</div>
+        <div id="sci-sci" class="sci-screen-sci"></div>
+      </div>
+
+      <!-- Controles + Funções Científicas -->
+      <div class="sci-keys-fn" id="sci-fn-keys">
+        <button type="button" class="sci-btn ctrl" data-act="shift" id="btn-shift">SHIFT</button>
+        <button type="button" class="sci-btn ctrl" data-act="mode">DEG/RAD</button>
+        <button type="button" class="sci-btn ctrl" data-act="mc">MC</button>
+        <button type="button" class="sci-btn ctrl" data-act="mr">MR</button>
+        <button type="button" class="sci-btn ctrl" data-act="mplus">M+</button>
+
+        <button type="button" class="sci-btn fn" data-tok="sin(" data-shift="asin(" id="btn-sin">sin</button>
+        <button type="button" class="sci-btn fn" data-tok="cos(" data-shift="acos(" id="btn-cos">cos</button>
+        <button type="button" class="sci-btn fn" data-tok="tan(" data-shift="atan(" id="btn-tan">tan</button>
+        <button type="button" class="sci-btn fn" data-tok="log(" data-shift="10^">log</button>
+        <button type="button" class="sci-btn fn" data-tok="ln(" data-shift="e^">ln</button>
+
+        <button type="button" class="sci-btn fn" data-tok="sqrt(" data-shift="cbrt(">√</button>
+        <button type="button" class="sci-btn fn" data-tok="^2" data-shift="^3">x²</button>
+        <button type="button" class="sci-btn fn" data-tok="^" data-shift="10^">xʸ</button>
+        <button type="button" class="sci-btn fn" data-tok="1/(" data-shift="abs(">1/x</button>
+        <button type="button" class="sci-btn fn" data-tok="!" data-shift="abs(">n!</button>
+
+        <button type="button" class="sci-btn fn" data-tok="pi">π</button>
+        <button type="button" class="sci-btn fn" data-tok="e">e</button>
+        <button type="button" class="sci-btn fn" data-tok="e+">EXP</button>
+        <button type="button" class="sci-btn fn" data-tok="(">(</button>
+        <button type="button" class="sci-btn fn" data-tok=")">)</button>
+      </div>
+
+      <!-- Teclado Numérico e Operações -->
+      <div class="sci-keys-main" id="sci-main-keys">
+        <button type="button" class="sci-btn num" data-tok="7">7</button>
+        <button type="button" class="sci-btn num" data-tok="8">8</button>
+        <button type="button" class="sci-btn num" data-tok="9">9</button>
+        <button type="button" class="sci-btn danger" data-act="del">DEL</button>
+
+        <button type="button" class="sci-btn num" data-tok="4">4</button>
+        <button type="button" class="sci-btn num" data-tok="5">5</button>
+        <button type="button" class="sci-btn num" data-tok="6">6</button>
+        <button type="button" class="sci-btn op" data-tok="*">×</button>
+
+        <button type="button" class="sci-btn num" data-tok="1">1</button>
+        <button type="button" class="sci-btn num" data-tok="2">2</button>
+        <button type="button" class="sci-btn num" data-tok="3">3</button>
+        <button type="button" class="sci-btn op" data-tok="-">−</button>
+
+        <button type="button" class="sci-btn num" data-tok="0">0</button>
+        <button type="button" class="sci-btn num" data-tok=".">.</button>
+        <button type="button" class="sci-btn op" data-tok="/">÷</button>
+        <button type="button" class="sci-btn op" data-tok="+">+</button>
+
+        <button type="button" class="sci-btn danger" data-act="ac" style="grid-column:span 2;">ON / AC</button>
+        <button type="button" class="sci-btn ctrl" data-act="copy" style="height:40px;">Copiar</button>
+        <button type="button" class="sci-btn eq" data-act="eval">=</button>
+      </div>
+    </div>
   `;
 
   const exprIn = el.querySelector('#sci-expr');
-  el.querySelectorAll('.sci-ins').forEach((b) => {
-    b.addEventListener('click', () => {
-      exprIn.value += b.dataset.tok;
-      exprIn.focus();
-    });
-  });
+  const resEl = el.querySelector('#sci-res');
+  const sciEl = el.querySelector('#sci-sci');
+  const flagDeg = el.querySelector('#sci-flag-deg');
+  const flagRad = el.querySelector('#sci-flag-rad');
+  const flagShift = el.querySelector('#sci-flag-shift');
+  const flagMem = el.querySelector('#sci-flag-mem');
+  const btnShift = el.querySelector('#btn-shift');
 
-  el.querySelector('#form-sci').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const resEl = el.querySelector('#res-sci');
+  function syncFlags() {
+    flagDeg.classList.toggle('flag-on', angleMode === 'DEG');
+    flagRad.classList.toggle('flag-on', angleMode === 'RAD');
+    flagShift.classList.toggle('flag-on', shiftOn);
+    btnShift.classList.toggle('active', shiftOn);
+    flagMem.classList.toggle('flag-on', memoryVal !== 0);
+    el.querySelector('#btn-sin').textContent = shiftOn ? 'sin⁻¹' : 'sin';
+    el.querySelector('#btn-cos').textContent = shiftOn ? 'cos⁻¹' : 'cos';
+    el.querySelector('#btn-tan').textContent = shiftOn ? 'tan⁻¹' : 'tan';
+  }
+
+  function runEval() {
     try {
-      const mode = el.querySelector('#sci-angle').value;
-      const val = evaluateScientificExpression(exprIn.value, mode);
-      const formatted = formatNumber(val, 8);
-      resEl.innerHTML = `
-        <div class="result-box success">
-          <div class="result-header">
-            <span class="result-label">Resultado (${mode})</span>
-            <button type="button" class="btn btn-secondary btn-sm copy-btn">Copiar</button>
-          </div>
-          <div class="result-value">${escapeHtml(formatted)}</div>
-          <div class="formula-bar">Notação científica: ${val.toExponential(4)}</div>
-        </div>
-      `;
-      resEl.querySelector('.copy-btn').addEventListener('click', () => copyToClipboard(String(val)));
+      const val = evaluateScientificExpression(exprIn.value, angleMode);
+      lastNumericResult = val;
+      resEl.textContent = formatNumber(val, 8);
+      resEl.style.color = 'var(--accent)';
+      sciEl.textContent = `${val.toExponential(4)} (${angleMode})`;
     } catch (err) {
-      resEl.innerHTML = `<div class="result-box error">${escapeHtml(err.message)}</div>`;
+      resEl.textContent = 'Erro';
+      resEl.style.color = 'var(--danger)';
+      sciEl.textContent = err.message;
+    }
+  }
+
+  el.querySelector('#sci-calc-body').addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const act = btn.dataset.act;
+    const tok = shiftOn && btn.dataset.shift ? btn.dataset.shift : btn.dataset.tok;
+
+    if (act === 'shift') {
+      shiftOn = !shiftOn;
+      syncFlags();
+      return;
+    }
+    if (act === 'mode') {
+      angleMode = angleMode === 'DEG' ? 'RAD' : 'DEG';
+      syncFlags();
+      runEval();
+      return;
+    }
+    if (act === 'ac') {
+      exprIn.value = '';
+      resEl.textContent = '0';
+      resEl.style.color = 'var(--accent)';
+      sciEl.textContent = '';
+      return;
+    }
+    if (act === 'del') {
+      exprIn.value = exprIn.value.slice(0, -1);
+      return;
+    }
+    if (act === 'eval') {
+      runEval();
+      return;
+    }
+    if (act === 'copy') {
+      copyToClipboard(String(lastNumericResult));
+      return;
+    }
+    if (act === 'mplus') {
+      memoryVal += lastNumericResult;
+      syncFlags();
+      return;
+    }
+    if (act === 'mr') {
+      exprIn.value += String(memoryVal);
+      return;
+    }
+    if (act === 'mc') {
+      memoryVal = 0;
+      syncFlags();
+      return;
+    }
+    if (tok) {
+      exprIn.value += tok;
+      if (shiftOn) {
+        shiftOn = false;
+        syncFlags();
+      }
+      exprIn.focus();
     }
   });
+
+  exprIn.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      runEval();
+    } else if (e.key === 'Escape') {
+      exprIn.value = '';
+      resEl.textContent = '0';
+      sciEl.textContent = '';
+    }
+  });
+
+  syncFlags();
+  runEval();
 }
 
 function renderBases(el) {

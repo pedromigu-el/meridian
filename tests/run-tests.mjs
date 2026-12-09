@@ -735,4 +735,27 @@ test('Paletas Harmoniosas: determinismo absoluto (100x), 8 técnicas + 32 inspir
   assert.ok(bgText && bgText.wcag && bgText.wcag.bgTextContrast.ratio >= 7);
 });
 
+test('Operação 3: Nota de força de senha (0–100) determinística e diferenciada', () => {
+  const weak = analyzePasswordStrength('123456');
+  const med = analyzePasswordStrength('Meridian2026');
+  const exc = analyzePasswordStrength('K9#mP2$vL8@qR4!xW7&z');
+  assert.ok(Number.isInteger(weak.score) && weak.score >= 0 && weak.score <= 25);
+  assert.ok(med.score > weak.score && med.score < exc.score);
+  assert.ok(exc.score >= 90 && exc.score <= 100 && exc.levelKey === 'excellent');
+  assert.equal(analyzePasswordStrength('K9#mP2$vL8@qR4!xW7&z').score, exc.score);
+});
+
+test('Operação 3: Colors Estilo & Vestuário (23 estilos, 4 grupos, funções no look, 3 idiomas e determinismo)', () => {
+  const pt = generateAllPalettes('#F5CB45', 'pt-BR');
+  const en = generateAllPalettes('#F5CB45', 'en-US');
+  const es = generateAllPalettes('#F5CB45', 'es-ES');
+  assert.equal(pt.fashion.length, 23);
+  assert.deepEqual(en.fashion.map((x) => x.hexes), pt.fashion.map((x) => x.hexes));
+  assert.deepEqual(es.fashion.map((x) => x.hexes), pt.fashion.map((x) => x.hexes));
+  for (const item of pt.fashion) {
+    assert.equal(item.colors.length, 5);
+    assert.ok(item.colors.every((c) => c.role && /^#[0-9A-F]{6}$/.test(c.hex)));
+  }
+});
+
 console.log(`\nTotal passed: ${passed}`);

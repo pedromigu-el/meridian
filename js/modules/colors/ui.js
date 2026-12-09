@@ -534,6 +534,9 @@ function renderHarmonies(el) {
     aiBadge: '✦ AI',
     aiSub: 'Intelligent combinations to spark new ideas (100% local deterministic engine).',
     groups: { styles: 'Styles & Moods', nature: 'Nature-Inspired Palettes', functional: 'Functional Combinations' },
+    fashionTitle: '✦ Style & Apparel',
+    fashionSub: 'Smart color combinations for outfits, looks, and occasions.',
+    fashionGroups: { urban: 'Urban Style', casual: 'Casual Style', sport: 'Sport Style', formal: 'Formal & Gala' },
     favsTitle: 'Favorite Palettes',
     copyPal: 'Copy Palette',
     preview: 'Preview',
@@ -554,6 +557,9 @@ function renderHarmonies(el) {
     aiBadge: '✦ IA',
     aiSub: 'Combinaciones inteligentes para despertar nuevas ideas (motor determinista 100% local).',
     groups: { styles: 'Estilos y sensaciones', nature: 'Paletas inspiradas en la naturaleza', functional: 'Combinaciones funcionales' },
+    fashionTitle: '✦ Estilo y Vestuario',
+    fashionSub: 'Combinaciones cromáticas inteligentes para ropa, looks y diferentes ocasiones.',
+    fashionGroups: { urban: 'Estilo urbano', casual: 'Estilo casual', sport: 'Estilo deportivo', formal: 'Estilo formal y gala' },
     favsTitle: 'Paletas Favoritas',
     copyPal: 'Copiar Paleta',
     preview: 'Vista previa',
@@ -574,6 +580,9 @@ function renderHarmonies(el) {
     aiBadge: '✦ IA',
     aiSub: 'Combinações inteligentes para despertar novas ideias (motor determinístico 100% local).',
     groups: { styles: 'Estilos e sensações', nature: 'Paletas inspiradas na natureza', functional: 'Combinações funcionais' },
+    fashionTitle: '✦ Estilo & Vestuário',
+    fashionSub: 'Combinações cromáticas inteligentes para roupas, looks e diferentes ocasiões.',
+    fashionGroups: { urban: 'Estilo urbano', casual: 'Estilo casual', sport: 'Estilo esportivo', formal: 'Estilo formal e gala' },
     favsTitle: 'Paletas Favoritas',
     copyPal: 'Copiar Paleta',
     preview: 'Pré-visualizar',
@@ -638,7 +647,15 @@ function renderHarmonies(el) {
       <span class="badge badge-reference" style="font-family:var(--font-mono);">${escapeHtml(L.aiBadge)}</span>
       <p class="text-sm text-secondary" style="margin:0; width:100%;">${escapeHtml(L.aiSub)}</p>
     </div>
-    <div id="hm-ai-wrap" style="display:grid; gap:22px;"></div>
+    <div id="hm-ai-wrap" style="display:grid; gap:22px; margin-bottom:28px;"></div>
+
+    <!-- Seção 3: ✦ Estilo & Vestuário (IA) -->
+    <div style="margin-bottom:12px; display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+      <h2 style="margin:0;">${escapeHtml(L.fashionTitle)}</h2>
+      <span class="badge badge-reference" style="font-family:var(--font-mono);">${escapeHtml(L.aiBadge)}</span>
+      <p class="text-sm text-secondary" style="margin:0; width:100%;">${escapeHtml(L.fashionSub)}</p>
+    </div>
+    <div id="hm-fashion-wrap" style="display:grid; gap:22px;"></div>
   `;
 
   const picker = el.querySelector('#hm-picker');
@@ -651,6 +668,7 @@ function renderHarmonies(el) {
   const favsPanel = el.querySelector('#hm-favs-panel');
   const techGrid = el.querySelector('#hm-tech-grid');
   const aiWrap = el.querySelector('#hm-ai-wrap');
+  const fashionWrap = el.querySelector('#hm-fashion-wrap');
 
   let currentData = null;
 
@@ -676,7 +694,8 @@ function renderHarmonies(el) {
             const ink = getContrastingTextColor(c.hex);
             const title = c.libraryMatch ? `${c.hex} (≈ ${c.libraryMatch.name})` : c.hex;
             return `
-              <button type="button" class="hm-swatch" data-hex="${c.hex}" title="${escapeHtml(title)}" style="flex:1; background:${c.hex}; color:${ink}; border:none; padding:6px 2px; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; font-family:var(--font-mono); font-size:0.68rem; font-weight:700;">
+              <button type="button" class="hm-swatch" data-hex="${c.hex}" title="${escapeHtml(title)}" style="flex:1; background:${c.hex}; color:${ink}; border:none; padding:6px 2px; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:2px; font-family:var(--font-mono); font-size:0.66rem; font-weight:700;">
+                ${c.role ? `<span style="font-family:var(--font-sans); font-size:0.58rem; font-weight:600; opacity:0.9; line-height:1.1; text-align:center;">${escapeHtml(c.role)}</span>` : ''}
                 <span>${c.hex}</span>
               </button>
             `;
@@ -786,6 +805,17 @@ function renderHarmonies(el) {
           </div>
         `;
       }).join('');
+
+      const fashionOrder = ['urban', 'casual', 'sport', 'formal'];
+      fashionWrap.innerHTML = fashionOrder.map((gKey) => {
+        const items = data.fashion.filter((p) => p.group === gKey);
+        return `
+          <div>
+            <h3 style="margin:0 0 10px; font-size:0.98rem; color:var(--accent);">${escapeHtml(L.fashionGroups[gKey])} (${items.length})</h3>
+            <div class="card-grid">${items.map((p) => renderPaletteCard(p, data.baseHex, favKeys)).join('')}</div>
+          </div>
+        `;
+      }).join('');
     } catch (err) {
       errEl.innerHTML = `<div class="result-box error">${escapeHtml(err.message)}</div>`;
     }
@@ -799,14 +829,14 @@ function renderHarmonies(el) {
     if (cp) { copyToClipboard(cp.dataset.hexes); return; }
     const pv = e.target.closest('.hm-prev-btn');
     if (pv && currentData) {
-      const all = [...currentData.technical, ...currentData.inspirations];
+      const all = [...currentData.technical, ...currentData.inspirations, ...currentData.fashion];
       const pal = all.find((x) => x.id === pv.dataset.palId);
       if (pal) openPreview(pal);
       return;
     }
     const fv = e.target.closest('.hm-fav-btn');
     if (fv && currentData) {
-      const all = [...currentData.technical, ...currentData.inspirations];
+      const all = [...currentData.technical, ...currentData.inspirations, ...currentData.fashion];
       const pal = all.find((x) => x.id === fv.dataset.palId);
       if (pal) {
         const added = togglePaletteFav({ key: `${currentData.baseHex}::${pal.id}`, baseHex: currentData.baseHex, name: pal.name, hexes: pal.hexes });

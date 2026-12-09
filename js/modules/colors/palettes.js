@@ -283,12 +283,99 @@ const INSPIRATION_SPECS = [
     build: ({ L, C, H }, b) => [b, mkColor(clamp(L + 0.08, 0.25, 0.90), clamp(C * 1.05, 0.04, 0.24), H), mkColor(0.64, 0.15, H + 150), mkColor(0.68, 0.15, 150), mkColor(0.22, 0.02, H)] }
 ];
 
-function enrichColors(hexList) {
-  return hexList.map((hex) => {
+const LOOK_ROLES = {
+  'pt-BR': ['Cor principal', 'Cor secundária', 'Cor de apoio', 'Cor de destaque', 'Cor neutra'],
+  'en-US': ['Main color', 'Secondary color', 'Support color', 'Accent color', 'Neutral color'],
+  'es-ES': ['Color principal', 'Color secundario', 'Color de apoyo', 'Color de acento', 'Color neutro']
+};
+
+// 23 Fashion & Apparel Styles (✦ IA — 4 groups: urban, casual, sport, formal)
+const FASHION_SPECS = [
+  // Estilo urbano (5)
+  { id: 'fash-streetwear', group: 'urban', pt: 'Streetwear', en: 'Streetwear', es: 'Streetwear',
+    descPt: 'Alto contraste urbano com base expressiva e pretos profundos.', descEn: 'Bold urban contrast with expressive base and deep blacks.', descEs: 'Alto contraste urbano con base expresiva y negros profundos.',
+    build: ({ H }, b) => [b, mkColor(0.16, 0.015, 250), mkColor(0.32, 0.02, 245), mkColor(0.68, 0.21, H + 150), mkColor(0.94, 0.01, H)] },
+  { id: 'fash-urban-casual', group: 'urban', pt: 'Urban casual', en: 'Urban Casual', es: 'Urbano casual',
+    descPt: 'Jeans, cinza concreto e a cor base no dia a dia da cidade.', descEn: 'Denim, concrete gray, and the base color for city wear.', descEs: 'Denim, gris hormigón y el color base para el día a día.',
+    build: ({ H }, b) => [b, mkColor(0.38, 0.07, 252), mkColor(0.58, 0.02, 240), mkColor(0.76, 0.11, H + 30), mkColor(0.92, 0.012, 80)] },
+  { id: 'fash-urban-min', group: 'urban', pt: 'Minimalismo urbano', en: 'Urban Minimalism', es: 'Minimalismo urbano',
+    descPt: 'Silhueta monocromática limpa com grafite e off-white.', descEn: 'Clean monochrome silhouette with graphite and off-white.', descEs: 'Silueta monocromática limpia con grafito y blanco roto.',
+    build: ({ C, H }, b) => [b, mkColor(0.22, 0.014, 250), mkColor(0.46, C * 0.2, H), mkColor(0.78, 0.016, H), mkColor(0.95, 0.008, H)] },
+  { id: 'fash-contemp-casual', group: 'urban', pt: 'Casual contemporâneo', en: 'Contemporary Casual', es: 'Casual contemporáneo',
+    descPt: 'Equilíbrio moderno entre neutros quentes e acento autoral.', descEn: 'Modern balance between warm neutrals and signature accent.', descEs: 'Equilibrio moderno entre neutros cálidos y acento actual.',
+    build: ({ C, H }, b) => [b, mkColor(0.34, 0.04, 55), mkColor(0.70, C * 0.45, H - 25), mkColor(0.62, 0.14, H + 120), mkColor(0.91, 0.02, 82)] },
+  { id: 'fash-urban-soph', group: 'urban', pt: 'Urbano sofisticado', en: 'Sophisticated Urban', es: 'Urbano sofisticado',
+    descPt: 'Tons profundos de alfaiataria urbana com brilho discreto.', descEn: 'Deep urban tailoring tones with understated polish.', descEs: 'Tonos profundos de sastrería urbana con elegancia discreta.',
+    build: ({ C, H }, b) => [b, mkColor(0.20, 0.025, H), mkColor(0.38, C * 0.4, H + 20), mkColor(0.72, 0.10, blendHue(H, 78, 0.55)), mkColor(0.90, 0.014, 75)] },
+
+  // Estilo casual (7)
+  { id: 'fash-basic-casual', group: 'casual', pt: 'Casual básico', en: 'Basic Casual', es: 'Casual básico',
+    descPt: 'Peças versáteis fáceis de combinar no cotidiano.', descEn: 'Versatile everyday staples that pair effortlessly.', descEs: 'Prendas versátiles fáciles de combinar a diario.',
+    build: ({ H }, b) => [b, mkColor(0.36, 0.06, 255), mkColor(0.72, 0.02, 240), mkColor(0.66, 0.09, H - 20), mkColor(0.95, 0.01, 85)] },
+  { id: 'fash-smart-casual', group: 'casual', pt: 'Smart casual', en: 'Smart Casual', es: 'Smart casual',
+    descPt: 'Harmonia entre blazer neutro, camisa clara e ponto de cor.', descEn: 'Balance between neutral blazer, crisp shirt, and color accent.', descEs: 'Equilibrio entre americana neutra, camisa clara y toque de color.',
+    build: ({ C, H }, b) => [b, mkColor(0.28, 0.05, 255), mkColor(0.84, 0.03, 80), mkColor(0.56, clamp(C * 0.75, 0.06, 0.14), H + 165), mkColor(0.96, 0.008, 240)] },
+  { id: 'fash-classic-casual', group: 'casual', pt: 'Classic casual', en: 'Classic Casual', es: 'Casual clásico',
+    descPt: 'Marinho, cáqui e branco atemporais unidos à cor base.', descEn: 'Timeless navy, khaki, and white paired with the base.', descEs: 'Marino, caqui y blanco atemporales unidos al color base.',
+    build: ({ H }, b) => [b, mkColor(0.26, 0.065, 260), mkColor(0.74, 0.055, 82), mkColor(0.52, 0.09, blendHue(H, 45, 0.5)), mkColor(0.95, 0.01, 90)] },
+  { id: 'fash-old-money', group: 'casual', pt: 'Old money', en: 'Old Money', es: 'Old Money',
+    descPt: 'Tons sóbrios, creme, camelo, oliva e marinho refinado.', descEn: 'Understated cream, camel, olive, and refined navy tones.', descEs: 'Tonos sobrios, crema, camel, oliva y marino refinado.',
+    build: ({ H }, b) => [b, mkColor(0.93, 0.025, 85), mkColor(0.68, 0.065, 72), mkColor(0.36, 0.055, blendHue(H, 130, 0.6)), mkColor(0.24, 0.045, 258)] },
+  { id: 'fash-elegant-casual', group: 'casual', pt: 'Casual elegante', en: 'Elegant Casual', es: 'Casual elegante',
+    descPt: 'Paleta polida com tecidos leves e contraste suave.', descEn: 'Polished palette with light fabrics and soft contrast.', descEs: 'Paleta pulida con tejidos ligeros y contraste suave.',
+    build: ({ C, H }, b) => [b, mkColor(0.88, 0.025, 75), mkColor(0.56, C * 0.45, H + 15), mkColor(0.42, 0.06, 52), mkColor(0.96, 0.008, 80)] },
+  { id: 'fash-minimalist', group: 'casual', pt: 'Minimalista', en: 'Minimalist', es: 'Minimalista',
+    descPt: 'Menos é mais: neutros puros destacando uma única peça-chave.', descEn: 'Less is more: pure neutrals spotlighting one key piece.', descEs: 'Menos es más: neutros puros destacando una sola prenda clave.',
+    build: ({ H }, b) => [b, mkColor(0.96, 0.006, H), mkColor(0.84, 0.01, H), mkColor(0.48, 0.015, H), mkColor(0.18, 0.012, H)] },
+  { id: 'fash-summer-casual', group: 'casual', pt: 'Casual de verão', en: 'Summer Casual', es: 'Casual de verano',
+    descPt: 'Linho claro, areia e frescor solar para dias quentes.', descEn: 'Light linen, sand, and sunny freshness for warm days.', descEs: 'Lino claro, arena y frescura solar para días cálidos.',
+    build: ({ H }, b) => [b, mkColor(0.94, 0.028, 86), mkColor(0.80, 0.09, blendHue(H, 195, 0.5)), mkColor(0.76, 0.14, H + 40), mkColor(0.97, 0.008, 90)] },
+
+  // Estilo esportivo (5)
+  { id: 'fash-sportwear', group: 'sport', pt: 'Sportwear', en: 'Sportswear', es: 'Sportwear',
+    descPt: 'Energia atlética com contraste dinâmico de alta visibilidade.', descEn: 'Athletic energy with dynamic high-visibility contrast.', descEs: 'Energía atlética con contraste dinámico de alta visibilidad.',
+    build: ({ H }, b) => [b, mkColor(0.18, 0.02, 250), mkColor(0.40, 0.04, 240), mkColor(0.74, 0.21, H + 125), mkColor(0.95, 0.01, 240)] },
+  { id: 'fash-athleisure', group: 'sport', pt: 'Athleisure', en: 'Athleisure', es: 'Athleisure',
+    descPt: 'Conforto esportivo sofisticado com tons foscos modernos.', descEn: 'Elevated athletic comfort with modern matte tones.', descEs: 'Comodidad deportiva sofisticada con tonos mate modernos.',
+    build: ({ C, H }, b) => [b, mkColor(0.28, 0.025, 245), mkColor(0.68, C * 0.4, H - 15), mkColor(0.78, 0.06, 155), mkColor(0.92, 0.015, 85)] },
+  { id: 'fash-sport-min', group: 'sport', pt: 'Esportivo minimalista', en: 'Minimalist Sport', es: 'Deportivo minimalista',
+    descPt: 'Preto técnico, cinza-gelo e detalhe preciso na cor base.', descEn: 'Technical black, ice gray, and crisp base-color detail.', descEs: 'Negro técnico, gris hielo y detalle preciso en el color base.',
+    build: ({ H }, b) => [b, mkColor(0.17, 0.012, 250), mkColor(0.42, 0.015, 245), mkColor(0.84, 0.012, 240), mkColor(0.96, 0.006, H)] },
+  { id: 'fash-sport-urban', group: 'sport', pt: 'Esportivo urbano', en: 'Urban Sport', es: 'Deportivo urbano',
+    descPt: 'Tênis marcante, moletom grafite e acento vibrante.', descEn: 'Statement sneakers, graphite fleece, and vibrant accent.', descEs: 'Zapatillas llamativas, sudadera grafito y acento vibrante.',
+    build: ({ H }, b) => [b, mkColor(0.24, 0.02, 255), mkColor(0.50, 0.03, 250), mkColor(0.70, 0.19, H - 60), mkColor(0.93, 0.012, 90)] },
+  { id: 'fash-gym', group: 'sport', pt: 'Combinações para academia', en: 'Gym & Training', es: 'Combinaciones de gimnasio',
+    descPt: 'Funcionalidade e contraste limpo para treino.', descEn: 'Functional clean contrast built for training.', descEs: 'Funcionalidad y contraste limpio para entrenar.',
+    build: ({ H }, b) => [b, mkColor(0.16, 0.018, 250), mkColor(0.34, 0.03, 235), mkColor(0.76, 0.18, H + 165), mkColor(0.90, 0.012, 240)] },
+
+  // Estilo formal e gala (6)
+  { id: 'fash-classic-formal', group: 'formal', pt: 'Social clássico', en: 'Classic Formal', es: 'Formal clásico',
+    descPt: 'Terno escuro estruturado, camisa branca e gravata na cor base.', descEn: 'Structured dark suit, crisp white shirt, and base-color tie.', descEs: 'Traje oscuro estructurado, camisa blanca y corbata en el color base.',
+    build: ({ C, H }, b) => [b, mkColor(0.20, 0.035, 258), mkColor(0.36, C * 0.35, H), mkColor(0.58, 0.04, 60), mkColor(0.97, 0.005, 240)] },
+  { id: 'fash-business', group: 'formal', pt: 'Business formal', en: 'Business Formal', es: 'Business formal',
+    descPt: 'Autoridade executiva com cinza-chumbo, marinho e acento sóbrio.', descEn: 'Executive authority with charcoal, navy, and sober accent.', descEs: 'Autoridad ejecutiva con gris marengo, marino y acento sobrio.',
+    build: ({ H }, b) => [b, mkColor(0.24, 0.04, 255), mkColor(0.40, 0.02, 248), mkColor(0.54, 0.07, blendHue(H, 245, 0.5)), mkColor(0.95, 0.008, 245)] },
+  { id: 'fash-black-tie', group: 'formal', pt: 'Black tie', en: 'Black Tie', es: 'Etiqueta (Black Tie)',
+    descPt: 'Smoking preto absoluto, branco impecável e detalhe precioso.', descEn: 'Jet-black tuxedo, crisp white, and a precious accent.', descEs: 'Esmoquin negro absoluto, blanco impecable y detalle precioso.',
+    build: ({ H }, b) => [b, mkColor(0.12, 0.008, 250), mkColor(0.24, 0.012, 250), mkColor(0.76, 0.11, blendHue(H, 86, 0.6)), mkColor(0.98, 0.004, 240)] },
+  { id: 'fash-gala', group: 'formal', pt: 'Gala', en: 'Gala', es: 'Gala',
+    descPt: 'Brilho noturno de alto impacto com veludo escuro e champanhe.', descEn: 'High-impact evening brilliance with dark velvet and champagne.', descEs: 'Brillo nocturno de alto impacto con terciopelo oscuro y champán.',
+    build: ({ C, H }, b) => [b, mkColor(0.16, 0.03, H), mkColor(0.32, clamp(C * 0.7, 0.06, 0.14), H - 15), mkColor(0.84, 0.065, 84), mkColor(0.95, 0.012, 85)] },
+  { id: 'fash-evening', group: 'formal', pt: 'Elegância noturna', en: 'Evening Elegance', es: 'Elegancia nocturna',
+    descPt: 'Profundidade sofisticada para jantares e eventos à noite.', descEn: 'Sophisticated depth tailored for evening occasions.', descEs: 'Profundidad sofisticada para cenas y eventos nocturnos.',
+    build: ({ C, H }, b) => [b, mkColor(0.18, 0.025, 265), mkColor(0.34, C * 0.5, H + 25), mkColor(0.72, 0.09, 78), mkColor(0.92, 0.014, 80)] },
+  { id: 'fash-tailoring', group: 'formal', pt: 'Alfaiataria contemporânea', en: 'Contemporary Tailoring', es: 'Sastrería contemporánea',
+    descPt: 'Corte moderno com neutros quentes e cor-assinatura equilibrada.', descEn: 'Modern cut with warm neutrals and balanced signature hue.', descEs: 'Corte moderno con neutros cálidos y tono firma equilibrado.',
+    build: ({ C, H }, b) => [b, mkColor(0.28, 0.025, 60), mkColor(0.62, 0.035, 72), mkColor(0.46, C * 0.55, H - 18), mkColor(0.94, 0.014, 82)] }
+];
+
+function enrichColors(hexList, roles = null) {
+  return hexList.map((hex, idx) => {
     const match = matchNearestMeridianColor(hex, ALL_COLORS_LIBRARY);
     const closeEnough = match && match.distance <= 32 ? match : null;
     return {
       hex,
+      role: roles ? roles[idx] || '' : '',
       libraryMatch: closeEnough
         ? { name: closeEnough.nearest.name, family: closeEnough.nearest.family, distance: closeEnough.distance, exact: closeEnough.exact }
         : null
@@ -341,6 +428,22 @@ export function generateAllPalettes(baseInput, locale = 'pt-BR') {
     };
   });
 
+  const roles = LOOK_ROLES[loc] || LOOK_ROLES['pt-BR'];
+  const fashion = FASHION_SPECS.map((spec) => {
+    const hexes = spec.build(oklch, baseHex);
+    const name = loc === 'en-US' ? spec.en : loc === 'es-ES' ? spec.es : spec.pt;
+    const description = loc === 'en-US' ? spec.descEn : loc === 'es-ES' ? spec.descEs : spec.descPt;
+    return {
+      id: spec.id,
+      section: 'fashion',
+      group: spec.group,
+      name,
+      description,
+      colors: enrichColors(hexes, roles),
+      hexes
+    };
+  });
+
   return {
     algorithmVersion: PALETTE_ALGO_VERSION,
     baseHex,
@@ -348,6 +451,7 @@ export function generateAllPalettes(baseInput, locale = 'pt-BR') {
     baseOklch: oklch,
     baseNearest: baseMatch && baseMatch.distance <= 40 ? baseMatch.nearest : null,
     technical,
-    inspirations
+    inspirations,
+    fashion
   };
 }

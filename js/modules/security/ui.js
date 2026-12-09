@@ -8,7 +8,7 @@ import {
   analyzePasswordStrength
 } from './calc.js';
 import { copyToClipboard, escapeHtml } from '../../core/utils.js';
-import { t } from '../../core/i18n.js';
+import { t, getLocale } from '../../core/i18n.js';
 
 export function renderSecurityModule(container) {
   container.innerHTML = `
@@ -267,16 +267,32 @@ export function renderSecurityModule(container) {
 
   const saInput = container.querySelector('#sa-input');
   const saRes = container.querySelector('#res-sec-analyze');
+  const LEVEL_I18N = {
+    'pt-BR': { extremelyWeak: 'Extremamente fraca', weak: 'Fraca', moderate: 'Moderada', strong: 'Forte', veryStrong: 'Muito forte', excellent: 'Excelente', scoreLbl: 'Nota de Força' },
+    'en-US': { extremelyWeak: 'Extremely Weak', weak: 'Weak', moderate: 'Moderate', strong: 'Strong', veryStrong: 'Very Strong', excellent: 'Excellent', scoreLbl: 'Strength Score' },
+    'es-ES': { extremelyWeak: 'Extremadamente débil', weak: 'Débil', moderate: 'Moderada', strong: 'Fuerte', veryStrong: 'Muy fuerte', excellent: 'Excelente', scoreLbl: 'Puntuación' }
+  };
+
   saInput.addEventListener('input', () => {
     const val = saInput.value;
     if (!val) { saRes.innerHTML = ''; return; }
     const r = analyzePasswordStrength(val);
+    const loc = LEVEL_I18N[getLocale()] || LEVEL_I18N['pt-BR'];
+    const levelLabel = loc[r.levelKey] || r.level;
+    const barColor = r.score >= 80 ? 'var(--success)' : r.score >= 60 ? '#60A5FA' : r.score >= 40 ? 'var(--warning)' : 'var(--danger)';
     const boxClass = r.status === 'ok' ? 'success' : r.status === 'fail' ? 'error' : '';
     saRes.innerHTML = `
       <div class="result-box ${boxClass}">
         <div class="result-header">
-          <span class="result-label">Classificação Estimada</span>
-          <span class="badge ${r.status === 'ok' ? 'badge-normative' : r.status === 'warn' ? 'badge-pending' : 'badge-didactic'}">${escapeHtml(r.level)}</span>
+          <span class="result-label">${escapeHtml(loc.scoreLbl)}</span>
+          <span class="badge ${r.status === 'ok' ? 'badge-normative' : r.status === 'warn' ? 'badge-pending' : 'badge-didactic'}">${escapeHtml(levelLabel)}</span>
+        </div>
+        <div style="display:flex; align-items:baseline; gap:10px; margin-bottom:8px;">
+          <span class="mono" style="font-size:2rem; font-weight:800; color:${barColor};">${r.score}/100</span>
+          <span class="text-sm text-secondary">${escapeHtml(levelLabel)}</span>
+        </div>
+        <div style="width:100%; height:10px; background:var(--bg-code); border-radius:999px; overflow:hidden; margin-bottom:14px; border:1px solid var(--border-subtle);" role="progressbar" aria-valuenow="${r.score}" aria-valuemin="0" aria-valuemax="100">
+          <div style="width:${r.score}%; height:100%; background:${barColor}; transition:width 180ms ease;"></div>
         </div>
         <div class="result-grid">
           <div class="result-metric"><div class="result-metric-label">Comprimento</div><div class="result-metric-value">${r.length}</div></div>
