@@ -25,7 +25,7 @@ function favButton(toolId) {
   return `<button type="button" class="btn btn-ghost btn-sm fav-toggle-btn" data-tool="${toolId}" title="Favoritar">${active ? '★ Favorito' : '☆ Favoritar'}</button>`;
 }
 
-export function renderEverydayModule(container, initialSub = 'discounts') {
+export function renderEverydayModule(container, initialSub = 'discounts', opts = {}) {
   const tabs = [
     { id: 'discounts', label: '🏷️ Descontos' },
     { id: 'culinary', label: '🍳 Culinária' },
@@ -34,8 +34,10 @@ export function renderEverydayModule(container, initialSub = 'discounts') {
     { id: 'roulette', label: '🎡 Roleta & Sorteio' }
   ];
   let activeTab = tabs.some((t) => t.id === initialSub) ? initialSub : 'discounts';
+  const standalone = Boolean(opts.standalone);
 
   container.innerHTML = `
+    ${standalone ? '' : `
     <div class="module-header">
       <div>
         <h1 class="page-title">Ferramentas Cotidianas</h1>
@@ -44,7 +46,7 @@ export function renderEverydayModule(container, initialSub = 'discounts') {
     </div>
     <div class="tabs" id="everyday-tabs">
       ${tabs.map((t) => `<button type="button" class="tab-btn ${t.id === activeTab ? 'active' : ''}" data-tab="${t.id}">${t.label}</button>`).join('')}
-    </div>
+    </div>`}
     <div id="everyday-panel"></div>
   `;
 
@@ -81,7 +83,7 @@ export function renderEverydayModule(container, initialSub = 'discounts') {
     });
   }
 
-  container.querySelector('#everyday-tabs').addEventListener('click', (e) => {
+  container.querySelector('#everyday-tabs')?.addEventListener('click', (e) => {
     const btn = e.target.closest('.tab-btn');
     if (btn) mountTab(btn.dataset.tab);
   });

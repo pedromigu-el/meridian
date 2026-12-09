@@ -12,14 +12,18 @@ import { copyToClipboard, escapeHtml } from '../../core/utils.js';
 import { t } from '../../core/i18n.js';
 import { storage } from '../../core/storage.js';
 
-export function renderTextModule(container) {
+const TEXT_PANEL_INDEX = { analyzer: 0, password: 1 };
+
+export function renderTextModule(container, initialSub = '', opts = {}) {
+  const standalone = Boolean(opts.standalone);
   container.innerHTML = `
+    ${standalone ? '' : `
     <div class="page-header">
       <div>
         <h1 class="page-title">${escapeHtml(t('text.title'))}</h1>
         <p class="page-subtitle">${escapeHtml(t('text.subtitle'))}</p>
       </div>
-    </div>
+    </div>`}
 
     <div style="display:grid; gap:20px;">
       <section class="panel">
@@ -119,4 +123,11 @@ export function renderTextModule(container) {
       resEl.innerHTML = `<div class="result-box error">${escapeHtml(err.message)}</div>`;
     }
   });
+
+  if (standalone && Object.prototype.hasOwnProperty.call(TEXT_PANEL_INDEX, initialSub)) {
+    const keepIdx = TEXT_PANEL_INDEX[initialSub];
+    container.querySelectorAll('section.panel').forEach((sec, idx) => {
+      if (idx !== keepIdx) sec.classList.add('hidden');
+    });
+  }
 }

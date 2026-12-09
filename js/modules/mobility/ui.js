@@ -20,16 +20,18 @@ function saveScenarios(list) {
   localStorage.setItem(SAVED_SCENARIOS_KEY, JSON.stringify(list.slice(0, 20)));
 }
 
-export function renderMobilityModule(container) {
+export function renderMobilityModule(container, initialSub = '', opts = {}) {
   const cur = getCurrencySymbol();
+  const standalone = Boolean(opts.standalone);
 
   container.innerHTML = `
+    ${standalone ? '' : `
     <div class="page-header">
       <div>
         <h1 class="page-title">MERIDIAN Mobilidade Inteligente</h1>
         <p class="page-subtitle">Cálculos adaptativos para carros a combustão, flex, híbridos, 100% elétricos (EV), motos, caminhões e comparador de cenários.</p>
       </div>
-    </div>
+    </div>`}
 
     <div style="display:grid; gap:20px;">
       <!-- Calculadora Adaptativa por Veículo -->
@@ -340,4 +342,13 @@ export function renderMobilityModule(container) {
   catSel.addEventListener('change', renderFields);
   renderFields();
   renderSaved();
+
+  if (standalone) {
+    const panels = container.querySelectorAll('section.panel');
+    if (initialSub === 'calculator') {
+      panels.forEach((sec, idx) => { if (idx === 1) sec.classList.add('hidden'); });
+    } else if (initialSub === 'comparator') {
+      panels.forEach((sec, idx) => { if (idx !== 1) sec.classList.add('hidden'); });
+    }
+  }
 }

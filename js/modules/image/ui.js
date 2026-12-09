@@ -23,14 +23,18 @@ export function rgbToHex(r, g, b) {
   return '#' + nums.map((n) => n.toString(16).padStart(2, '0')).join('').toUpperCase();
 }
 
-export function renderImageModule(container) {
+const IMAGE_PANEL_INDEX = { processor: 0, colors: 1 };
+
+export function renderImageModule(container, initialSub = '', opts = {}) {
+  const standalone = Boolean(opts.standalone);
   container.innerHTML = `
+    ${standalone ? '' : `
     <div class="page-header">
       <div>
         <h1 class="page-title">${escapeHtml(t('image.title'))}</h1>
         <p class="page-subtitle">${escapeHtml(t('image.subtitle'))}</p>
       </div>
-    </div>
+    </div>`}
 
     <div style="display:grid; gap:20px;">
       <!-- Processador de Imagens -->
@@ -236,4 +240,11 @@ export function renderImageModule(container) {
 
   container.querySelector('#copy-hex-btn').addEventListener('click', () => copyToClipboard(hexIn.value));
   container.querySelector('#copy-rgb-btn').addEventListener('click', () => copyToClipboard(`rgb(${rIn.value}, ${gIn.value}, ${bIn.value})`));
+
+  if (standalone && Object.prototype.hasOwnProperty.call(IMAGE_PANEL_INDEX, initialSub)) {
+    const keepIdx = IMAGE_PANEL_INDEX[initialSub];
+    container.querySelectorAll('section.panel').forEach((sec, idx) => {
+      if (idx !== keepIdx) sec.classList.add('hidden');
+    });
+  }
 }

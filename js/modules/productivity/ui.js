@@ -19,17 +19,19 @@ function formatClockMs(ms) {
   return `${String(hr).padStart(2, '0')}:${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;
 }
 
-export function renderProductivityModule(container) {
+export function renderProductivityModule(container, initialSub = '', opts = {}) {
   cleanupProductivityTimers();
   const todayISO = new Date().toISOString().slice(0, 10);
+  const standalone = Boolean(opts.standalone);
 
   container.innerHTML = `
+    ${standalone ? '' : `
     <div class="page-header">
       <div>
         <h1 class="page-title">${escapeHtml(t('productivity.title'))}</h1>
         <p class="page-subtitle">${escapeHtml(t('productivity.subtitle'))}</p>
       </div>
-    </div>
+    </div>`}
 
     <div style="display:grid; gap:20px;">
       <!-- Idade -->
@@ -443,4 +445,21 @@ export function renderProductivityModule(container) {
 
   renderEvents();
   activeIntervals.push(setInterval(renderEvents, 1000));
+
+  if (standalone && initialSub) {
+    const panels = container.querySelectorAll('section.panel');
+    const keepMap = {
+      age: [0],
+      datediff: [1],
+      dateshift: [2],
+      stopwatch: [3, 4, 5],
+      events: [6]
+    };
+    const keep = keepMap[initialSub];
+    if (keep) {
+      panels.forEach((sec, idx) => {
+        if (!keep.includes(idx)) sec.classList.add('hidden');
+      });
+    }
+  }
 }

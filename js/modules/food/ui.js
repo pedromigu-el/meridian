@@ -86,8 +86,10 @@ function renderMacroBar(p, c, f, showLegend = false) {
   `;
 }
 
-export function renderFoodModule(container, initialSub = 'library') {
+export function renderFoodModule(container, initialSub = 'library', opts = {}) {
   addHistory('food-library');
+  const standalone = Boolean(opts.standalone);
+  const normalizedSub = initialSub === 'comparator' ? 'compare' : initialSub;
 
   const favs = loadSet(FOOD_FAVS_KEY);
   let recentIds = loadArr(FOOD_HIST_KEY);
@@ -100,13 +102,14 @@ export function renderFoodModule(container, initialSub = 'library') {
   let sortBy = 'name';
   let onlyFavs = false;
   let selectedFood = null;
-  let activeSection = ['library', 'compare', 'meal', 'sources'].includes(initialSub) ? initialSub : 'library';
+  let activeSection = ['library', 'compare', 'meal', 'sources'].includes(normalizedSub) ? normalizedSub : 'library';
 
   const catMap = Object.fromEntries(FOOD_CATEGORIES.map((c) => [c.id, c]));
   const primaryCats = FOOD_CATEGORIES.filter((c) => !MEAT_IDS.has(c.id));
   const meatCats = FOOD_CATEGORIES.filter((c) => MEAT_IDS.has(c.id));
 
   container.innerHTML = `
+    ${standalone ? '' : `
     <div class="food-hero">
       <div>
         <div class="food-hero-title">
@@ -121,7 +124,7 @@ export function renderFoodModule(container, initialSub = 'library') {
         <button type="button" class="food-nav-pill ${activeSection === 'meal' ? 'active' : ''}" data-sec="meal" id="food-meal-tab-btn">🥗 Refeição</button>
         <button type="button" class="food-nav-pill ${activeSection === 'sources' ? 'active' : ''}" data-sec="sources">📚 Fontes</button>
       </div>
-    </div>
+    </div>`}
 
     <div id="food-section-body"></div>
   `;

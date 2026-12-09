@@ -1,5 +1,6 @@
 // MERIDIAN Main Application Bootstrap
 import { CATEGORIES, TOOLS, getToolById, getCategoryById } from './core/registry.js';
+import { renderModuleHub, renderToolPageShell } from './core/hub.js';
 import { ICONS } from './core/icons.js';
 import { storage } from './core/storage.js';
 import { escapeHtml, normalizeText, showToast } from './core/utils.js';
@@ -146,11 +147,18 @@ storage.subscribe(() => {
 });
 updateFavBadge();
 
+function pickToolText(tool, field) {
+  const loc = getLocale();
+  if (loc === 'en-US' && tool[`${field}En`]) return tool[`${field}En`];
+  if (loc === 'es-ES' && tool[`${field}Es`]) return tool[`${field}Es`];
+  return tool[field] || '';
+}
+
 // Tool Card Renderer
 function buildToolCardHtml(tool) {
   const isFav = storage.isFavorite(tool.id);
   const cat = getCategoryById(tool.category);
-  const route = tool.sub ? `#/${tool.category}/${tool.sub}` : `#/${tool.category}`;
+  const route = tool.route ? `#/${tool.route}` : `#/${tool.category}`;
   return `
     <article class="tool-card" data-route="${route}" data-tool-id="${tool.id}">
       <div class="tool-card-top">
@@ -159,8 +167,8 @@ function buildToolCardHtml(tool) {
           ${ICONS.star}
         </button>
       </div>
-      <h3 class="tool-card-title">${escapeHtml(tool.name)}</h3>
-      <p class="tool-card-desc">${escapeHtml(tool.desc)}</p>
+      <h3 class="tool-card-title">${escapeHtml(pickToolText(tool, 'name'))}</h3>
+      <p class="tool-card-desc">${escapeHtml(pickToolText(tool, 'desc'))}</p>
       <div class="tool-card-footer">
         <span>${escapeHtml(t(`nav.${tool.category}`))}</span>
         <span>${escapeHtml(t('home.open'))}</span>
@@ -189,7 +197,8 @@ function bindCardEvents(root) {
 
 // Home View
 function renderHomeView(container) {
-  const featured = TOOLS.filter((t) => t.featured);
+  const featuredIds = ['elec-ohm', 'elec-sizing', 'sci-calc', 'world-clock', 'col-harmonies', 'sec-pwd'];
+  const featured = featuredIds.map(getToolById).filter(Boolean);
   const favTools = storage.getFavorites().map(getToolById).filter(Boolean);
   const history = storage.getHistory().slice(0, 6);
 
@@ -242,11 +251,11 @@ function renderHomeView(container) {
       <div class="history-list" id="global-history-list">
         ${history.map((h) => {
           const tool = getToolById(h.toolId);
-          const route = tool ? (tool.sub ? `#/${tool.category}/${tool.sub}` : `#/${tool.category}`) : '#/home';
+          const route = tool ? (tool.route ? `#/${tool.route}` : `#/${tool.category}`) : '#/home';
           return `
             <a href="${route}" class="history-item">
               <div style="min-width:0; flex:1;">
-                <strong>${escapeHtml(tool?.name || h.toolId)}</strong>
+                <strong>${escapeHtml(tool ? pickToolText(tool, 'name') : h.toolId)}</strong>
                 <div class="text-xs text-secondary">${escapeHtml(h.summary)}</div>
               </div>
               <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
@@ -297,25 +306,29 @@ function performSearch(query) {
     searchDropdown.classList.add('hidden');
     return;
   }
-  const matches = TOOLS.filter((t) => {
-    const cat = getCategoryById(t.category);
-    const haystack = normalizeText([t.name, t.desc, cat?.name || '', ...(t.keywords || [])].join(' '));
+  const matches = TOOLS.filter((tl) => {
+    const cat = getCategoryById(tl.category);
+    const haystack = normalizeText([
+      tl.name, tl.nameEn || '', tl.nameEs || '',
+      tl.desc, tl.descEn || '', tl.descEs || '',
+      cat?.name || '', ...(tl.keywords || [])
+    ].join(' '));
     return haystack.includes(q);
   }).slice(0, 8);
 
   if (!matches.length) {
     searchDropdown.innerHTML = `<div class="search-result-item"><span class="text-secondary">Nenhuma ferramenta encontrada para "${escapeHtml(query)}".</span></div>`;
   } else {
-    searchDropdown.innerHTML = matches.map((t) => {
-      const cat = getCategoryById(t.category);
-      const route = t.sub ? `#/${t.category}/${t.sub}` : `#/${t.category}`;
+    searchDropdown.innerHTML = matches.map((tl) => {
+      const cat = getCategoryById(tl.category);
+      const route = tl.route ? `#/${tl.route}` : `#/${tl.category}`;
       return `
         <div class="search-result-item" data-route="${route}">
           <div>
-            <div class="search-result-title">${escapeHtml(t.name)}</div>
-            <div class="search-result-meta">${escapeHtml(t.desc)}</div>
+            <div class="search-result-title">${escapeHtml(pickToolText(tl, 'name'))}</div>
+            <div class="search-result-meta">${escapeHtml(pickToolText(tl, 'desc'))}</div>
           </div>
-          <span class="badge badge-didactic">${escapeHtml(cat?.name || '')}</span>
+          <span class="badge badge-didactic">${escapeHtml(t(`nav.${tl.category}`) || cat?.name || '')}</span>
         </div>
       `;
     }).join('');
@@ -411,69 +424,82 @@ async function route() {
 
   renderSidebar(activeCat);
 
+  const navigateTo = (target) => {
+    window.location.hash = `#/${String(target).replace(/^#\/?/, '')}`;
+  };
+
   try {
     if (activeCat === 'home') {
       renderHomeView(mainEl);
     } else if (activeCat === 'favorites') {
       renderFavoritesView(mainEl);
-    } else if (activeCat === 'electrical') {
-      const m = await loadModule('electrical', () => import('./modules/electrical/ui.js'));
-      if (token !== routeToken) return;
-      m.renderElectricalModule(mainEl, sub || 'calculators');
-    } else if (activeCat === 'science') {
-      const m = await loadModule('science', () => import('./modules/science/ui.js'));
-      if (token !== routeToken) return;
-      m.renderScienceModule(mainEl, sub || 'scientific');
-    } else if (activeCat === 'world') {
-      const m = await loadModule('world', () => import('./modules/world/ui.js'));
-      if (token !== routeToken) return;
-      activeCleanup = m.cleanupWorldTimers;
-      m.renderWorldModule(mainEl, sub || 'clock');
-    } else if (activeCat === 'colors') {
-      const m = await loadModule('colors', () => import('./modules/colors/ui.js'));
-      if (token !== routeToken) return;
-      m.renderColorsModule(mainEl, sub || 'library');
-    } else if (activeCat === 'security') {
-      const m = await loadModule('security', () => import('./modules/security/ui.js'));
-      if (token !== routeToken) return;
-      m.renderSecurityModule(mainEl);
-    } else if (activeCat === 'digital') {
-      const m = await loadModule('digital', () => import('./modules/digital/ui.js'));
-      if (token !== routeToken) return;
-      m.renderDigitalModule(mainEl, sub || 'qrcode');
-    } else if (activeCat === 'mobility') {
-      const m = await loadModule('mobility', () => import('./modules/mobility/ui.js'));
-      if (token !== routeToken) return;
-      m.renderMobilityModule(mainEl);
-    } else if (activeCat === 'food') {
-      const m = await loadModule('food', () => import('./modules/food/ui.js'));
-      if (token !== routeToken) return;
-      m.renderFoodModule(mainEl, sub || 'library');
-    } else if (activeCat === 'everyday') {
-      const m = await loadModule('everyday', () => import('./modules/everyday/ui.js'));
-      if (token !== routeToken) return;
-      m.renderEverydayModule(mainEl, sub || 'discounts');
-    } else if (activeCat === 'general') {
-      const m = await loadModule('general', () => import('./modules/general/ui.js'));
-      if (token !== routeToken) return;
-      m.renderGeneralModule(mainEl);
-    } else if (activeCat === 'converters') {
-      const m = await loadModule('converters', () => import('./modules/converters/ui.js'));
-      if (token !== routeToken) return;
-      m.renderConvertersModule(mainEl);
-    } else if (activeCat === 'text') {
-      const m = await loadModule('text', () => import('./modules/text/ui.js'));
-      if (token !== routeToken) return;
-      m.renderTextModule(mainEl);
-    } else if (activeCat === 'productivity') {
-      const m = await loadModule('productivity', () => import('./modules/productivity/ui.js'));
-      if (token !== routeToken) return;
-      activeCleanup = m.cleanupProductivityTimers;
-      m.renderProductivityModule(mainEl);
-    } else if (activeCat === 'image') {
-      const m = await loadModule('image', () => import('./modules/image/ui.js'));
-      if (token !== routeToken) return;
-      m.renderImageModule(mainEl);
+    } else if (!sub) {
+      // Level 2 — Dedicated Module Hub (Hero + Visual Tool Cards)
+      renderModuleHub(mainEl, activeCat, navigateTo);
+    } else {
+      // Level 3 — Individual Tool Page (Breadcrumb + Back Button + Standalone Tool + Related Tools)
+      const effectiveSub = (activeCat === 'electrical' && sub === 'calculators') ? 'ohm' : sub;
+      const stage = renderToolPageShell(mainEl, activeCat, effectiveSub, navigateTo);
+
+      if (activeCat === 'electrical') {
+        const m = await loadModule('electrical', () => import('./modules/electrical/ui.js'));
+        if (token !== routeToken) return;
+        m.renderElectricalModule(stage, effectiveSub, { standalone: true });
+      } else if (activeCat === 'science') {
+        const m = await loadModule('science', () => import('./modules/science/ui.js'));
+        if (token !== routeToken) return;
+        m.renderScienceModule(stage, effectiveSub, { standalone: true });
+      } else if (activeCat === 'world') {
+        const m = await loadModule('world', () => import('./modules/world/ui.js'));
+        if (token !== routeToken) return;
+        activeCleanup = m.cleanupWorldTimers;
+        m.renderWorldModule(stage, effectiveSub, { standalone: true });
+      } else if (activeCat === 'colors') {
+        const m = await loadModule('colors', () => import('./modules/colors/ui.js'));
+        if (token !== routeToken) return;
+        m.renderColorsModule(stage, effectiveSub, { standalone: true });
+      } else if (activeCat === 'security') {
+        const m = await loadModule('security', () => import('./modules/security/ui.js'));
+        if (token !== routeToken) return;
+        m.renderSecurityModule(stage, effectiveSub, { standalone: true });
+      } else if (activeCat === 'digital') {
+        const m = await loadModule('digital', () => import('./modules/digital/ui.js'));
+        if (token !== routeToken) return;
+        m.renderDigitalModule(stage, effectiveSub, { standalone: true });
+      } else if (activeCat === 'mobility') {
+        const m = await loadModule('mobility', () => import('./modules/mobility/ui.js'));
+        if (token !== routeToken) return;
+        m.renderMobilityModule(stage, effectiveSub, { standalone: true });
+      } else if (activeCat === 'food') {
+        const m = await loadModule('food', () => import('./modules/food/ui.js'));
+        if (token !== routeToken) return;
+        m.renderFoodModule(stage, effectiveSub, { standalone: true });
+      } else if (activeCat === 'everyday') {
+        const m = await loadModule('everyday', () => import('./modules/everyday/ui.js'));
+        if (token !== routeToken) return;
+        m.renderEverydayModule(stage, effectiveSub, { standalone: true });
+      } else if (activeCat === 'general') {
+        const m = await loadModule('general', () => import('./modules/general/ui.js'));
+        if (token !== routeToken) return;
+        m.renderGeneralModule(stage, effectiveSub, { standalone: true });
+      } else if (activeCat === 'converters') {
+        const m = await loadModule('converters', () => import('./modules/converters/ui.js'));
+        if (token !== routeToken) return;
+        m.renderConvertersModule(stage, effectiveSub, { standalone: true });
+      } else if (activeCat === 'text') {
+        const m = await loadModule('text', () => import('./modules/text/ui.js'));
+        if (token !== routeToken) return;
+        m.renderTextModule(stage, effectiveSub, { standalone: true });
+      } else if (activeCat === 'productivity') {
+        const m = await loadModule('productivity', () => import('./modules/productivity/ui.js'));
+        if (token !== routeToken) return;
+        activeCleanup = m.cleanupProductivityTimers;
+        m.renderProductivityModule(stage, effectiveSub, { standalone: true });
+      } else if (activeCat === 'image') {
+        const m = await loadModule('image', () => import('./modules/image/ui.js'));
+        if (token !== routeToken) return;
+        m.renderImageModule(stage, effectiveSub, { standalone: true });
+      }
     }
   } catch (err) {
     mainEl.innerHTML = `<div class="result-box error"><strong>Erro ao carregar módulo:</strong> ${escapeHtml(err.message)}</div>`;

@@ -29,10 +29,15 @@ const SUBTABS = [
   { id: 'formulas', label: 'Fórmulas e Referências' }
 ];
 
-export function renderElectricalModule(container, initialSub = 'calculators') {
-  let activeSub = SUBTABS.some((t) => t.id === initialSub) ? initialSub : 'calculators';
+const CALC_TOOL_INDEX = { ohm: 0, power: 1, energy: 2, vdrop: 3 };
+
+export function renderElectricalModule(container, initialSub = 'calculators', opts = {}) {
+  const standalone = Boolean(opts.standalone);
+  const isSingleCalc = Object.prototype.hasOwnProperty.call(CALC_TOOL_INDEX, initialSub);
+  let activeSub = isSingleCalc ? 'calculators' : (SUBTABS.some((t) => t.id === initialSub) ? initialSub : 'calculators');
 
   container.innerHTML = `
+    ${standalone ? '' : `
     <div class="electrical-banner">
       <div>
         <span class="electrical-badge">${escapeHtml(t('electrical.badge'))}</span>
@@ -42,7 +47,7 @@ export function renderElectricalModule(container, initialSub = 'calculators') {
     </div>
     <div class="tabs-bar" id="elec-tabs">
       ${SUBTABS.map((tb) => `<button type="button" class="tab-btn ${tb.id === activeSub ? 'active' : ''}" data-sub="${tb.id}">${escapeHtml(t(`electrical.tabs.${tb.id}`))}</button>`).join('')}
-    </div>
+    </div>`}
     <div id="elec-sub-content"></div>
   `;
 
@@ -51,10 +56,18 @@ export function renderElectricalModule(container, initialSub = 'calculators') {
 
   function loadSub(subId) {
     activeSub = subId;
-    tabsEl.querySelectorAll('.tab-btn').forEach((b) => {
+    tabsEl?.querySelectorAll('.tab-btn').forEach((b) => {
       b.classList.toggle('active', b.dataset.sub === subId);
     });
-    if (subId === 'calculators') renderCalculators(subContent);
+    if (subId === 'calculators') {
+      renderCalculators(subContent);
+      if (standalone && isSingleCalc) {
+        const keepIdx = CALC_TOOL_INDEX[initialSub];
+        subContent.querySelectorAll('section.panel').forEach((sec, idx) => {
+          if (idx !== keepIdx) sec.classList.add('hidden');
+        });
+      }
+    }
     else if (subId === 'tables') renderTables(subContent);
     else if (subId === 'sizing') renderSizing(subContent);
     else if (subId === 'motors') renderMotors(subContent);
@@ -64,7 +77,7 @@ export function renderElectricalModule(container, initialSub = 'calculators') {
     else if (subId === 'formulas') renderFormulas(subContent);
   }
 
-  tabsEl.addEventListener('click', (e) => {
+  tabsEl?.addEventListener('click', (e) => {
     const btn = e.target.closest('.tab-btn');
     if (btn) loadSub(btn.dataset.sub);
   });

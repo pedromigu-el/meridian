@@ -24,10 +24,12 @@ const SUBTABS = [
   { id: 'energy', label: 'Energia' }
 ];
 
-export function renderScienceModule(container, initialSub = 'scientific') {
+export function renderScienceModule(container, initialSub = 'scientific', opts = {}) {
   let activeSub = SUBTABS.some((t) => t.id === initialSub) ? initialSub : 'scientific';
+  const standalone = Boolean(opts.standalone);
 
   container.innerHTML = `
+    ${standalone ? '' : `
     <div class="page-header">
       <div>
         <h1 class="page-title">${escapeHtml(t('science.title'))}</h1>
@@ -36,7 +38,7 @@ export function renderScienceModule(container, initialSub = 'scientific') {
     </div>
     <div class="tabs-bar" id="sci-tabs">
       ${SUBTABS.map((tb) => `<button type="button" class="tab-btn ${tb.id === activeSub ? 'active' : ''}" data-sub="${tb.id}">${escapeHtml(t(`science.tabs.${tb.id}`))}</button>`).join('')}
-    </div>
+    </div>`}
     <div id="sci-sub-content"></div>
   `;
 
@@ -45,7 +47,7 @@ export function renderScienceModule(container, initialSub = 'scientific') {
 
   function loadSub(id) {
     activeSub = id;
-    tabsEl.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.sub === id));
+    tabsEl?.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.sub === id));
     if (id === 'scientific') renderScientific(subEl);
     else if (id === 'bases') renderBases(subEl);
     else if (id === 'geometry') renderGeometry(subEl);
@@ -55,7 +57,7 @@ export function renderScienceModule(container, initialSub = 'scientific') {
     else if (id === 'energy') renderEnergy(subEl);
   }
 
-  tabsEl.addEventListener('click', (e) => {
+  tabsEl?.addEventListener('click', (e) => {
     const btn = e.target.closest('.tab-btn');
     if (btn) loadSub(btn.dataset.sub);
   });

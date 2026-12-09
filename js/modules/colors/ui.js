@@ -39,10 +39,12 @@ const SUBTABS = [
   { id: 'extractor', label: 'Extrator de Imagens' }
 ];
 
-export function renderColorsModule(container, initialSub = 'library') {
+export function renderColorsModule(container, initialSub = 'library', opts = {}) {
   let activeSub = SUBTABS.some((t) => t.id === initialSub) ? initialSub : 'library';
+  const standalone = Boolean(opts.standalone);
 
   container.innerHTML = `
+    ${standalone ? '' : `
     <div class="page-header">
       <div>
         <h1 class="page-title">${escapeHtml(t('colors.title'))}</h1>
@@ -51,7 +53,7 @@ export function renderColorsModule(container, initialSub = 'library') {
     </div>
     <div class="tabs-bar" id="colors-tabs">
       ${SUBTABS.map((tb) => `<button type="button" class="tab-btn ${tb.id === activeSub ? 'active' : ''}" data-sub="${tb.id}">${escapeHtml(t(`colors.tabs.${tb.id}`))}</button>`).join('')}
-    </div>
+    </div>`}
     <div id="colors-sub-content"></div>
   `;
 
@@ -60,14 +62,14 @@ export function renderColorsModule(container, initialSub = 'library') {
 
   function loadSub(id) {
     activeSub = id;
-    tabsEl.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.sub === id));
+    tabsEl?.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.sub === id));
     if (id === 'library') renderLibrary(subEl);
     else if (id === 'gradients') renderGradients(subEl);
     else if (id === 'harmonies') renderHarmonies(subEl);
     else if (id === 'extractor') renderExtractor(subEl);
   }
 
-  tabsEl.addEventListener('click', (e) => {
+  tabsEl?.addEventListener('click', (e) => {
     const btn = e.target.closest('.tab-btn');
     if (btn) loadSub(btn.dataset.sub);
   });

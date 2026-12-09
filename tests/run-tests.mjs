@@ -758,4 +758,31 @@ test('Operação 3: Colors Estilo & Vestuário (23 estilos, 4 grupos, funções 
   }
 });
 
+test('Operação 4: Arquitetura 3 níveis — 14 Module Hubs, 64 rotas individuais únicas, 3 idiomas e SVGs locais', async () => {
+  const { TOOLS, getToolsByCategory } = await import('../js/core/registry.js');
+  const { getHeroIllustration, getToolIllustration } = await import('../js/core/illustrations.js');
+
+  const moduleCats = CATEGORIES.filter((c) => c.id !== 'home' && c.id !== 'favorites');
+  assert.equal(moduleCats.length, 14);
+  for (const cat of moduleCats) {
+    assert.ok(cat.heroTitle && cat.heroTitleEn && cat.heroTitleEs, `Hero title 3 idiomas ausente em ${cat.id}`);
+    assert.ok(cat.heroDesc && cat.heroDescEn && cat.heroDescEs, `Hero desc 3 idiomas ausente em ${cat.id}`);
+    const heroSvg = getHeroIllustration(cat.id);
+    assert.ok(heroSvg.includes('<svg') && heroSvg.includes('</svg>'), `Hero SVG inválido em ${cat.id}`);
+    assert.ok(getToolsByCategory(cat.id).length >= 2, `Módulo ${cat.id} precisa ter ferramentas registradas`);
+  }
+
+  assert.equal(TOOLS.length, 64);
+  const routes = new Set();
+  for (const tl of TOOLS) {
+    assert.ok(tl.route && tl.route.includes('/'), `Rota individual inválida: ${tl.id}`);
+    assert.equal(routes.has(tl.route), false, `Rota duplicada: ${tl.route}`);
+    routes.add(tl.route);
+    assert.ok(tl.name && tl.nameEn && tl.nameEs, `Nome 3 idiomas ausente em ${tl.id}`);
+    assert.ok(tl.desc && tl.descEn && tl.descEs, `Desc 3 idiomas ausente em ${tl.id}`);
+    const toolSvg = getToolIllustration(tl.illustration);
+    assert.ok(toolSvg.includes('<svg') && toolSvg.includes('</svg>'), `Tool SVG inválido em ${tl.id}`);
+  }
+});
+
 console.log(`\nTotal passed: ${passed}`);

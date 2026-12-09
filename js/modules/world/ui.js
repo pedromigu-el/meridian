@@ -44,11 +44,13 @@ const SUBTABS = [
   { id: 'format1224', label: 'Conversor 12h / 24h' }
 ];
 
-export function renderWorldModule(container, initialSub = 'clock') {
+export function renderWorldModule(container, initialSub = 'clock', opts = {}) {
   cleanupWorldTimers();
   let activeSub = SUBTABS.some((t) => t.id === initialSub) ? initialSub : 'clock';
+  const standalone = Boolean(opts.standalone);
 
   container.innerHTML = `
+    ${standalone ? '' : `
     <div class="page-header">
       <div>
         <h1 class="page-title">${escapeHtml(t('world.title'))}</h1>
@@ -57,7 +59,7 @@ export function renderWorldModule(container, initialSub = 'clock') {
     </div>
     <div class="tabs-bar" id="world-tabs">
       ${SUBTABS.map((tb) => `<button type="button" class="tab-btn ${tb.id === activeSub ? 'active' : ''}" data-sub="${tb.id}">${escapeHtml(t(`world.tabs.${tb.id}`))}</button>`).join('')}
-    </div>
+    </div>`}
     <div id="world-sub-content"></div>
   `;
 
@@ -67,7 +69,7 @@ export function renderWorldModule(container, initialSub = 'clock') {
   function loadSub(id, searchPreset = '') {
     cleanupWorldTimers();
     activeSub = id;
-    tabsEl.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.sub === id));
+    tabsEl?.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.sub === id));
     if (id === 'clock') renderWorldClock(subEl, searchPreset);
     else if (id === 'converter') renderTimezoneConverter(subEl);
     else if (id === 'map') {
@@ -80,7 +82,7 @@ export function renderWorldModule(container, initialSub = 'clock') {
     else if (id === 'format1224') renderFormat1224(subEl);
   }
 
-  tabsEl.addEventListener('click', (e) => {
+  tabsEl?.addEventListener('click', (e) => {
     const btn = e.target.closest('.tab-btn');
     if (btn) loadSub(btn.dataset.sub);
   });

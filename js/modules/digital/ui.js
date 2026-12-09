@@ -10,10 +10,12 @@ const SUBTABS = [
   { id: 'diff', label: 'Comparador de Textos' }
 ];
 
-export function renderDigitalModule(container, initialSub = 'qrcode') {
+export function renderDigitalModule(container, initialSub = 'qrcode', opts = {}) {
   let activeSub = SUBTABS.some((t) => t.id === initialSub) ? initialSub : 'qrcode';
+  const standalone = Boolean(opts.standalone);
 
   container.innerHTML = `
+    ${standalone ? '' : `
     <div class="page-header">
       <div>
         <h1 class="page-title">${escapeHtml(t('digital.title'))}</h1>
@@ -22,7 +24,7 @@ export function renderDigitalModule(container, initialSub = 'qrcode') {
     </div>
     <div class="tabs-bar" id="dig-tabs">
       ${SUBTABS.map((tb) => `<button type="button" class="tab-btn ${tb.id === activeSub ? 'active' : ''}" data-sub="${tb.id}">${escapeHtml(t(`digital.tabs.${tb.id}`))}</button>`).join('')}
-    </div>
+    </div>`}
     <div id="dig-sub-content"></div>
   `;
 
@@ -31,13 +33,13 @@ export function renderDigitalModule(container, initialSub = 'qrcode') {
 
   function loadSub(id) {
     activeSub = id;
-    tabsEl.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.sub === id));
+    tabsEl?.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.sub === id));
     if (id === 'qrcode') renderQRTool(subEl);
     else if (id === 'json') renderJSONTool(subEl);
     else if (id === 'diff') renderDiffTool(subEl);
   }
 
-  tabsEl.addEventListener('click', (e) => {
+  tabsEl?.addEventListener('click', (e) => {
     const btn = e.target.closest('.tab-btn');
     if (btn) loadSub(btn.dataset.sub);
   });

@@ -10,14 +10,18 @@ import {
 import { copyToClipboard, escapeHtml } from '../../core/utils.js';
 import { t, getLocale } from '../../core/i18n.js';
 
-export function renderSecurityModule(container) {
+const SECURITY_PANEL_INDEX = { passwords: 0, passphrases: 1, analyzer: 2 };
+
+export function renderSecurityModule(container, initialSub = '', opts = {}) {
+  const standalone = Boolean(opts.standalone);
   container.innerHTML = `
+    ${standalone ? '' : `
     <div class="page-header">
       <div>
         <h1 class="page-title">${escapeHtml(t('security.title'))}</h1>
         <p class="page-subtitle">${escapeHtml(t('security.subtitle'))}</p>
       </div>
-    </div>
+    </div>`}
 
     <div class="alert alert-info" style="margin-top:0; margin-bottom:18px;">
       ${escapeHtml(t('security.privacyNote'))}
@@ -307,4 +311,11 @@ export function renderSecurityModule(container) {
 
   updateCharsetPreview();
   runPwdGen();
+
+  if (standalone && Object.prototype.hasOwnProperty.call(SECURITY_PANEL_INDEX, initialSub)) {
+    const keepIdx = SECURITY_PANEL_INDEX[initialSub];
+    container.querySelectorAll('section.panel').forEach((sec, idx) => {
+      if (idx !== keepIdx) sec.classList.add('hidden');
+    });
+  }
 }

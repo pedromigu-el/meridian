@@ -24,16 +24,23 @@ const ALL_CONVERTERS = [
   { key: 'speed', name: 'Velocidade', units: CONVERTER_GROUPS.speed.units, defFrom: 'kmh', defTo: 'ms' }
 ];
 
-export function renderConvertersModule(container) {
+export function renderConvertersModule(container, initialSub = '', opts = {}) {
+  const standalone = Boolean(opts.standalone);
+  const list = standalone && initialSub
+    ? ALL_CONVERTERS.filter((c) => c.key === initialSub)
+    : ALL_CONVERTERS;
+  const activeList = list.length ? list : ALL_CONVERTERS;
+
   container.innerHTML = `
+    ${standalone ? '' : `
     <div class="page-header">
       <div>
         <h1 class="page-title">${escapeHtml(t('converters.title'))}</h1>
         <p class="page-subtitle">${escapeHtml(t('converters.subtitle'))}</p>
       </div>
-    </div>
+    </div>`}
     <div style="display:grid; gap:18px;">
-      ${ALL_CONVERTERS.map((c) => `
+      ${activeList.map((c) => `
         <section class="panel" data-conv="${c.key}">
           <h2 style="margin-top:0;">${escapeHtml(c.name)}</h2>
           <div class="form-grid">
@@ -60,7 +67,7 @@ export function renderConvertersModule(container) {
     </div>
   `;
 
-  ALL_CONVERTERS.forEach((c) => {
+  activeList.forEach((c) => {
     const sec = container.querySelector(`[data-conv="${c.key}"]`);
     const input = sec.querySelector('.conv-input');
     const fromSel = sec.querySelector('.conv-from');

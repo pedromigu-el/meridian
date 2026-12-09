@@ -4,14 +4,18 @@ import { formatNumber, escapeHtml, copyToClipboard } from '../../core/utils.js';
 import { t } from '../../core/i18n.js';
 import { storage } from '../../core/storage.js';
 
-export function renderGeneralModule(container) {
+const GENERAL_PANEL_INDEX = { standard: 0, percentage: 1, compound: 2, rule3: 3 };
+
+export function renderGeneralModule(container, initialSub = '', opts = {}) {
+  const standalone = Boolean(opts.standalone);
   container.innerHTML = `
+    ${standalone ? '' : `
     <div class="page-header">
       <div>
         <h1 class="page-title">${escapeHtml(t('general.title'))}</h1>
         <p class="page-subtitle">${escapeHtml(t('general.subtitle'))}</p>
       </div>
-    </div>
+    </div>`}
 
     <div style="display:grid; gap:20px;">
       <!-- Calculadora Padrão -->
@@ -262,4 +266,11 @@ export function renderGeneralModule(container) {
       resEl.innerHTML = `<div class="result-box error">${escapeHtml(err.message)}</div>`;
     }
   });
+
+  if (standalone && Object.prototype.hasOwnProperty.call(GENERAL_PANEL_INDEX, initialSub)) {
+    const keepIdx = GENERAL_PANEL_INDEX[initialSub];
+    container.querySelectorAll('section.panel').forEach((sec, idx) => {
+      if (idx !== keepIdx) sec.classList.add('hidden');
+    });
+  }
 }
