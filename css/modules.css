@@ -493,19 +493,78 @@ html, body, .app-shell, .main-wrapper, .main-content {
   background: rgba(255, 255, 255, 0.08);
 }
 
-/* Single-row horizontal scrollable category strip */
+/* Single-row horizontal scrollable category bar with white arrows & yellow rail */
 .food-cat-strip-wrap {
   margin-top: 12px;
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
+.food-cat-carousel {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+.food-scroll-arrow {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid var(--accent-border);
+  background: var(--accent-deep);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background var(--transition-fast), transform var(--transition-fast), opacity var(--transition-fast);
+}
+.food-scroll-arrow svg {
+  stroke: #FFFFFF;
+}
+.food-scroll-arrow:hover:not(:disabled) {
+  background: #665217;
+  border-color: var(--accent);
+  transform: scale(1.05);
+}
+.food-scroll-arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
 .food-cat-strip {
   display: flex;
   gap: 6px;
   overflow-x: auto;
-  padding-bottom: 4px;
-  scrollbar-width: thin;
+  scroll-behavior: smooth;
+  padding: 2px 0;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.food-cat-strip::-webkit-scrollbar {
+  display: none;
+}
+.food-scroll-rail {
+  position: relative;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--accent-track);
+  border: 1px solid var(--accent-deep);
+  overflow: hidden;
+  cursor: pointer;
+}
+.food-scroll-thumb {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  min-width: 36px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--accent-soft) 100%);
+  transition: background var(--transition-fast), filter var(--transition-fast);
+}
+.food-scroll-rail:hover .food-scroll-thumb {
+  filter: brightness(1.1);
 }
 .food-cat-chip {
   flex: 0 0 auto;
@@ -612,26 +671,41 @@ html, body, .app-shell, .main-wrapper, .main-content {
   color: var(--text-secondary);
 }
 
-/* Hero calorie display on card */
+/* Hero calorie display on card — zero number/unit wrapping */
 .food-kcal-hero {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 10px;
   padding: 10px 12px;
   border-radius: 10px;
   background: rgba(245, 203, 69, 0.07);
   border: 1px solid rgba(245, 203, 69, 0.18);
+}
+.food-kcal-main {
+  display: inline-flex;
+  align-items: baseline;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .food-kcal-num {
   font-size: 1.45rem;
   font-weight: 800;
   color: var(--accent);
   letter-spacing: -0.02em;
+  white-space: nowrap;
 }
 .food-kcal-unit {
   font-size: 0.76rem;
   color: var(--text-secondary);
-  margin-left: 4px;
+  margin-left: 5px;
+  white-space: nowrap;
+}
+.food-portion-meta {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  white-space: nowrap;
 }
 
 /* Accurate caloric macro bar (Protein / Carbs / Fat) */
@@ -667,6 +741,8 @@ html, body, .app-shell, .main-wrapper, .main-content {
 .food-macro-pill strong {
   font-size: 0.88rem;
   color: var(--text-primary);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .food-dot {
   display: inline-block;
@@ -739,6 +815,8 @@ html, body, .app-shell, .main-wrapper, .main-content {
 .food-kpi-card strong {
   font-size: 1.25rem;
   color: var(--text-primary);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .food-kpi-card.accent strong {
   color: var(--accent);

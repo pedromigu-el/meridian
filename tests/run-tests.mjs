@@ -8,6 +8,9 @@ import {
 } from '../js/modules/everyday/calc.js';
 import { FOOD_CATEGORIES, FOOD_DATABASE, FOOD_REFERENCES } from '../js/data/food-database.js';
 import { scaleFoodNutrients, filterAndSortFoods, sumMealNutrients, mealToCSV } from '../js/modules/food/calc.js';
+import { CATEGORIES } from '../js/core/registry.js';
+import PT_BR_DICT from '../js/i18n/pt-BR.js';
+import EN_US_DICT from '../js/i18n/en-US.js';
 
 import {
   calcOhm,
@@ -564,6 +567,20 @@ test('MERIDIAN Food: base >=50 frutas + >=50 outros, 17 categorias, porções, f
   assert.equal(totals.protein, 33.3);
   const csv = mealToCSV(meal, totals);
   assert.ok(csv.includes('Banana-prata') && csv.includes('TOTAL'));
+});
+
+test('Regressão Global: todas as categorias com i18n PT-BR/EN-US, tokens CSS e zero localhost', () => {
+  for (const cat of CATEGORIES) {
+    assert.ok(PT_BR_DICT.nav[cat.id], `Faltando PT-BR nav.${cat.id}`);
+    assert.ok(EN_US_DICT.nav[cat.id], `Faltando EN-US nav.${cat.id}`);
+    assert.ok(PT_BR_DICT.catDesc[cat.id], `Faltando PT-BR catDesc.${cat.id}`);
+    assert.ok(EN_US_DICT.catDesc[cat.id], `Faltando EN-US catDesc.${cat.id}`);
+  }
+  const tokensCss = fs.readFileSync('d:/Projetos/Meridian/css/tokens.css', 'utf8');
+  assert.ok(tokensCss.includes('--border:'), 'Token --border ausente em tokens.css');
+  assert.ok(tokensCss.includes('--accent-track:'), 'Token --accent-track ausente em tokens.css');
+  const indexHtml = fs.readFileSync('d:/Projetos/Meridian/index.html', 'utf8');
+  assert.equal(/localhost|127\.0\.0\.1/.test(indexHtml), false, 'Referência localhost encontrada em index.html');
 });
 
 console.log(`\nTotal passed: ${passed}`);

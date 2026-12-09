@@ -50,6 +50,40 @@ button, input, select, textarea {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
+.num-unit,
+.nowrap {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Global standardized scrollbars (MERIDIAN visual identity) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-track {
+  background: var(--scroll-track);
+  border-radius: 999px;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+  border-radius: 999px;
+  transition: background var(--transition-fast);
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--scroll-thumb-hover);
+}
+
+/* Prevent broken number/unit pairs inside tables & results */
+.data-table td:not(:first-child),
+.data-table th:not(:first-child) {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
 
 /* App Shell */
 .app-shell {

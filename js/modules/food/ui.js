@@ -188,15 +188,26 @@ export function renderFoodModule(container, initialSub = 'library') {
         </div>
 
         <div class="food-cat-strip-wrap">
-          <div class="food-cat-strip" role="tablist" aria-label="Categorias de alimentos">
-            ${primaryCats.map((c) => `
-              <button type="button" class="food-cat-chip ${c.id === activeCategory ? 'active' : ''}" data-cat="${c.id}">
-                <span>${c.icon}</span><span>${escapeHtml(c.name)}</span>
-              </button>
-            `).join('')}
-            <button type="button" id="food-meat-toggle" class="food-cat-chip ${isMeatActive || meatMenuOpen ? 'active' : ''}">
-              <span>🥩</span><span>Carnes & Peixes ${meatMenuOpen || isMeatActive ? '▴' : '▾'}</span>
+          <div class="food-cat-carousel">
+            <button type="button" id="food-cat-prev" class="food-scroll-arrow" aria-label="Rolar categorias para a esquerda">
+              <svg viewBox="0 0 24 24" width="16" height="16" stroke="#FFFFFF" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
             </button>
+            <div class="food-cat-strip" id="food-cat-strip" role="tablist" aria-label="Categorias de alimentos" tabindex="0">
+              ${primaryCats.map((c) => `
+                <button type="button" class="food-cat-chip ${c.id === activeCategory ? 'active' : ''}" data-cat="${c.id}">
+                  <span>${c.icon}</span><span>${escapeHtml(c.name)}</span>
+                </button>
+              `).join('')}
+              <button type="button" id="food-meat-toggle" class="food-cat-chip ${isMeatActive || meatMenuOpen ? 'active' : ''}">
+                <span>🥩</span><span>Carnes & Peixes ${meatMenuOpen || isMeatActive ? '▴' : '▾'}</span>
+              </button>
+            </div>
+            <button type="button" id="food-cat-next" class="food-scroll-arrow" aria-label="Rolar categorias para a direita">
+              <svg viewBox="0 0 24 24" width="16" height="16" stroke="#FFFFFF" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+          <div class="food-scroll-rail" id="food-scroll-rail" aria-hidden="true">
+            <div class="food-scroll-thumb" id="food-scroll-thumb"></div>
           </div>
 
           ${meatMenuOpen || isMeatActive ? `
@@ -251,11 +262,11 @@ export function renderFoodModule(container, initialSub = 'library') {
                 </div>
 
                 <div class="food-kcal-hero">
-                  <div>
+                  <div class="food-kcal-main">
                     <span class="food-kcal-num">${fmtNum(item.per100g.kcal, 0)}</span>
-                    <span class="food-kcal-unit">kcal / 100 g</span>
+                    <span class="food-kcal-unit">kcal&nbsp;/&nbsp;100&nbsp;g</span>
                   </div>
-                  <span class="text-muted text-sm">${escapeHtml(item.portionLabel)} (${item.portionGrams}g)</span>
+                  <span class="food-portion-meta">${escapeHtml(item.portionLabel)} (<span class="num-unit">${item.portionGrams}&nbsp;g</span>)</span>
                 </div>
 
                 ${renderMacroBar(item.per100g.protein, item.per100g.carbs, item.per100g.fat)}
@@ -263,15 +274,15 @@ export function renderFoodModule(container, initialSub = 'library') {
                 <div class="food-card-macros">
                   <div class="food-macro-pill">
                     <span><i class="food-dot food-bar-p"></i>Proteína</span>
-                    <strong>${fmtNum(item.per100g.protein, 1)} g</strong>
+                    <strong class="num-unit">${fmtNum(item.per100g.protein, 1)}&nbsp;g</strong>
                   </div>
                   <div class="food-macro-pill">
                     <span><i class="food-dot food-bar-c"></i>Carboid.</span>
-                    <strong>${fmtNum(item.per100g.carbs, 1)} g</strong>
+                    <strong class="num-unit">${fmtNum(item.per100g.carbs, 1)}&nbsp;g</strong>
                   </div>
                   <div class="food-macro-pill">
                     <span>Fibras</span>
-                    <strong>${fmtNum(item.per100g.fiber, 1)} g</strong>
+                    <strong class="num-unit">${fmtNum(item.per100g.fiber, 1)}&nbsp;g</strong>
                   </div>
                 </div>
 
@@ -299,6 +310,51 @@ export function renderFoodModule(container, initialSub = 'library') {
     bodyEl.querySelector('#food-sort').addEventListener('change', (e) => { sortBy = e.target.value; renderLibrary(); });
     bodyEl.querySelector('#food-fav-filter').addEventListener('click', () => { onlyFavs = !onlyFavs; renderLibrary(); });
     bodyEl.querySelector('#food-meat-toggle').addEventListener('click', () => { meatMenuOpen = !meatMenuOpen; renderLibrary(); });
+
+    // Custom yellow scrollbar rail + white arrows synchronization
+    const strip = bodyEl.querySelector('#food-cat-strip');
+    const prevBtn = bodyEl.querySelector('#food-cat-prev');
+    const nextBtn = bodyEl.querySelector('#food-cat-next');
+    const rail = bodyEl.querySelector('#food-scroll-rail');
+    const thumb = bodyEl.querySelector('#food-scroll-thumb');
+
+    function syncCatScroll() {
+      if (!strip || !thumb || !rail) return;
+      const maxScroll = Math.max(0, strip.scrollWidth - strip.clientWidth);
+      if (maxScroll <= 1) {
+        rail.style.display = 'none';
+        if (prevBtn) prevBtn.disabled = true;
+        if (nextBtn) nextBtn.disabled = true;
+        return;
+      }
+      rail.style.display = 'block';
+      const ratio = strip.clientWidth / strip.scrollWidth;
+      const thumbPct = Math.max(12, Math.min(100, ratio * 100));
+      const posPct = (strip.scrollLeft / maxScroll) * (100 - thumbPct);
+      thumb.style.width = `${thumbPct}%`;
+      thumb.style.left = `${posPct}%`;
+      if (prevBtn) prevBtn.disabled = strip.scrollLeft <= 2;
+      if (nextBtn) nextBtn.disabled = strip.scrollLeft >= maxScroll - 2;
+    }
+
+    if (strip) {
+      strip.addEventListener('scroll', syncCatScroll, { passive: true });
+      strip.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') { strip.scrollBy({ left: 180, behavior: 'smooth' }); }
+        if (e.key === 'ArrowLeft') { strip.scrollBy({ left: -180, behavior: 'smooth' }); }
+      });
+      if (prevBtn) prevBtn.addEventListener('click', () => strip.scrollBy({ left: -240, behavior: 'smooth' }));
+      if (nextBtn) nextBtn.addEventListener('click', () => strip.scrollBy({ left: 240, behavior: 'smooth' }));
+      if (rail) {
+        rail.addEventListener('click', (e) => {
+          const rect = rail.getBoundingClientRect();
+          const clickRatio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+          const maxScroll = Math.max(0, strip.scrollWidth - strip.clientWidth);
+          strip.scrollTo({ left: clickRatio * maxScroll, behavior: 'smooth' });
+        });
+      }
+      requestAnimationFrame(syncCatScroll);
+    }
 
     bodyEl.querySelectorAll('.food-cat-chip[data-cat]').forEach((b) => {
       b.addEventListener('click', () => {
@@ -392,8 +448,8 @@ export function renderFoodModule(container, initialSub = 'library') {
 
           <div class="food-qty-switcher">
             <span class="text-sm" style="font-weight:600;">Modalidade:</span>
-            <button type="button" class="btn ${mode === '100g' ? 'btn-primary' : 'btn-secondary'} btn-sm fd-mode" data-m="100g">Por 100 g</button>
-            <button type="button" class="btn ${mode === 'portion' ? 'btn-primary' : 'btn-secondary'} btn-sm fd-mode" data-m="portion">Por porção (${food.portionGrams} g)</button>
+            <button type="button" class="btn ${mode === '100g' ? 'btn-primary' : 'btn-secondary'} btn-sm fd-mode num-unit" data-m="100g">Por 100&nbsp;g</button>
+            <button type="button" class="btn ${mode === 'portion' ? 'btn-primary' : 'btn-secondary'} btn-sm fd-mode num-unit" data-m="portion">Por porção (${food.portionGrams}&nbsp;g)</button>
             <div style="display:inline-flex;align-items:center;gap:6px;">
               <label for="fd-custom-g" class="text-sm">Personalizado (g):</label>
               <input type="number" id="fd-custom-g" class="form-input" style="width:92px;" value="${grams}" min="1" step="1">
@@ -401,11 +457,11 @@ export function renderFoodModule(container, initialSub = 'library') {
           </div>
 
           <div class="food-kpi-grid">
-            <div class="food-kpi-card accent"><span>Calorias (${fmtNum(calc.grams, 0)} g)</span><strong>${fmtNum(calc.macros.kcal, 1)} kcal</strong></div>
-            <div class="food-kpi-card"><span>Proteínas</span><strong>${fmtNum(calc.macros.protein, 1)} g</strong></div>
-            <div class="food-kpi-card"><span>Carboidratos</span><strong>${fmtNum(calc.macros.carbs, 1)} g</strong></div>
-            <div class="food-kpi-card"><span>Fibras</span><strong>${fmtNum(calc.macros.fiber, 1)} g</strong></div>
-            <div class="food-kpi-card"><span>Gorduras</span><strong>${fmtNum(calc.macros.fat, 1)} g</strong></div>
+            <div class="food-kpi-card accent"><span>Calorias (<span class="num-unit">${fmtNum(calc.grams, 0)}&nbsp;g</span>)</span><strong class="num-unit">${fmtNum(calc.macros.kcal, 1)}&nbsp;kcal</strong></div>
+            <div class="food-kpi-card"><span>Proteínas</span><strong class="num-unit">${fmtNum(calc.macros.protein, 1)}&nbsp;g</strong></div>
+            <div class="food-kpi-card"><span>Carboidratos</span><strong class="num-unit">${fmtNum(calc.macros.carbs, 1)}&nbsp;g</strong></div>
+            <div class="food-kpi-card"><span>Fibras</span><strong class="num-unit">${fmtNum(calc.macros.fiber, 1)}&nbsp;g</strong></div>
+            <div class="food-kpi-card"><span>Gorduras</span><strong class="num-unit">${fmtNum(calc.macros.fat, 1)}&nbsp;g</strong></div>
           </div>
 
           <div style="margin-bottom:18px;">
@@ -586,11 +642,11 @@ export function renderFoodModule(container, initialSub = 'library') {
 
         ${currentMeal.length === 0 ? '<p class="text-muted">Nenhum alimento adicionado ainda. Selecione acima ou clique em "+ Refeição" na biblioteca.</p>' : `
           <div class="food-kpi-grid" style="margin-top:14px;">
-            <div class="food-kpi-card accent"><span>Total (${fmtNum(totals.totalGrams, 0)} g)</span><strong>${fmtNum(totals.kcal, 1)} kcal</strong></div>
-            <div class="food-kpi-card"><span>Proteínas</span><strong>${fmtNum(totals.protein, 1)} g</strong></div>
-            <div class="food-kpi-card"><span>Carboidratos</span><strong>${fmtNum(totals.carbs, 1)} g</strong></div>
-            <div class="food-kpi-card"><span>Fibras</span><strong>${fmtNum(totals.fiber, 1)} g</strong></div>
-            <div class="food-kpi-card"><span>Gorduras</span><strong>${fmtNum(totals.fat, 1)} g</strong></div>
+            <div class="food-kpi-card accent"><span>Total (<span class="num-unit">${fmtNum(totals.totalGrams, 0)}&nbsp;g</span>)</span><strong class="num-unit">${fmtNum(totals.kcal, 1)}&nbsp;kcal</strong></div>
+            <div class="food-kpi-card"><span>Proteínas</span><strong class="num-unit">${fmtNum(totals.protein, 1)}&nbsp;g</strong></div>
+            <div class="food-kpi-card"><span>Carboidratos</span><strong class="num-unit">${fmtNum(totals.carbs, 1)}&nbsp;g</strong></div>
+            <div class="food-kpi-card"><span>Fibras</span><strong class="num-unit">${fmtNum(totals.fiber, 1)}&nbsp;g</strong></div>
+            <div class="food-kpi-card"><span>Gorduras</span><strong class="num-unit">${fmtNum(totals.fat, 1)}&nbsp;g</strong></div>
           </div>
 
           <div style="margin-bottom:14px;">
