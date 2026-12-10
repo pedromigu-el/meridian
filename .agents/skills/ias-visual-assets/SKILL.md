@@ -1,6 +1,6 @@
 ---
 name: ias-visual-assets
-description: Padrões IAS para criação de ilustrações SVG locais full-bleed (75-85% ocupação visual), viewBox, preserveAspectRatio, diagramas técnicos elétricos/geométricos e otimização offline-first.
+description: Padrões IAS Master para ilustrações SVG locais orientadas ao conteúdo (sem porcentagem fixa), diagramas técnicos elétricos/geométricos, contenção visual e otimização offline-first.
 ---
 
 # Skill 04 — IAS: VISUAL ASSETS & ILLUSTRATION

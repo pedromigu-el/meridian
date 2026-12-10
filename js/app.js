@@ -196,78 +196,153 @@ function bindCardEvents(root) {
   });
 }
 
-// Home View
+// Home View — IAS Master Editorial Discovery Experience
+function getHomeEditorialCopy() {
+  const loc = getLocale();
+  if (loc === 'en-US') {
+    return {
+      lead: 'MERIDIAN.',
+      sub: 'The refined way to calculate, convert and build.',
+      railTitle: 'Explore 14 specialized studios.',
+      railSub: 'Every discipline in its own focused workspace.',
+      showcaseTitle: 'Built for precision.',
+      showcaseSub: 'Start immediately with essential technical instruments.'
+    };
+  }
+  if (loc === 'es-ES') {
+    return {
+      lead: 'MERIDIAN.',
+      sub: 'La forma precisa de calcular, convertir y crear.',
+      railTitle: 'Explore 14 módulos especializados.',
+      railSub: 'Cada disciplina en su propio espacio de trabajo.',
+      showcaseTitle: 'Diseñado para la precisión.',
+      showcaseSub: 'Comience de inmediato con instrumentos técnicos esenciales.'
+    };
+  }
+  return {
+    lead: 'MERIDIAN.',
+    sub: 'O jeito preciso de calcular, converter e criar.',
+    railTitle: 'Explore 14 módulos especializados.',
+    railSub: 'Cada disciplina em seu próprio espaço de trabalho.',
+    showcaseTitle: 'Feito para precisão.',
+    showcaseSub: 'Comece agora com instrumentos técnicos essenciais.'
+  };
+}
+
 function renderHomeView(container) {
-  const featuredIds = ['elec-ohm', 'elec-sizing', 'sci-calc', 'world-clock', 'col-harmonies', 'sec-pwd'];
+  const featuredIds = ['elec-ohm', 'elec-sizing', 'sci-calc', 'world-clock', 'col-harmonies', 'dig-diff', 'sec-pwd'];
   const featured = featuredIds.map(getToolById).filter(Boolean);
   const favTools = storage.getFavorites().map(getToolById).filter(Boolean);
   const history = storage.getHistory().slice(0, 6);
+  const ed = getHomeEditorialCopy();
+  const moduleCats = CATEGORIES.filter((c) => c.id !== 'home' && c.id !== 'favorites');
 
   container.innerHTML = `
-    <section class="hero-banner">
-      <div class="hero-eyebrow">${escapeHtml(t('home.eyebrow'))}</div>
-      <h1 class="hero-title">${escapeHtml(t('home.heroTitle'))}</h1>
-      <p class="hero-desc">${escapeHtml(t('home.heroDesc'))}</p>
-      <div class="form-actions">
-        <a href="#/electrical" class="btn btn-primary">${escapeHtml(t('home.btnElectrical'))}</a>
-        <a href="#/electrical/sizing" class="btn btn-secondary">${escapeHtml(t('home.btnSizing'))}</a>
-        <a href="#/electrical/tables" class="btn btn-secondary">${escapeHtml(t('home.btnTables'))}</a>
-      </div>
-    </section>
+    <div class="home-editorial-page">
+      <section class="home-editorial-hero">
+        <div class="home-editorial-headline">
+          <h1 class="home-editorial-title">
+            <span class="editorial-lead">${escapeHtml(ed.lead)}</span>
+            <span class="editorial-sub">${escapeHtml(ed.sub)}</span>
+          </h1>
+          <p class="home-editorial-meta">${escapeHtml(t('home.heroDesc'))}</p>
+        </div>
+        <div class="home-editorial-quick">
+          <a href="#/electrical" class="btn btn-primary">${escapeHtml(t('home.btnElectrical'))}</a>
+          <a href="#/digital/diff" class="btn btn-secondary">Diff Studio</a>
+          <a href="#/science/geometry" class="btn btn-secondary">${escapeHtml(t('nav.science'))}</a>
+        </div>
+      </section>
 
-    ${favTools.length ? `
-      <div class="section-heading">
-        <h2>${escapeHtml(t('home.yourFavorites'))}</h2>
-        <a href="#/favorites" class="text-sm" style="color:var(--accent);">${escapeHtml(t('home.seeAll'))}</a>
-      </div>
-      <div class="card-grid">${favTools.slice(0, 4).map(buildToolCardHtml).join('')}</div>
-    ` : ''}
-
-    <div class="section-heading">
-      <h2>${escapeHtml(t('home.featuredTools'))}</h2>
-    </div>
-    <div class="card-grid">${featured.map(buildToolCardHtml).join('')}</div>
-
-    <div class="section-heading">
-      <h2>${escapeHtml(t('home.availableCategories'))}</h2>
-    </div>
-    <div class="card-grid">
-      ${CATEGORIES.filter((c) => c.id !== 'home' && c.id !== 'favorites').map((c) => `
-        <a href="#/${c.id}" class="tool-card home-cat-card">
-          <div class="home-cat-visual" aria-hidden="true">${getHeroIllustration(c.id)}</div>
-          <div class="home-cat-body">
-            <h3 class="tool-card-title">${escapeHtml(t(`nav.${c.id}`))}</h3>
-            <p class="tool-card-desc">${escapeHtml(t(`catDesc.${c.id}`))}</p>
-            <div class="tool-card-footer"><span>${escapeHtml(t('home.exploreCategory'))}</span><span>→</span></div>
+      <!-- Horizontal Category Rail (14 Modules) -->
+      <section class="home-editorial-section">
+        <div class="home-section-head">
+          <h2 class="home-section-title">
+            <span class="editorial-lead">${escapeHtml(ed.railTitle)}</span>
+            <span class="editorial-sub">${escapeHtml(ed.railSub)}</span>
+          </h2>
+          <div class="rail-controls">
+            <button type="button" class="rail-btn" data-rail-prev="cat-rail" aria-label="Anterior">‹</button>
+            <button type="button" class="rail-btn" data-rail-next="cat-rail" aria-label="Próximo">›</button>
           </div>
-        </a>
-      `).join('')}
-    </div>
-
-    ${history.length ? `
-      <div class="section-heading">
-        <h2>${escapeHtml(t('home.recentHistory'))}</h2>
-      </div>
-      <div class="history-list" id="global-history-list">
-        ${history.map((h) => {
-          const tool = getToolById(h.toolId);
-          const route = tool ? (tool.route ? `#/${tool.route}` : `#/${tool.category}`) : '#/home';
-          return `
-            <a href="${route}" class="history-item">
-              <div style="min-width:0; flex:1;">
-                <strong>${escapeHtml(tool ? pickToolText(tool, 'name') : h.toolId)}</strong>
-                <div class="text-xs text-secondary">${escapeHtml(h.summary)}</div>
-              </div>
-              <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
-                <span class="text-xs text-muted mono">${new Date(h.timestamp).toLocaleTimeString(getLocale(), { hour: '2-digit', minute: '2-digit' })}</span>
-                <button type="button" class="btn btn-ghost btn-sm del-hist-btn" data-hist-id="${escapeHtml(h.id)}" aria-label="Excluir registro do histórico" title="Excluir registro" style="min-height:28px; padding:2px 8px;">✕</button>
-              </div>
+        </div>
+        <div class="home-cat-rail" id="cat-rail">
+          ${moduleCats.map((c) => `
+            <a href="#/${c.id}" class="home-rail-item" data-module="${escapeHtml(c.id)}">
+              <div class="home-rail-art" aria-hidden="true">${getHeroIllustration(c.id)}</div>
+              <span class="home-rail-name">${escapeHtml(t(`nav.${c.id}`))}</span>
             </a>
-          `;
-        }).join('')}
-      </div>
-    ` : ''}
+          `).join('')}
+        </div>
+      </section>
+
+      <!-- Editorial Showcase Carousel (Curated Instruments) -->
+      <section class="home-editorial-section">
+        <div class="home-section-head">
+          <h2 class="home-section-title">
+            <span class="editorial-lead">${escapeHtml(ed.showcaseTitle)}</span>
+            <span class="editorial-sub">${escapeHtml(ed.showcaseSub)}</span>
+          </h2>
+          <div class="rail-controls">
+            <button type="button" class="rail-btn" data-rail-prev="showcase-rail" aria-label="Anterior">‹</button>
+            <button type="button" class="rail-btn" data-rail-next="showcase-rail" aria-label="Próximo">›</button>
+          </div>
+        </div>
+        <div class="home-showcase-rail" id="showcase-rail">
+          ${featured.map(buildToolCardHtml).join('')}
+        </div>
+      </section>
+
+      ${favTools.length ? `
+        <section class="home-editorial-section">
+          <div class="home-section-head">
+            <h2 class="home-section-title"><span class="editorial-lead">${escapeHtml(t('home.yourFavorites'))}</span></h2>
+            <a href="#/favorites" class="text-sm" style="color:var(--accent); font-weight:600;">${escapeHtml(t('home.seeAll'))} →</a>
+          </div>
+          <div class="card-grid">${favTools.slice(0, 4).map(buildToolCardHtml).join('')}</div>
+        </section>
+      ` : ''}
+
+      ${history.length ? `
+        <section class="home-editorial-section">
+          <div class="home-section-head">
+            <h2 class="home-section-title"><span class="editorial-lead">${escapeHtml(t('home.recentHistory'))}</span></h2>
+          </div>
+          <div class="history-list" id="global-history-list">
+            ${history.map((h) => {
+              const tool = getToolById(h.toolId);
+              const route = tool ? (tool.route ? `#/${tool.route}` : `#/${tool.category}`) : '#/home';
+              return `
+                <a href="${route}" class="history-item">
+                  <div style="min-width:0; flex:1;">
+                    <strong>${escapeHtml(tool ? pickToolText(tool, 'name') : h.toolId)}</strong>
+                    <div class="text-xs text-secondary">${escapeHtml(h.summary)}</div>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+                    <span class="text-xs text-muted mono">${new Date(h.timestamp).toLocaleTimeString(getLocale(), { hour: '2-digit', minute: '2-digit' })}</span>
+                    <button type="button" class="btn btn-ghost btn-sm del-hist-btn" data-hist-id="${escapeHtml(h.id)}" aria-label="Excluir registro do histórico" title="Excluir registro" style="min-height:28px; padding:2px 8px;">✕</button>
+                  </div>
+                </a>
+              `;
+            }).join('')}
+          </div>
+        </section>
+      ` : ''}
+    </div>
   `;
+
+  container.querySelectorAll('[data-rail-prev]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const rail = container.querySelector(`#${btn.dataset.railPrev}`);
+      rail?.scrollBy({ left: -340, behavior: 'smooth' });
+    });
+  });
+  container.querySelectorAll('[data-rail-next]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const rail = container.querySelector(`#${btn.dataset.railNext}`);
+      rail?.scrollBy({ left: 340, behavior: 'smooth' });
+    });
+  });
 
   container.querySelectorAll('.del-hist-btn').forEach((btn) => {
     btn.addEventListener('click', (e) => {
