@@ -18,7 +18,11 @@ description: Padrões IAS Master para ilustrações SVG locais orientadas ao con
   - Ciência: calculadora física, binário/hex, sólidos 2D/3D, ondas senoidais, manômetro.
   - Digital: matriz QR, `{ JSON }`, dois documentos lado a lado com `+`/`−`.
   - Segurança: caracteres CSPRNG, frase-senha, medidor de força `92/100`.
-- **Proibido:** Usar emojis como substitutos de ícones técnicos em ilustrações ou diagramas.
+- **Proibido (Regra Anti-Símbolo Preguiçoso):**
+  - Usar emojis como substitutos de ícones técnicos.
+  - Usar relógio gigante ou setas genéricas no módulo Mundo (usar cartografia limpa, coordenadas e telemetria `GRU -03:00` / `TYO +09:00`).
+  - Usar barras coloridas gigantes sem contexto ou 3 círculos sobrepostos no módulo Cores (usar cartões de amostra com códigos `#HEX` / `OKLCH` / `WCAG`).
+  - Usar átomo caricato em Ciência ou raio isolado em Elétrica (usar curvas `f(x)`, diagramas e esquemas reais).
 
 ## 3. Padrão para Diagramas Técnicos (Elétrica & Geometria)
 - Margens internas generosas para impedir sobreposição de rótulos (`L1`, `L2`, `L3`, terminais `1–12`, `K1/K2/K3`, dimensões `r`, `b`, `h`).

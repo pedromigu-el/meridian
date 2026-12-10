@@ -30,45 +30,46 @@ export function getHeroIllustration(categoryId) {
       `);
     case 'science':
       return SVG_BASE(`
-        <defs>
-          <radialGradient id="hg-sci" cx="50%" cy="50%" r="55%">
-            <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.26"/>
-            <stop offset="100%" stop-color="#3B82F6" stop-opacity="0"/>
-          </radialGradient>
-        </defs>
-        <rect width="320" height="180" rx="16" fill="url(#hg-sci)"/>
-        <ellipse cx="160" cy="90" rx="74" ry="26" stroke="#3B82F6" stroke-width="2" transform="rotate(-24 160 90)"/>
-        <ellipse cx="160" cy="90" rx="74" ry="26" stroke="#F5CB45" stroke-width="2" transform="rotate(24 160 90)"/>
-        <ellipse cx="160" cy="90" rx="74" ry="26" stroke="#10B981" stroke-width="1.6" stroke-opacity="0.7" transform="rotate(90 160 90)"/>
-        <circle cx="160" cy="90" r="12" fill="#F5CB45"/>
-        <circle cx="222" cy="64" r="5" fill="#3B82F6"/>
-        <circle cx="102" cy="116" r="5" fill="#10B981"/>
+        <rect width="320" height="180" fill="#14181F"/>
+        <line x1="28" y1="142" x2="292" y2="142" stroke="#334155" stroke-width="1"/>
+        <line x1="48" y1="28" x2="48" y2="154" stroke="#334155" stroke-width="1"/>
+        <path d="M48 112 C96 36, 148 148, 204 72 C236 30, 264 96, 290 64" stroke="#38BDF8" stroke-width="2.4" fill="none"/>
+        <circle cx="116" cy="74" r="4" fill="#F5CB45"/>
+        <circle cx="204" cy="72" r="4" fill="#38BDF8"/>
+        <rect x="206" y="24" width="88" height="30" rx="6" fill="#1E242E" stroke="#334155" stroke-width="1"/>
+        <text x="250" y="43" text-anchor="middle" fill="#E2E8F0" font-size="11" font-weight="600" font-family="monospace">f(x) = sin x</text>
       `);
     case 'world':
       return SVG_BASE(`
-        <defs>
-          <radialGradient id="hg-wld" cx="50%" cy="50%" r="55%">
-            <stop offset="0%" stop-color="#06B6D4" stop-opacity="0.24"/>
-            <stop offset="100%" stop-color="#06B6D4" stop-opacity="0"/>
-          </radialGradient>
-        </defs>
-        <rect width="320" height="180" rx="16" fill="url(#hg-wld)"/>
-        <circle cx="160" cy="90" r="62" stroke="#06B6D4" stroke-width="2.2" fill="#15191F" fill-opacity="0.6"/>
-        <ellipse cx="160" cy="90" rx="30" ry="62" stroke="#06B6D4" stroke-opacity="0.45" stroke-width="1.5"/>
-        <line x1="98" y1="90" x2="222" y2="90" stroke="#06B6D4" stroke-opacity="0.45" stroke-width="1.5"/>
-        <line x1="108" y1="60" x2="212" y2="60" stroke="#06B6D4" stroke-opacity="0.35" stroke-width="1.2"/>
-        <line x1="108" y1="120" x2="212" y2="120" stroke="#06B6D4" stroke-opacity="0.35" stroke-width="1.2"/>
-        <circle cx="142" cy="108" r="5" fill="#F5CB45"/>
-        <circle cx="176" cy="68" r="4.5" fill="#F5CB45"/>
-        <path d="M142 108 Q160 58 176 68" stroke="#F5CB45" stroke-width="2" stroke-dasharray="3 3"/>
+        <rect width="320" height="180" fill="#14181F"/>
+        <g stroke="#263140" stroke-width="1">
+          <line x1="24" y1="45" x2="296" y2="45"/><line x1="24" y1="90" x2="296" y2="90"/><line x1="24" y1="135" x2="296" y2="135"/>
+          <line x1="80" y1="22" x2="80" y2="158"/><line x1="160" y1="22" x2="160" y2="158"/><line x1="240" y1="22" x2="240" y2="158"/>
+        </g>
+        <path d="M72 118 Q160 36 248 64" stroke="#22D3EE" stroke-width="2" stroke-dasharray="4 3" fill="none"/>
+        <circle cx="72" cy="118" r="4.5" fill="#F5CB45"/>
+        <circle cx="160" cy="64" r="4" fill="#22D3EE"/>
+        <circle cx="248" cy="64" r="4.5" fill="#22D3EE"/>
+        <rect x="36" y="126" width="76" height="24" rx="5" fill="#1E242E" stroke="#334155"/>
+        <text x="74" y="142" text-anchor="middle" fill="#F4F5F7" font-size="10" font-family="monospace">GRU -03:00</text>
+        <rect x="208" y="30" width="76" height="24" rx="5" fill="#1E242E" stroke="#334155"/>
+        <text x="246" y="46" text-anchor="middle" fill="#22D3EE" font-size="10" font-family="monospace">TYO +09:00</text>
       `);
     case 'colors':
       return SVG_BASE(`
-        <rect x="44" y="42" width="46" height="96" rx="12" fill="#EF4444" fill-opacity="0.9"/>
-        <rect x="96" y="34" width="46" height="112" rx="12" fill="#F5CB45"/>
-        <rect x="148" y="42" width="46" height="96" rx="12" fill="#10B981" fill-opacity="0.9"/>
-        <rect x="200" y="50" width="46" height="80" rx="12" fill="#3B82F6" fill-opacity="0.9"/>
-        <rect x="252" y="58" width="24" height="64" rx="10" fill="#A855F7" fill-opacity="0.85"/>
+        <rect width="320" height="180" fill="#14181F"/>
+        <rect x="34" y="32" width="76" height="116" rx="10" fill="#1E242E" stroke="#334155"/>
+        <rect x="42" y="40" width="60" height="68" rx="6" fill="#F5CB45"/>
+        <text x="44" y="124" fill="#F4F5F7" font-size="9" font-weight="700" font-family="monospace">#F5CB45</text>
+        <text x="44" y="137" fill="#94A3B8" font-size="8" font-family="monospace">OKLCH 0.85</text>
+        <rect x="122" y="32" width="76" height="116" rx="10" fill="#1E242E" stroke="#334155"/>
+        <rect x="130" y="40" width="60" height="68" rx="6" fill="#38BDF8"/>
+        <text x="132" y="124" fill="#F4F5F7" font-size="9" font-weight="700" font-family="monospace">#38BDF8</text>
+        <text x="132" y="137" fill="#94A3B8" font-size="8" font-family="monospace">WCAG AAA</text>
+        <rect x="210" y="32" width="76" height="116" rx="10" fill="#1E242E" stroke="#334155"/>
+        <rect x="218" y="40" width="60" height="68" rx="6" fill="#F472B6"/>
+        <text x="220" y="124" fill="#F4F5F7" font-size="9" font-weight="700" font-family="monospace">#F472B6</text>
+        <text x="220" y="137" fill="#94A3B8" font-size="8" font-family="monospace">Studio 590</text>
       `);
     case 'security':
       return SVG_BASE(`
@@ -198,17 +199,17 @@ export function getToolIllustration(key) {
     waves: `<path d="M20 50 Q40 16 60 50 T100 50 T140 50" stroke="#06B6D4" stroke-width="2.8" fill="none"/><line x1="20" y1="50" x2="140" y2="50" stroke="#A0A7B2" stroke-opacity="0.35" stroke-dasharray="3 3"/>`,
     pressure: `<circle cx="80" cy="52" r="28" fill="#15191F" stroke="#3B82F6" stroke-width="2.4"/><line x1="80" y1="52" x2="98" y2="38" stroke="#F5CB45" stroke-width="3" stroke-linecap="round"/><circle cx="80" cy="52" r="4" fill="#F5CB45"/>`,
 
-    // World
-    clock: `<circle cx="80" cy="50" r="28" fill="#15191F" stroke="#06B6D4" stroke-width="2.4"/><line x1="80" y1="50" x2="80" y2="32" stroke="#F4F5F7" stroke-width="2.5" stroke-linecap="round"/><line x1="80" y1="50" x2="94" y2="56" stroke="#F5CB45" stroke-width="2.5" stroke-linecap="round"/>`,
-    map: `<circle cx="80" cy="50" r="28" fill="#15191F" stroke="#06B6D4" stroke-width="2"/><ellipse cx="80" cy="50" rx="14" ry="28" stroke="#06B6D4" stroke-opacity="0.5" stroke-width="1.5"/><line x1="52" y1="50" x2="108" y2="50" stroke="#06B6D4" stroke-opacity="0.5" stroke-width="1.5"/><circle cx="74" cy="56" r="4" fill="#F5CB45"/>`,
-    airports: `<path d="M44 58 L76 46 L94 26 L102 30 L92 48 L114 54 L110 62 L86 58 L72 72 L64 68 L72 56 L48 64 Z" fill="#F5CB45"/>`,
-    format1224: `<text x="80" y="45" text-anchor="middle" fill="#F5CB45" font-size="16" font-weight="800" font-family="monospace">14:30</text><text x="80" y="66" text-anchor="middle" fill="#A0A7B2" font-size="12" font-family="monospace">02:30 PM</text>`,
+    // World (Studio Cartography & Telemetry — Zero oversized clocks or generic arrows)
+    clock: `<rect x="20" y="20" width="120" height="24" rx="5" fill="#1E242E" stroke="#334155"/><text x="30" y="36" fill="#94A3B8" font-size="9" font-family="monospace">SAO</text><text x="130" y="36" text-anchor="end" fill="#F5CB45" font-size="10" font-weight="700" font-family="monospace">09:00</text><rect x="20" y="52" width="120" height="24" rx="5" fill="#1E242E" stroke="#334155"/><text x="30" y="68" fill="#94A3B8" font-size="9" font-family="monospace">TYO</text><text x="130" y="68" text-anchor="end" fill="#22D3EE" font-size="10" font-weight="700" font-family="monospace">21:00</text>`,
+    map: `<g stroke="#263140" stroke-width="1"><line x1="20" y1="32" x2="140" y2="32"/><line x1="20" y1="54" x2="140" y2="54"/><line x1="20" y1="76" x2="140" y2="76"/><line x1="56" y1="18" x2="56" y2="86"/><line x1="104" y1="18" x2="104" y2="86"/></g><path d="M36 68 Q80 24 124 44" stroke="#22D3EE" stroke-width="2" stroke-dasharray="3 2" fill="none"/><circle cx="36" cy="68" r="3.5" fill="#F5CB45"/><circle cx="124" cy="44" r="3.5" fill="#22D3EE"/>`,
+    airports: `<rect x="22" y="24" width="116" height="52" rx="7" fill="#1E242E" stroke="#334155"/><text x="34" y="47" fill="#F5CB45" font-size="13" font-weight="800" font-family="monospace">GRU</text><text x="80" y="46" text-anchor="middle" fill="#22D3EE" font-size="11">✈</text><text x="126" y="47" text-anchor="end" fill="#F4F5F7" font-size="13" font-weight="800" font-family="monospace">JFK</text><text x="80" y="65" text-anchor="middle" fill="#94A3B8" font-size="8.5" font-family="monospace">IATA · ICAO · UTC</text>`,
+    format1224: `<rect x="24" y="22" width="112" height="56" rx="7" fill="#1E242E" stroke="#334155"/><text x="80" y="46" text-anchor="middle" fill="#F5CB45" font-size="15" font-weight="800" font-family="monospace">14:30</text><text x="80" y="65" text-anchor="middle" fill="#94A3B8" font-size="10" font-family="monospace">02:30 PM</text>`,
 
-    // Colors
-    library: `<rect x="26" y="26" width="22" height="48" rx="6" fill="#EF4444"/><rect x="52" y="22" width="22" height="56" rx="6" fill="#F5CB45"/><rect x="78" y="26" width="22" height="48" rx="6" fill="#10B981"/><rect x="104" y="30" width="22" height="40" rx="6" fill="#3B82F6"/>`,
-    harmonies: `<circle cx="64" cy="48" r="20" fill="#F5CB45" fill-opacity="0.85"/><circle cx="88" cy="48" r="20" fill="#3B82F6" fill-opacity="0.75"/><circle cx="76" cy="62" r="16" fill="#EC4899" fill-opacity="0.75"/>`,
-    gradients: `<defs><linearGradient id="tg-grad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#F5CB45"/><stop offset="50%" stop-color="#EC4899"/><stop offset="100%" stop-color="#3B82F6"/></linearGradient></defs><rect x="24" y="26" width="112" height="48" rx="12" fill="url(#tg-grad)"/>`,
-    extractor: `<rect x="28" y="24" width="66" height="52" rx="8" fill="#15191F" stroke="#3B82F6" stroke-width="2"/><circle cx="116" cy="34" r="8" fill="#F5CB45"/><circle cx="116" cy="52" r="8" fill="#10B981"/><circle cx="116" cy="70" r="8" fill="#EC4899"/>`,
+    // Colors (Studio Swatch Chips — Zero giant bars or cliché 3-circles)
+    library: `<rect x="22" y="18" width="34" height="64" rx="5" fill="#1E242E" stroke="#334155"/><rect x="26" y="22" width="26" height="36" rx="3" fill="#F5CB45"/><text x="39" y="72" text-anchor="middle" fill="#94A3B8" font-size="7" font-family="monospace">590</text><rect x="63" y="18" width="34" height="64" rx="5" fill="#1E242E" stroke="#334155"/><rect x="67" y="22" width="26" height="36" rx="3" fill="#38BDF8"/><text x="80" y="72" text-anchor="middle" fill="#94A3B8" font-size="7" font-family="monospace">HEX</text><rect x="104" y="18" width="34" height="64" rx="5" fill="#1E242E" stroke="#334155"/><rect x="108" y="22" width="26" height="36" rx="3" fill="#F472B6"/><text x="121" y="72" text-anchor="middle" fill="#94A3B8" font-size="7" font-family="monospace">OKLCH</text>`,
+    harmonies: `<rect x="22" y="22" width="116" height="56" rx="7" fill="#1E242E" stroke="#334155"/><rect x="30" y="30" width="22" height="28" rx="4" fill="#F5CB45"/><rect x="56" y="30" width="22" height="28" rx="4" fill="#38BDF8"/><rect x="82" y="30" width="22" height="28" rx="4" fill="#F472B6"/><rect x="108" y="30" width="22" height="28" rx="4" fill="#34D399"/><text x="80" y="70" text-anchor="middle" fill="#94A3B8" font-size="8" font-family="monospace">TRIAD · AI · LOOK</text>`,
+    gradients: `<defs><linearGradient id="tg-grad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#F5CB45"/><stop offset="50%" stop-color="#F472B6"/><stop offset="100%" stop-color="#38BDF8"/></linearGradient></defs><rect x="22" y="22" width="116" height="36" rx="6" fill="url(#tg-grad)"/><text x="80" y="74" text-anchor="middle" fill="#94A3B8" font-size="8.5" font-family="monospace">linear-gradient(90deg)</text>`,
+    extractor: `<rect x="22" y="22" width="68" height="56" rx="6" fill="#1E242E" stroke="#334155"/><path d="M28 70 L46 46 L60 60 L72 48 L84 70 Z" fill="#38BDF8" fill-opacity="0.45"/><rect x="98" y="22" width="40" height="15" rx="3" fill="#F5CB45"/><rect x="98" y="42" width="40" height="15" rx="3" fill="#38BDF8"/><rect x="98" y="62" width="40" height="15" rx="3" fill="#F472B6"/>`,
 
     // Security
     passwords: `<rect x="34" y="34" width="92" height="34" rx="8" fill="#15191F" stroke="#10B981" stroke-width="2"/><text x="80" y="56" text-anchor="middle" fill="#F5CB45" font-size="14" font-weight="700" font-family="monospace">A9#kL2!x</text>`,
