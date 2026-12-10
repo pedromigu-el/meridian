@@ -15,7 +15,7 @@ description: Padrão oficial IAS — Human Premium Design Standard do MERIDIAN. 
 
 ### Pilares Obrigatórios
 1. **Originalidade com Identidade:** Preservar grafite (`#15191F`), superfícies (`#222933`) e amarelo institucional (`#F5CB45`) combinados às 14 paletas assinadas de módulo (`[data-module="..."]`).
-2. **Composição Orientada ao Conteúdo (Content-Driven Design & Restraint):** A composição e o tamanho da ilustração são determinados pela função da ferramenta — **nunca** por uma regra universal de preenchimento de espaço. Módulos técnicos (`electrical`, `science`, `digital`, `converters`) usam arquétipo técnico compacto (precisão Linear/Stripe); módulos visuais (`colors`, `world`, `food`, `image`) usam arquétipo editorial visual; módulos utilitários usam arquétipo de decisão rápida.
+2. **Composição Orientada ao Conteúdo com Padrão Visual Unificado (Unified Visual Cards + Subcategories):** Todos os 14 módulos adotam o padrão unificado de cards visuais de estúdio (`.hub-tool-card` com palco superior fosco `16:10`/`21:10`, eyebrow, favorito inline no topo, título, descrição e CTA pílula *"Abrir ferramenta →"*), com card destaque horizontal full-width (`.hub-card-featured`, `grid-column: 1 / -1`) no primeiro item do primeiro grupo quando houver `>= 3` ferramentas no grupo e divisão clara por subcategorias (`.hub-group-head` com título + linha horizontal + contador) em módulos com múltiplos grupos — nunca preenchimento percentual fixo nem rupturas inconsistentes entre cards compactos sem botão e cards verticais.
 3. **Contenção Visual (Restraint):** Proibido acumular grades de fundo, brilhos radiais decorativos, sombras pesadas e bordas neon simultâneas. Premium significa precisão tipográfica, superfícies foscas limpas e hierarquia clara.
 4. **Funcionalidade acima de Decoração:** Nenhum efeito visual pode prejudicar leitura, contraste WCAG ou performance em dispositivos modestos.
 
@@ -37,7 +37,7 @@ description: Padrão oficial IAS — Human Premium Design Standard do MERIDIAN. 
 - **Amazon / Wikipedia:** Organização de grandes catálogos (590 cores, 177 países, 64 ferramentas) com busca, filtros e legibilidade.
 
 ## 4. Exemplos de Decisões (Correto vs. Incorreto)
-- **Correto:** Card destaque editorial full-width (`grid-column: 1 / -1`) em módulos visuais + cards técnicos horizontais (`.hub-card-tech`) e utilitários horizontais (`.hub-card-utility`) sobre trilho unificado `max-width: 1320px`.
+- **Correto:** Card destaque editorial full-width (`grid-column: 1 / -1`) no primeiro item do primeiro grupo quando `>= 3` ferramentas + grade balanceada de cards visuais (`.hub-tool-card`, `16:10` em 3 colunas ou `21:10` em `.hub-grid-duo`) com divisão por subcategorias (`.hub-group-head`) sobre trilho unificado `max-width: 1320px`.
 - **Incorreto:** Card com `padding: 24px` ao redor de um ícone de `48px` centralizado num fundo cinza plano.
 - **Correto:** Calculadora Geométrica com 12 cards SVG clicáveis e campos dinâmicos (`Raio r`, `Altura h`).
 - **Incorreto:** Dropdown genérico com campos fixos `"Dimensão A"`, `"Dimensão B"`, `"Dimensão C"`.

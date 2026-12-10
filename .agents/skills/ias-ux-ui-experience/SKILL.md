@@ -23,7 +23,7 @@ description: Diretrizes IAS de UX/UI, arquitetura de informação em 3 níveis, 
 
 ## 3. Responsividade Obrigatória (Desktop e Mobile como Cidadãos de Primeira Classe)
 Validar layouts sem overflow horizontal (`scrollWidth <= innerWidth`) em 8 viewports: `1920×1080`, `1366×768`, `1280×720`, `1024×768`, `768×1024`, `430×932`, `390×844`, `360×800`.
-- **Desktop nunca é mobile esticado:** Usar trilho máximo unificado (`max-width: 1320px`), `min-width: 0` em itens Grid/Flex, `.hub-card-featured` em linha dedicada full-width (`grid-column: 1 / -1`, `minmax(280px, 380px) minmax(0, 1fr)`) para nunca ser esticado por cards irmãos, e `.hub-card-utility` horizontal em 2 colunas.
+- **Desktop nunca é mobile esticado:** Usar trilho máximo unificado (`max-width: 1320px`), `min-width: 0` em itens Grid/Flex, `.hub-card-featured` em linha dedicada full-width (`grid-column: 1 / -1`, `minmax(280px, 380px) minmax(0, 1fr)`) no primeiro item do primeiro grupo (`>= 3` ferramentas) para nunca ser esticado por cards irmãos, grades balanceadas sem colunas órfãs (`3` colunas `16:10` ou `.hub-grid-duo` `2` colunas `21:10`), e cabeçalhos de subcategoria (`.hub-group-head` com título + linha + contador) em módulos com múltiplos grupos.
 - **Proibido esconder defeitos:** Nunca usar `overflow: hidden` para amputar SVGs vazando, alturas fixas arbitrárias (`height: 178px`) brigando com `aspect-ratio`, ou ocultação de conteúdo no desktop.
 
 ## 4. Acessibilidade (WCAG AA/AAA)

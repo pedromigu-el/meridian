@@ -1,25 +1,24 @@
 # MERIDIAN — Matriz de QA Responsivo (`docs/IAS/RESPONSIVE_QA_MATRIX.md`)
 
 ## 1. Validação Automatizada (`node tests/run-tests.mjs`)
-- **Suíte completa:** 55/55 PASS (incluindo portabilidade de caminhos, contrato `preserveAspectRatio="xMidYMid meet"`, ausência de `scale(1.22)`, paridade de ícones dos 14 módulos, ilustração dedicada `tzconverter`, zero `<radialGradient>` em Heroes, contrato dos 3 arquétipos em `css/components.css` e zero contradição nas 14 Skills).
+- **Suíte completa:** **56/56 PASS** (incluindo unificação do padrão visual de cards em todos os 14 módulos sem `.hub-card-tech`/`.hub-card-utility`, subcategorias trilíngues em `electrical`, `science`, `world`, `everyday`, `converters` e `productivity`, ilustrações dedicadas `foodcompare`, `meal` editorial, `food` refinado e telemetria `mobility`/`mobcompare` sem carro geométrico, ausência da ilustração genérica `converter`, `preserveAspectRatio="xMidYMid meet"`, fundos foscas `#14181F`/`#161B22`, zero `<radialGradient>`, contraste WCAG AA em Light Mode e zero contradição nas 14 Skills).
 
-## 2. Inspeção Real em Navegador (Chromium 156 Headless)
-Executada varredura real de DOM, geometria computada, console e screenshots em **15 rotas (Home + 14 módulos) × 8 viewports = 120 verificações**, além de 8 ferramentas representativas de Nível 3, Light/Dark Mode e 3 idiomas (`pt-BR`, `en-US`, `es-ES`):
+## 2. Inspeção Real em Navegador (Google Chrome Headless — CDP)
+Executada varredura automatizada de DOM, geometria computada (`scrollWidth <= innerWidth`), detecção de clipping de textos SVG (`getBoundingClientRect` vs container `<svg>`), validação de CTAs/cards unificados e erros de console em **15 rotas (Home + 14 módulos) × 7 perfis de viewport/tema = 105 verificações reais**:
 
-| Faixa | Resoluções Validadas | Overflow X | SVGs Cortados | Ícones Ausentes | Erros Console | Status |
+| Faixa | Resolução / Tema | Rotas | Overflow X | SVGs Cortados | Erros Console | Status |
 |---|---|---|---|---|---|---|
-| **Desktop Amplo** | `1920 × 1080` | 0 | 0 | 0 | 0 | **PASS (Chromium)** |
-| **Desktop Padrão** | `1366 × 768` | 0 | 0 | 0 | 0 | **PASS (Chromium)** |
-| **Notebook** | `1280 × 720` | 0 | 0 | 0 | 0 | **PASS (Chromium)** |
-| **Tablet Horizontal** | `1024 × 768` | 0 | 0 | 0 | 0 | **PASS (Chromium)** |
-| **Tablet Vertical** | `768 × 1024` | 0 | 0 | 0 | 0 | **PASS (Chromium)** |
-| **Mobile Grande** | `430 × 932` | 0 | 0 | 0 | 0 | **PASS (Chromium)** |
-| **Mobile Padrão** | `390 × 844` | 0 | 0 | 0 | 0 | **PASS (Chromium)** |
-| **Mobile Compacto** | `360 × 800` | 0 | 0 | 0 | 0 | **PASS (Chromium)** |
+| **Desktop Amplo** | `1920 × 1080` (Dark & Light) | 15 × 2 | 0 | 0 | 0 | **PASS (Chrome)** |
+| **Desktop Padrão** | `1366 × 768` (Dark & Light) | 15 × 2 | 0 | 0 | 0 | **PASS (Chrome)** |
+| **Mobile Padrão** | `390 × 844` (Dark & Light) | 15 × 2 | 0 | 0 | 0 | **PASS (Chrome)** |
+| **Mobile Compacto** | `360 × 800` (Dark) | 15 × 1 | 0 | 0 | 0 | **PASS (Chrome)** |
 
 ## 3. Evidências Visuais Reais Salvas em `docs/IAS/qa-shots/`
-- `world_catalog_1366.png` — Módulo Mundo com destaque full-width (`240px`), nova ilustração `tzconverter` e cards balanceados.
-- `colors_catalog_1366.png` — Módulo Cores com destaque full-width e 3 cards alinhados sem coluna órfã.
-- `security_catalog_1366.png` — Módulo Segurança com novo arquétipo `.hub-card-utility` (`186px`).
-- `world_light_catalog_1366.png` — Modo Claro com contraste WCAG AA calibrado.
-- `world_mobile_390.png` — Mobile 390×844 preservado sem regressões.
+- `electrical_1366.png` — Módulo Elétrica (Dark, 1366×768) com cards visuais unificados, destaque full-width, subcategoria *"Calculadoras Elétricas (4)"* e SVGs de estúdio.
+- `food_1366.png` — Módulo Food & Nutrição (Dark, 1366×768) com anel macro refinado, novo comparador lado a lado `foodcompare` e ficha editorial `meal`.
+- `mobility_1366.png` — Módulo Mobilidade (Dark, 1366×768) com novo painel de telemetria `EV / FLEX / KM/L` e comparador `A × B`, sem carro geométrico.
+- `science_light_1366.png` — Módulo Ciência (Light Mode, 1366×768) com subcategoria *"Cálculo & Geometria (3)"*, destaque full-width e contraste WCAG AA calibrado.
+- `converters_1920.png` — Módulo Conversores (Dark, 1920×1080) sobre trilho `1320px`, subcategorias *"Dimensões & Massa (4)"* e *"Temperatura, Dados & Movimento (4)"* e SVGs dedicados.
+- `everyday_1366.png` — Módulo Cotidiano (Dark, 1366×768) com subcategoria *"Compras, Culinária & Viagens (3)"* e SVGs de estúdio (`PRICE DELTA`, `CUP ↔ g · °C`, `ROUTE SPLIT`).
+- `electrical_mobile_390.png` — Módulo Elétrica em Mobile `390×844` (Dark) com zero overflow horizontal e cabeçalho de subcategoria preservado.
+- `food_mobile_390.png` — Módulo Food & Nutrição em Mobile `390×844` (Light) com zero overflow e contraste WCAG AA.

@@ -265,6 +265,7 @@ export const TOOLS = [
   // ======================== SCIENCE (7) ========================
   {
     id: 'sci-calc', category: 'science', route: 'science/scientific', illustration: 'scientific',
+    group: 'compute', groupLabel: 'Cálculo & Geometria', groupLabelEn: 'Computation & Geometry', groupLabelEs: 'Cálculo y Geometría',
     name: 'Calculadora Científica', nameEn: 'Scientific Calculator', nameEs: 'Calculadora Científica',
     desc: 'Interface física com SHIFT, DEG/RAD, trigonometria, logaritmos, fatorial e memória.',
     descEn: 'Physical layout with SHIFT, DEG/RAD, trigonometry, logarithms, factorial and memory.',
@@ -273,6 +274,7 @@ export const TOOLS = [
   },
   {
     id: 'sci-bases', category: 'science', route: 'science/bases', illustration: 'bases',
+    group: 'compute', groupLabel: 'Cálculo & Geometria', groupLabelEn: 'Computation & Geometry', groupLabelEs: 'Cálculo y Geometría',
     name: 'Bases Numéricas (BIN / OCT / DEC / HEX)', nameEn: 'Number Bases (BIN / OCT / DEC / HEX)', nameEs: 'Bases Numéricas (BIN / OCT / DEC / HEX)',
     desc: 'Converta instantaneamente entre binário, octal, decimal e hexadecimal.',
     descEn: 'Convert instantly between binary, octal, decimal and hexadecimal.',
@@ -281,6 +283,7 @@ export const TOOLS = [
   },
   {
     id: 'sci-geo', category: 'science', route: 'science/geometry', illustration: 'geometry',
+    group: 'compute', groupLabel: 'Cálculo & Geometria', groupLabelEn: 'Computation & Geometry', groupLabelEs: 'Cálculo y Geometría',
     name: 'Geometria 2D e 3D', nameEn: '2D & 3D Geometry', nameEs: 'Geometría 2D y 3D',
     desc: 'Área, perímetro, volume e área superficial de figuras e sólidos.',
     descEn: 'Area, perimeter, volume and surface area of 2D shapes and 3D solids.',
@@ -288,7 +291,8 @@ export const TOOLS = [
     keywords: ['geometria', 'area', 'volume', 'circulo', 'esfera', 'cilindro', 'geometry']
   },
   {
-    id: 'sci-resistor', category: 'science', route: 'science/resistor', illustration: 'electronics',
+    id: 'sci-resistor', category: 'science', route: 'science/resistor', illustration: 'resistor',
+    group: 'physics', groupLabel: 'Física & Grandezas', groupLabelEn: 'Physics & Quantities', groupLabelEs: 'Física y Magnitudes',
     name: 'Código de Cores de Resistores', nameEn: 'Resistor Color Code', nameEs: 'Código de Colores de Resistencias',
     desc: 'Decodificador visual de resistores de 4 e 5 faixas com tolerância.',
     descEn: 'Visual 4-band and 5-band resistor decoder with tolerance.',
@@ -297,6 +301,7 @@ export const TOOLS = [
   },
   {
     id: 'sci-waves', category: 'science', route: 'science/waves', illustration: 'waves',
+    group: 'physics', groupLabel: 'Física & Grandezas', groupLabelEn: 'Physics & Quantities', groupLabelEs: 'Física y Magnitudes',
     name: 'Frequência, Período e Comprimento de Onda', nameEn: 'Frequency, Period & Wavelength', nameEs: 'Frecuencia, Período y Longitud de Onda',
     desc: 'Calcule f, T e λ com velocidade da luz ou do som.',
     descEn: 'Calculate f, T and λ using speed of light or speed of sound.',
@@ -305,6 +310,7 @@ export const TOOLS = [
   },
   {
     id: 'sci-pressure', category: 'science', route: 'science/pressure', illustration: 'pressure',
+    group: 'physics', groupLabel: 'Física & Grandezas', groupLabelEn: 'Physics & Quantities', groupLabelEs: 'Física y Magnitudes',
     name: 'Conversor de Pressão', nameEn: 'Pressure Converter', nameEs: 'Conversor de Presión',
     desc: 'Converta entre Pa, kPa, bar, psi, atm e mmHg.',
     descEn: 'Convert between Pa, kPa, bar, psi, atm and mmHg.',
@@ -312,7 +318,8 @@ export const TOOLS = [
     keywords: ['pressao', 'bar', 'psi', 'atm', 'pascal', 'pressure']
   },
   {
-    id: 'sci-energy', category: 'science', route: 'science/energy', illustration: 'energy',
+    id: 'sci-energy', category: 'science', route: 'science/energy', illustration: 'scienergy',
+    group: 'physics', groupLabel: 'Física & Grandezas', groupLabelEn: 'Physics & Quantities', groupLabelEs: 'Física y Magnitudes',
     name: 'Conversor de Energia', nameEn: 'Energy Converter', nameEs: 'Conversor de Energía',
     desc: 'Converta entre Joules, kJ, Wh, kWh, kcal e BTU.',
     descEn: 'Convert between Joules, kJ, Wh, kWh, kcal and BTU.',
@@ -323,6 +330,7 @@ export const TOOLS = [
   // ======================== WORLD (5) ========================
   {
     id: 'world-clock', category: 'world', route: 'world/clock', illustration: 'clock',
+    group: 'time', groupLabel: 'Horários & Fusos', groupLabelEn: 'Time & Timezones', groupLabelEs: 'Horarios y Husos',
     name: 'Relógio Mundial (IANA)', nameEn: 'World Clock (IANA)', nameEs: 'Reloj Mundial (IANA)',
     desc: 'Horários oficiais em tempo real organizados por continente, país e fuso horário.',
     descEn: 'Real-time official clocks organized by continent, country and timezone.',
@@ -331,6 +339,7 @@ export const TOOLS = [
   },
   {
     id: 'world-conv', category: 'world', route: 'world/converter', illustration: 'tzconverter',
+    group: 'time', groupLabel: 'Horários & Fusos', groupLabelEn: 'Time & Timezones', groupLabelEs: 'Horarios y Husos',
     name: 'Conversor de Fusos Horários', nameEn: 'Timezone Converter', nameEs: 'Conversor de Husos Horarios',
     desc: 'Compare horários entre múltiplas cidades com detecção de mudança de dia.',
     descEn: 'Compare times across multiple cities with day-shift detection.',
@@ -338,7 +347,17 @@ export const TOOLS = [
     keywords: ['fuso', 'conversor', 'reuniao', 'horario', 'timezone']
   },
   {
+    id: 'world-1224', category: 'world', route: 'world/format1224', illustration: 'format1224',
+    group: 'time', groupLabel: 'Horários & Fusos', groupLabelEn: 'Time & Timezones', groupLabelEs: 'Horarios y Husos',
+    name: 'Conversor de Horário 12h / 24h', nameEn: '12h / 24h Time Converter', nameEs: 'Conversor de Horario 12h / 24h',
+    desc: 'Converta rapidamente entre formato AM/PM e formato 24 horas.',
+    descEn: 'Convert quickly between AM/PM and 24-hour clock format.',
+    descEs: 'Convierta rápidamente entre formato AM/PM y formato de 24 horas.',
+    keywords: ['12h', '24h', 'am', 'pm', 'formato', 'hora']
+  },
+  {
     id: 'world-map', category: 'world', route: 'world/map', illustration: 'map',
+    group: 'geo', groupLabel: 'Cartografia & Aviação', groupLabelEn: 'Maps & Aviation', groupLabelEs: 'Mapas y Aviación',
     name: 'Mapa Interativo Mundial', nameEn: 'Interactive World Map', nameEs: 'Mapa Interactivo Mundial',
     desc: 'Mapa vetorial offline de 177 países, capitais, aeroportos e horários locais.',
     descEn: 'Offline vector map of 177 countries, capitals, airports and local times.',
@@ -347,19 +366,12 @@ export const TOOLS = [
   },
   {
     id: 'world-airports', category: 'world', route: 'world/airports', illustration: 'airports',
+    group: 'geo', groupLabel: 'Cartografia & Aviação', groupLabelEn: 'Maps & Aviation', groupLabelEs: 'Mapas y Aviación',
     name: 'Aeroportos Internacionais (IATA/ICAO)', nameEn: 'International Airports (IATA/ICAO)', nameEs: 'Aeropuertos Internacionales (IATA/ICAO)',
     desc: 'Pesquise aeroportos por código IATA/ICAO, cidade, país e consulte o horário local.',
     descEn: 'Search airports by IATA/ICAO code, city or country and view local time.',
     descEs: 'Busque aeropuertos por código IATA/ICAO, ciudad o país y consulte la hora local.',
     keywords: ['aeroporto', 'iata', 'icao', 'gru', 'jfk', 'airport']
-  },
-  {
-    id: 'world-1224', category: 'world', route: 'world/format1224', illustration: 'format1224',
-    name: 'Conversor de Horário 12h / 24h', nameEn: '12h / 24h Time Converter', nameEs: 'Conversor de Horario 12h / 24h',
-    desc: 'Converta rapidamente entre formato AM/PM e formato 24 horas.',
-    descEn: 'Convert quickly between AM/PM and 24-hour clock format.',
-    descEs: 'Convierta rápidamente entre formato AM/PM y formato de 24 horas.',
-    keywords: ['12h', '24h', 'am', 'pm', 'formato', 'hora']
   },
 
   // ======================== COLORS (4) ========================
@@ -458,7 +470,7 @@ export const TOOLS = [
     keywords: ['alimentos', 'calorias', 'proteina', 'nutricao', 'food']
   },
   {
-    id: 'food-compare', category: 'food', route: 'food/comparator', illustration: 'converter',
+    id: 'food-compare', category: 'food', route: 'food/comparator', illustration: 'foodcompare',
     name: 'Comparador de Alimentos', nameEn: 'Food Comparator', nameEs: 'Comparador de Alimentos',
     desc: 'Compare até 3 alimentos lado a lado com gráficos de distribuição calórica.',
     descEn: 'Compare up to 3 foods side by side with caloric split charts.',
@@ -477,6 +489,7 @@ export const TOOLS = [
   // ======================== EVERYDAY (5) ========================
   {
     id: 'ev-discounts', category: 'everyday', route: 'everyday/discounts', illustration: 'discounts',
+    group: 'daily', groupLabel: 'Compras, Culinária & Viagens', groupLabelEn: 'Shopping, Culinary & Trips', groupLabelEs: 'Compras, Cocina y Viajes',
     name: 'Descontos, Acréscimos & Ofertas', nameEn: 'Discounts, Markups & Offers', nameEs: 'Descuentos, Recargos y Ofertas',
     desc: 'Calcule descontos sucessivos, preço final e compare qual oferta compensa mais.',
     descEn: 'Calculate successive discounts, final price and compare which offer is better.',
@@ -485,6 +498,7 @@ export const TOOLS = [
   },
   {
     id: 'ev-culinary', category: 'everyday', route: 'everyday/culinary', illustration: 'culinary',
+    group: 'daily', groupLabel: 'Compras, Culinária & Viagens', groupLabelEn: 'Shopping, Culinary & Trips', groupLabelEs: 'Compras, Cocina y Viajes',
     name: 'Conversor Culinário & Receitas', nameEn: 'Culinary Converter & Recipes', nameEs: 'Conversor Culinario y Recetas',
     desc: 'Converta xícaras, colheres e gramas por ingrediente, temperatura de forno e porções.',
     descEn: 'Convert cups, spoons and grams by ingredient, oven temperature and recipe scale.',
@@ -492,7 +506,8 @@ export const TOOLS = [
     keywords: ['culinaria', 'receita', 'xicara', 'colher', 'forno', 'cooking']
   },
   {
-    id: 'ev-travel', category: 'everyday', route: 'everyday/travel', illustration: 'mobility',
+    id: 'ev-travel', category: 'everyday', route: 'everyday/travel', illustration: 'travel',
+    group: 'daily', groupLabel: 'Compras, Culinária & Viagens', groupLabelEn: 'Shopping, Culinary & Trips', groupLabelEs: 'Compras, Cocina y Viajes',
     name: 'Calculadora de Viagens', nameEn: 'Trip Cost Calculator', nameEs: 'Calculadora de Viajes',
     desc: 'Estime combustível, pedágios e rateio por passageiro em viagens rodoviárias.',
     descEn: 'Estimate fuel, tolls and per-passenger split for road trips.',
@@ -501,6 +516,7 @@ export const TOOLS = [
   },
   {
     id: 'ev-dates', category: 'everyday', route: 'everyday/dates', illustration: 'calendar',
+    group: 'utilities', groupLabel: 'Datas & Sorteios', groupLabelEn: 'Dates & Draws', groupLabelEs: 'Fechas y Sorteos',
     name: 'Datas, Idade & Ano Bissexto', nameEn: 'Dates, Age & Leap Year', nameEs: 'Fechas, Edad y Año Bisiesto',
     desc: 'Idade exata, diferença completa entre datas e verificação de ano bissexto.',
     descEn: 'Exact age, complete date difference and leap year verification.',
@@ -509,6 +525,7 @@ export const TOOLS = [
   },
   {
     id: 'ev-roulette', category: 'everyday', route: 'everyday/roulette', illustration: 'roulette',
+    group: 'utilities', groupLabel: 'Datas & Sorteios', groupLabelEn: 'Dates & Draws', groupLabelEs: 'Fechas y Sorteos',
     name: 'Roleta & Sorteio Personalizável', nameEn: 'Customizable Roulette & Draw', nameEs: 'Ruleta y Sorteo Personalizable',
     desc: 'Roleta animada em Canvas, sorteio de números, formação de equipes e presets salvos.',
     descEn: 'Animated Canvas roulette, number draw, team builder and saved presets.',
@@ -526,7 +543,7 @@ export const TOOLS = [
     keywords: ['mobilidade', 'eletrico', 'ev', 'flex', 'etanol', 'gasolina', 'caminhao', 'moto']
   },
   {
-    id: 'mob-compare', category: 'mobility', route: 'mobility/comparator', illustration: 'converter',
+    id: 'mob-compare', category: 'mobility', route: 'mobility/comparator', illustration: 'mobcompare',
     name: 'Comparador de Cenários (A × B)', nameEn: 'Scenario Comparator (A vs B)', nameEs: 'Comparador de Escenarios (A × B)',
     desc: 'Compare o custo real entre veículo a combustão e 100% elétrico na mesma rota.',
     descEn: 'Compare real trip costs between combustion and 100% electric vehicles on the same route.',
@@ -544,7 +561,7 @@ export const TOOLS = [
     keywords: ['calculadora', 'padrao', 'soma', 'multiplicacao', 'calculator']
   },
   {
-    id: 'gen-pct', category: 'general', route: 'general/percentage', illustration: 'discounts',
+    id: 'gen-pct', category: 'general', route: 'general/percentage', illustration: 'percentage',
     name: 'Calculadora de Porcentagem', nameEn: 'Percentage Calculator', nameEs: 'Calculadora de Porcentaje',
     desc: 'A% de B, variação percentual, acréscimos e descontos instantâneos.',
     descEn: 'A% of B, percentage change, markups and instant discounts.',
@@ -552,7 +569,7 @@ export const TOOLS = [
     keywords: ['porcentagem', 'percentual', 'desconto', 'variacao', 'percentage']
   },
   {
-    id: 'gen-compound', category: 'general', route: 'general/compound', illustration: 'energy',
+    id: 'gen-compound', category: 'general', route: 'general/compound', illustration: 'compound',
     name: 'Juros Compostos', nameEn: 'Compound Interest', nameEs: 'Interés Compuesto',
     desc: 'Simule capital inicial, aportes mensais, taxa e prazo de rendimento.',
     descEn: 'Simulate principal, monthly contributions, interest rate and term.',
@@ -560,7 +577,7 @@ export const TOOLS = [
     keywords: ['juros', 'compostos', 'investimento', 'rendimento', 'compound']
   },
   {
-    id: 'gen-rule3', category: 'general', route: 'general/rule3', illustration: 'converter',
+    id: 'gen-rule3', category: 'general', route: 'general/rule3', illustration: 'rule3',
     name: 'Regra de Três Simples', nameEn: 'Rule of Three', nameEs: 'Regla de Tres Simple',
     desc: 'Resolva proporções diretas e inversas com fórmula exibida.',
     descEn: 'Solve direct and inverse proportions with formula breakdown.',
@@ -570,7 +587,8 @@ export const TOOLS = [
 
   // ======================== CONVERTERS (8) ========================
   {
-    id: 'conv-length', category: 'converters', route: 'converters/length', illustration: 'converter',
+    id: 'conv-length', category: 'converters', route: 'converters/length', illustration: 'length',
+    group: 'physical', groupLabel: 'Dimensões & Massa', groupLabelEn: 'Dimensions & Mass', groupLabelEs: 'Dimensiones y Masa',
     name: 'Comprimento', nameEn: 'Length', nameEs: 'Longitud',
     desc: 'Metros, centímetros, milímetros, quilômetros, polegadas, pés e milhas.',
     descEn: 'Meters, centimeters, millimeters, kilometers, inches, feet and miles.',
@@ -578,7 +596,8 @@ export const TOOLS = [
     keywords: ['comprimento', 'metro', 'polegada', 'milha', 'length']
   },
   {
-    id: 'conv-mass', category: 'converters', route: 'converters/mass', illustration: 'converter',
+    id: 'conv-mass', category: 'converters', route: 'converters/mass', illustration: 'mass',
+    group: 'physical', groupLabel: 'Dimensões & Massa', groupLabelEn: 'Dimensions & Mass', groupLabelEs: 'Dimensiones y Masa',
     name: 'Massa e Peso', nameEn: 'Mass & Weight', nameEs: 'Masa y Peso',
     desc: 'Quilogramas, gramas, toneladas, libras e onças.',
     descEn: 'Kilograms, grams, metric tons, pounds and ounces.',
@@ -586,7 +605,8 @@ export const TOOLS = [
     keywords: ['massa', 'peso', 'kg', 'libra', 'mass', 'weight']
   },
   {
-    id: 'conv-area', category: 'converters', route: 'converters/area', illustration: 'geometry',
+    id: 'conv-area', category: 'converters', route: 'converters/area', illustration: 'area',
+    group: 'physical', groupLabel: 'Dimensões & Massa', groupLabelEn: 'Dimensions & Mass', groupLabelEs: 'Dimensiones y Masa',
     name: 'Área', nameEn: 'Area', nameEs: 'Área',
     desc: 'Metros quadrados, hectares, km², pés quadrados e acres.',
     descEn: 'Square meters, hectares, km², square feet and acres.',
@@ -594,7 +614,8 @@ export const TOOLS = [
     keywords: ['area', 'm2', 'hectare', 'acre']
   },
   {
-    id: 'conv-volume', category: 'converters', route: 'converters/volume', illustration: 'geometry',
+    id: 'conv-volume', category: 'converters', route: 'converters/volume', illustration: 'volume',
+    group: 'physical', groupLabel: 'Dimensões & Massa', groupLabelEn: 'Dimensions & Mass', groupLabelEs: 'Dimensiones y Masa',
     name: 'Volume', nameEn: 'Volume', nameEs: 'Volumen',
     desc: 'Litros, mililitros, metros cúbicos e galões.',
     descEn: 'Liters, milliliters, cubic meters and gallons.',
@@ -602,7 +623,8 @@ export const TOOLS = [
     keywords: ['volume', 'litro', 'ml', 'galao']
   },
   {
-    id: 'conv-temp', category: 'converters', route: 'converters/temperature', illustration: 'pressure',
+    id: 'conv-temp', category: 'converters', route: 'converters/temperature', illustration: 'temperature',
+    group: 'dynamic', groupLabel: 'Temperatura, Dados & Movimento', groupLabelEn: 'Temperature, Data & Motion', groupLabelEs: 'Temperatura, Datos y Movimiento',
     name: 'Temperatura (°C / °F / K)', nameEn: 'Temperature (°C / °F / K)', nameEs: 'Temperatura (°C / °F / K)',
     desc: 'Converta com precisão entre Celsius, Fahrenheit e Kelvin.',
     descEn: 'Convert accurately between Celsius, Fahrenheit and Kelvin.',
@@ -610,7 +632,8 @@ export const TOOLS = [
     keywords: ['temperatura', 'celsius', 'fahrenheit', 'kelvin', 'temperature']
   },
   {
-    id: 'conv-storage', category: 'converters', route: 'converters/storage', illustration: 'bases',
+    id: 'conv-storage', category: 'converters', route: 'converters/storage', illustration: 'storage',
+    group: 'dynamic', groupLabel: 'Temperatura, Dados & Movimento', groupLabelEn: 'Temperature, Data & Motion', groupLabelEs: 'Temperatura, Datos y Movimiento',
     name: 'Armazenamento Digital (SI & IEC)', nameEn: 'Digital Storage (SI & IEC)', nameEs: 'Almacenamiento Digital (SI e IEC)',
     desc: 'Bytes, KB, MB, GB, TB (decimal) e KiB, MiB, GiB, TiB (binário).',
     descEn: 'Bytes, KB, MB, GB, TB (decimal) and KiB, MiB, GiB, TiB (binary).',
@@ -618,7 +641,8 @@ export const TOOLS = [
     keywords: ['armazenamento', 'gb', 'gib', 'mb', 'bytes', 'storage']
   },
   {
-    id: 'conv-time', category: 'converters', route: 'converters/time', illustration: 'clock',
+    id: 'conv-time', category: 'converters', route: 'converters/time', illustration: 'timeconv',
+    group: 'dynamic', groupLabel: 'Temperatura, Dados & Movimento', groupLabelEn: 'Temperature, Data & Motion', groupLabelEs: 'Temperatura, Datos y Movimiento',
     name: 'Tempo', nameEn: 'Time', nameEs: 'Tiempo',
     desc: 'Segundos, minutos, horas, dias e semanas.',
     descEn: 'Seconds, minutes, hours, days and weeks.',
@@ -626,7 +650,8 @@ export const TOOLS = [
     keywords: ['tempo', 'segundos', 'horas', 'dias', 'time']
   },
   {
-    id: 'conv-speed', category: 'converters', route: 'converters/speed', illustration: 'mobility',
+    id: 'conv-speed', category: 'converters', route: 'converters/speed', illustration: 'speed',
+    group: 'dynamic', groupLabel: 'Temperatura, Dados & Movimento', groupLabelEn: 'Temperature, Data & Motion', groupLabelEs: 'Temperatura, Datos y Movimiento',
     name: 'Velocidade', nameEn: 'Speed', nameEs: 'Velocidad',
     desc: 'km/h, m/s, mph e nós.',
     descEn: 'km/h, m/s, mph and knots.',
@@ -655,6 +680,7 @@ export const TOOLS = [
   // ======================== PRODUCTIVITY (5) ========================
   {
     id: 'prod-age', category: 'productivity', route: 'productivity/age', illustration: 'calendar',
+    group: 'dates', groupLabel: 'Datas & Prazos', groupLabelEn: 'Dates & Deadlines', groupLabelEs: 'Fechas y Plazos',
     name: 'Calculadora de Idade', nameEn: 'Age Calculator', nameEs: 'Calculadora de Edad',
     desc: 'Calcule idade exata em anos, meses e dias para qualquer data de referência.',
     descEn: 'Calculate exact age in years, months and days for any reference date.',
@@ -662,7 +688,8 @@ export const TOOLS = [
     keywords: ['idade', 'nascimento', 'anos', 'age']
   },
   {
-    id: 'prod-diff', category: 'productivity', route: 'productivity/datediff', illustration: 'calendar',
+    id: 'prod-diff', category: 'productivity', route: 'productivity/datediff', illustration: 'datediff',
+    group: 'dates', groupLabel: 'Datas & Prazos', groupLabelEn: 'Dates & Deadlines', groupLabelEs: 'Fechas y Plazos',
     name: 'Diferença entre Datas', nameEn: 'Date Difference', nameEs: 'Diferencia entre Fechas',
     desc: 'Descubra o total de dias, semanas e meses entre duas datas.',
     descEn: 'Find total days, weeks and months between two dates.',
@@ -670,7 +697,8 @@ export const TOOLS = [
     keywords: ['diferenca', 'datas', 'dias', 'datediff']
   },
   {
-    id: 'prod-shift', category: 'productivity', route: 'productivity/dateshift', illustration: 'calendar',
+    id: 'prod-shift', category: 'productivity', route: 'productivity/dateshift', illustration: 'dateshift',
+    group: 'dates', groupLabel: 'Datas & Prazos', groupLabelEn: 'Dates & Deadlines', groupLabelEs: 'Fechas y Plazos',
     name: 'Adicionar / Subtrair Dias', nameEn: 'Add / Subtract Days', nameEs: 'Sumar / Restar Días',
     desc: 'Calcule prazos futuros ou passados a partir de uma data base.',
     descEn: 'Calculate future or past deadlines from a base date.',
@@ -678,7 +706,8 @@ export const TOOLS = [
     keywords: ['prazo', 'adicionar', 'subtrair', 'dias']
   },
   {
-    id: 'prod-stopwatch', category: 'productivity', route: 'productivity/stopwatch', illustration: 'clock',
+    id: 'prod-stopwatch', category: 'productivity', route: 'productivity/stopwatch', illustration: 'stopwatch',
+    group: 'timers', groupLabel: 'Cronômetros & Contagens', groupLabelEn: 'Timers & Countdowns', groupLabelEs: 'Cronómetros y Cuentas',
     name: 'Cronômetro & Temporizador', nameEn: 'Stopwatch & Timer', nameEs: 'Cronómetro y Temporizador',
     desc: 'Cronômetro com voltas, múltiplos cronômetros e temporizador regressivo.',
     descEn: 'Lap stopwatch, multi-stopwatch and countdown timer.',
@@ -686,7 +715,8 @@ export const TOOLS = [
     keywords: ['cronometro', 'temporizador', 'timer', 'stopwatch']
   },
   {
-    id: 'prod-events', category: 'productivity', route: 'productivity/events', illustration: 'calendar',
+    id: 'prod-events', category: 'productivity', route: 'productivity/events', illustration: 'countdown',
+    group: 'timers', groupLabel: 'Cronômetros & Contagens', groupLabelEn: 'Timers & Countdowns', groupLabelEs: 'Cronómetros y Cuentas',
     name: 'Contagem Regressiva de Eventos', nameEn: 'Event Countdown', nameEs: 'Cuenta Regresiva de Eventos',
     desc: 'Acompanhe quantos dias, horas e minutos faltam para uma data importante.',
     descEn: 'Track how many days, hours and minutes remain until an important date.',
@@ -704,7 +734,7 @@ export const TOOLS = [
     keywords: ['imagem', 'redimensionar', 'comprimir', 'pdf', 'webp', 'image']
   },
   {
-    id: 'img-colors', category: 'image', route: 'image/colors', illustration: 'harmonies',
+    id: 'img-colors', category: 'image', route: 'image/colors', illustration: 'hexrgb',
     name: 'Seletor e Conversor HEX ↔ RGB', nameEn: 'HEX ↔ RGB Color Picker & Converter', nameEs: 'Selector y Conversor HEX ↔ RGB',
     desc: 'Selecione cores visualmente e converta entre HEX e RGB instantaneamente.',
     descEn: 'Pick colors visually and convert between HEX and RGB instantly.',

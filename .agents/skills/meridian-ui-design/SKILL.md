@@ -1,6 +1,6 @@
 ---
 name: meridian-ui-design
-description: Design System técnico do MERIDIAN integrado ao padrão IAS Master: tokens CSS em 3 camadas (dark/light), 14 paletas assinadas, 3 arquétipos de Hub, Home editorial com carrosséis e contenção visual.
+description: Design System técnico do MERIDIAN integrado ao padrão IAS Master: tokens CSS em 3 camadas (dark/light), 14 paletas assinadas, cards visuais unificados com divisão por subcategorias, Home editorial com carrosséis e contenção visual.
 ---
 
 # MERIDIAN UI Design System Skill (Integrado ao IAS)
@@ -19,6 +19,6 @@ description: Design System técnico do MERIDIAN integrado ao padrão IAS Master:
 
 ## 2. Padrões Obrigatórios de Componentes
 - **Home Editorial (`.home-editorial-page`):** Abertura em dois tempos tipográficos (`.editorial-lead` + `.editorial-sub`), faixa horizontal dos 14 módulos (`.home-cat-rail`) e vitrines horizontais com snap (`.home-showcase-rail`).
-- **3 Arquétipos de Hub (`.hub-card-tech` / `.hub-card-featured` + `.hub-tool-card` / `.hub-card-utility`):** Todos subordinados ao trilho `max-width: 1320px`, com destaque full-width (`grid-column: 1 / -1`) nos módulos visuais, proporção `21/10` em grids duo, contraste WCAG AA calibrado em Light Mode e zero brilhos radiais decorativos.
+- **Padrão Unificado de Cards de Hub com Subcategorias (`.hub-card-featured` + `.hub-tool-card` + `.hub-group-head`):** Todos os 14 módulos compartilham o mesmo sistema visual subordinado ao trilho `max-width: 1320px`, com destaque horizontal full-width (`grid-column: 1 / -1`) no primeiro item do primeiro grupo quando `>= 3` ferramentas, palco superior fosco `16:10` (3 colunas) ou `21:10` (`.hub-grid-duo` em grupos de 2/4 cards), favorito inline no topo (`.hub-fav-inline`), CTA pílula *"Abrir ferramenta →"*, cabeçalhos de subcategoria com linha e contador, contraste WCAG AA calibrado em Light Mode e zero brilhos radiais decorativos.
 - **Páginas Individuais (`.tool-page-view`):** Breadcrumb traduzido, botão Voltar, emblema SVG iluminado (`.tool-page-emblem`), estágio limpo e pílulas relacionadas.
 - **Microinterações:** Transições de `150–220ms`, hover sutil (`translateY(-4px)` + escala `1.04` na arte), respeitando `@media (prefers-reduced-motion: reduce)`.

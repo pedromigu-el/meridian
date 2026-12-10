@@ -9,7 +9,8 @@ Todos os 14 módulos compartilham a mesma estrutura de produto sem perder sua id
 - **Slot Dedicado de Favoritos:** `.hub-fav-inline` dentro de `.hub-card-top-meta` em todas as famílias de card.
 - **Contraste WCAG AA em Light e Dark Mode:** calibração automática de acentos de módulo em `[data-theme="light"]`.
 
-## 2. Os 3 Arquétipos Sobre o Mesmo Sistema
-1. **Technical (`electrical`, `science`, `digital`, `converters`):** Cards horizontais compactos (`.hub-card-tech`, `120–139px`) em 2 colunas com miniatura esquemática `96×60px` (`meet`), título, descrição e seta `→`.
-2. **Visual (`world`, `colors`, `food`, `image`):** Destaque editorial horizontal em linha dedicada full-width (`.hub-card-featured`, `grid-column: 1 / -1`, `~240px` altura, nunca esticado por cards irmãos) + grade balanceada de 2 colunas (`21/10` em `.hub-grid-duo` para `world`, `food`, `image`) ou 3 colunas (`16/10` para `colors`) sem colunas órfãs.
-3. **Utility (`security`, `everyday`, `mobility`, `general`, `text`, `productivity`):** Cards de ação horizontais (`.hub-card-utility`, `~186px`) em 2 colunas (`.hub-grid-utility`) com preview `128px`, metadados, descrição direta e CTA em pílula — empilhando limpo no mobile.
+## 2. Padrão Visual Unificado com Divisão por Subcategorias nos 14 Módulos
+Todos os 14 módulos compartilham a mesma família visual de cards de estúdio (modelo de referência *Food & Nutrição*), eliminando a ruptura entre cards compactos sem botão, cards laterais e cards verticais:
+1. **Card Destaque Horizontal Full-Width (`.hub-card-featured`):** Aplicado automaticamente ao primeiro item do primeiro grupo sempre que o grupo possuir `>= 3` ferramentas (`grid-column: 1 / -1`, `minmax(280px, 380px) minmax(0, 1fr)`), mantendo proporção equilibrada sem jamais ser esticado por cards irmãos.
+2. **Cards Visuais de Estúdio (`.hub-tool-card`):** Palco superior fosco (`#161B22`, `aspect-ratio: 16 / 10` em 3 colunas ou `21 / 10` em `.hub-grid-duo` para grupos de 2 ou 4 cards regulares, garantindo zero colunas órfãs), eyebrow de subcategoria, botão de favorito inline no topo (`.hub-fav-inline`), título, descrição e CTA em pílula *"Abrir ferramenta →"* (traduzido em `pt-BR`, `en-US` e `es-ES`).
+3. **Divisão Clara por Subcategorias (`.hub-group-head`):** Cabeçalho padronizado com título + linha horizontal contínua (`::after`) + contador tabular de ferramentas (`.hub-group-count`), presente em todos os módulos com múltiplos grupos (`electrical`, `science`, `world`, `everyday`, `converters`, `productivity`) nos 3 idiomas.

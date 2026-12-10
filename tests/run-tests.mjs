@@ -928,7 +928,7 @@ test('Personalização Global IAS: 10 AGENTS.md locais, 10 docs canônicos, regr
 });
 
 
-test('Operação Master IAS (RCA-06..10): 14 ícones válidos, tzconverter, zero radialGradient em Heroes, 3 arquétipos e Skills sem contradição', async () => {
+test('Operação Master IAS (RCA-06..10): 14 ícones válidos, tzconverter, zero radialGradient em Heroes, padrão visual unificado e Skills sem contradição', async () => {
   const { ICONS } = await import('../js/core/icons.js');
   const { TOOLS } = await import('../js/core/registry.js');
   const { getHeroIllustration, getToolIllustration } = await import('../js/core/illustrations.js');
@@ -944,11 +944,13 @@ test('Operação Master IAS (RCA-06..10): 14 ícones válidos, tzconverter, zero
   for (const cat of CATEGORIES.filter((c) => c.id !== 'home' && c.id !== 'favorites')) {
     const heroSvg = getHeroIllustration(cat.id);
     assert.equal(heroSvg.includes('<radialGradient'), false, `radialGradient decorativo proibido no Hero de ${cat.id}`);
+    assert.ok(heroSvg.includes('fill="#14181F"'), `Hero de ${cat.id} deve usar fundo fosco #14181F`);
   }
 
   const css = fs.readFileSync(fromRoot('css/components.css'), 'utf8');
   assert.ok(css.includes('grid-column: 1 / -1'), 'Destaque featured deve usar grid-column: 1 / -1 no desktop');
-  assert.ok(css.includes('.hub-card-utility'), 'Arquétipo utility deve possuir classe dedicada .hub-card-utility');
+  assert.ok(css.includes('.hub-group-head'), 'Divisão por subcategorias deve manter classe .hub-group-head');
+  assert.ok(css.includes('aspect-ratio: 21 / 10'), 'Grid duo deve manter proporção visual 21 / 10 no desktop');
   assert.ok(css.includes('max-width: 1320px'), 'Trilho máximo 1320px obrigatório');
   assert.ok(css.includes('[data-theme="light"] .module-hub-view .hub-card-cta'), 'Contraste WCAG AA em Light Mode obrigatório');
   assert.ok(fs.existsSync(fromRoot('docs/IAS/WORK_EXECUTION_LOG.md')), 'WORK_EXECUTION_LOG.md deve existir');
@@ -959,6 +961,67 @@ test('Operação Master IAS (RCA-06..10): 14 ícones válidos, tzconverter, zero
       const skTxt = fs.readFileSync(skp, 'utf8');
       assert.equal(skTxt.includes('75%–85%'), false, `Regra legada 75%–85% encontrada em ${dir}`);
       assert.equal(skTxt.includes('xMidYMid slice'), false, `Regra legada xMidYMid slice encontrada em ${dir}`);
+    }
+  }
+});
+
+test('Refinamento Visual Unificado & Direção de Arte SVG: cards unificados com subcategorias, foodcompare/meal/mobility de estúdio e zero ilustrações genéricas', async () => {
+  const { TOOLS, getToolsByCategory } = await import('../js/core/registry.js');
+  const { getHeroIllustration, getToolIllustration } = await import('../js/core/illustrations.js');
+
+  // 1. Hub unificado sem ruptura entre cards compactos/laterais/verticais
+  const hubJs = fs.readFileSync(fromRoot('js/core/hub.js'), 'utf8');
+  assert.equal(hubJs.includes('hub-card-tech'), false, 'hub.js não deve mais renderizar hub-card-tech');
+  assert.equal(hubJs.includes('hub-card-utility'), false, 'hub.js não deve mais renderizar hub-card-utility');
+  assert.ok(hubJs.includes('hub-card-featured') && hubJs.includes('hub-group-head') && hubJs.includes('hub-card-cta'));
+
+  // 2. Divisão por subcategorias trilíngues nos módulos agrupados
+  for (const modId of ['electrical', 'science', 'world', 'everyday', 'converters', 'productivity']) {
+    const modTools = getToolsByCategory(modId);
+    const groupKeys = new Set(modTools.map((tl) => tl.group).filter(Boolean));
+    assert.ok(groupKeys.size >= 2, `Módulo ${modId} deve possuir >= 2 subcategorias distintas`);
+    for (const tl of modTools) {
+      assert.ok(tl.group && tl.groupLabel && tl.groupLabelEn && tl.groupLabelEs, `Subcategoria trilíngue incompleta em ${tl.id}`);
+    }
+  }
+
+  // 3. Food & Nutrição: foodcompare, meal editorial e anel food refinado
+  const foodCompare = TOOLS.find((tl) => tl.route === 'food/comparator');
+  assert.equal(foodCompare?.illustration, 'foodcompare', 'food/comparator deve usar ilustração dedicada foodcompare');
+  const foodCompareSvg = getToolIllustration('foodcompare');
+  assert.ok(foodCompareSvg.includes('ITEM A') && foodCompareSvg.includes('ITEM B'), 'foodcompare deve exibir duas fichas comparativas');
+
+  const mealSvg = getToolIllustration('meal');
+  assert.ok(mealSvg.includes('PROT') && mealSvg.includes('CARB') && mealSvg.includes('GORD') && mealSvg.includes('kcal'), 'meal deve exibir ficha nutricional rotulada');
+
+  const foodHeroSvg = getHeroIllustration('food');
+  const foodToolSvg = getToolIllustration('food');
+  assert.ok(foodHeroSvg.includes('PROT') && foodHeroSvg.includes('CARB') && foodHeroSvg.includes('GORD') && foodHeroSvg.includes('kcal'));
+  assert.ok(foodToolSvg.includes('PROT') && foodToolSvg.includes('CARB') && foodToolSvg.includes('GORD') && foodToolSvg.includes('kcal'));
+
+  // 4. Mobilidade: telemetria energética EV / FLEX / KM/L sem carro geométrico
+  const mobHeroSvg = getHeroIllustration('mobility');
+  const mobToolSvg = getToolIllustration('mobility');
+  assert.ok(mobHeroSvg.includes('EV') && mobHeroSvg.includes('FLEX') && mobHeroSvg.includes('km/L'));
+  assert.ok(mobToolSvg.includes('EV') && mobToolSvg.includes('FLEX') && mobToolSvg.includes('km/L'));
+  assert.equal(mobHeroSvg.includes('L102 74 H198'), false, 'Hero de Mobilidade não pode manter carro geométrico antigo');
+  assert.equal(mobToolSvg.includes('L52 40 H106'), false, 'Card de Mobilidade não pode manter carro geométrico antigo');
+  assert.equal(TOOLS.find((tl) => tl.route === 'mobility/comparator')?.illustration, 'mobcompare');
+
+  // 5. Ausência de referências antigas de ilustração genérica ou trocada
+  assert.equal(TOOLS.some((tl) => tl.illustration === 'converter'), false, 'Nenhuma ferramenta deve depender da ilustração genérica converter');
+  assert.equal(TOOLS.find((tl) => tl.route === 'general/compound')?.illustration, 'compound');
+  assert.equal(TOOLS.find((tl) => tl.route === 'converters/speed')?.illustration, 'speed');
+
+  // 6. Integridade SVG em todas as 64 ferramentas (meet, fundo fosco #161B22, zero radialGradient, sem fallback silencioso)
+  const calcSvg = getToolIllustration('calc');
+  for (const tl of TOOLS) {
+    const svg = getToolIllustration(tl.illustration);
+    assert.ok(svg.includes('preserveAspectRatio="xMidYMid meet"'), `SVG sem meet em ${tl.id}`);
+    assert.ok(svg.includes('fill="#161B22"'), `SVG sem fundo fosco #161B22 em ${tl.id}`);
+    assert.equal(svg.includes('<radialGradient'), false, `radialGradient proibido em ${tl.id}`);
+    if (tl.illustration !== 'calc') {
+      assert.notEqual(svg, calcSvg, `Ferramenta ${tl.id} (${tl.illustration}) caiu no fallback calc`);
     }
   }
 });

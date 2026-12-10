@@ -3,7 +3,7 @@
 - **Finalidade:** Módulos fundacionais compartilhados por toda a plataforma.
 - **Arquivos críticos:**
   - `registry.js` — **SSOT** dos 14 módulos (`CATEGORIES`) e 64 ferramentas individuais (`TOOLS`) com rotas e traduções `pt-BR`/`en-US`/`es-ES`.
-  - `hub.js` — Renderizadores `renderModuleHub()` (Nível 2 com 3 arquétipos: `technical`, `visual`, `utility`) e `renderToolPageShell()` (Nível 3 com breadcrumb, emblema e relacionadas).
+  - `hub.js` — Renderizadores `renderModuleHub()` (Nível 2 unificado com cards visuais `.hub-tool-card`, destaque full-width `.hub-card-featured` no primeiro item do primeiro grupo quando `>= 3` ferramentas e divisão por subcategorias `.hub-group-head`) e `renderToolPageShell()` (Nível 3 com breadcrumb, emblema e relacionadas).
   - `illustrations.js` — Biblioteca SVG local autoral (cartografia em Mundo, swatches em Cores, curvas em Ciência, esquemas em Elétrica).
   - `i18n.js` — Motor trilíngue (`t()`, `getLocale()`, `setLocale()`, `auditTranslations()`, `localizeDOM()`).
   - `storage.js` — Persistência `localStorage` (tema, idioma, favoritos, histórico com exclusão individual `✕` e bloqueio de senhas).

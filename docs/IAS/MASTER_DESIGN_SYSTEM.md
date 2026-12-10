@@ -10,8 +10,8 @@
 - Números, resultados, relógios e tabelas: `font-variant-numeric: tabular-nums`.
 
 ## 3. Famílias de Cards
-- **Editorial Feature Card** (Home & destaques)
-- **Horizontal Category Rail Item** (Faixa de 14 módulos na Home)
-- **Technical Spec Card** (`.hub-card-tech` para módulos técnicos)
-- **Visual Showcase Card** (`.hub-tool-card` para módulos visuais)
-- **Utility Action Card** (acesso rápido e favoritos)
+- **Editorial Feature Spotlight (`.hub-card-featured`):** Card horizontal full-width (`grid-column: 1 / -1`) no primeiro item do primeiro grupo quando houver `>= 3` ferramentas no grupo.
+- **Unified Visual Showcase Card (`.hub-tool-card`):** Padrão unificado nos 14 módulos com palco superior fosco `16:10` (3 colunas) ou `21:10` (`.hub-grid-duo`), eyebrow, favorito inline (`.hub-fav-inline`), título, descrição e CTA pílula *"Abrir ferramenta →"*.
+- **Subcategory Group Header (`.hub-group-head`):** Cabeçalho padronizado com título + linha horizontal + contador tabular (`.hub-group-count`) em módulos agrupados.
+- **Horizontal Category Rail Item (`.home-rail-item`):** Faixa horizontal dos 14 módulos na Home Editorial.
+- **Quick Showcase Card (`.home-showcase-rail .tool-card`):** Vitrine horizontal de destaques e favoritos na Home Editorial.

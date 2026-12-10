@@ -1,26 +1,9 @@
-// MERIDIAN 6.0 — Editorial Bento Module Hubs (Level 2) & Individual Tool Page Shell (Level 3)
+// MERIDIAN 6.0 — Unified Visual Module Hubs (Level 2) & Individual Tool Page Shell (Level 3)
 import { escapeHtml } from './utils.js';
 import { t, getLocale } from './i18n.js';
 import { storage } from './storage.js';
 import { getHeroIllustration, getToolIllustration } from './illustrations.js';
 import { getCategoryById, getToolsByCategory, getToolByRoute } from './registry.js';
-
-const MODULE_ARCHETYPE = {
-  electrical: 'technical',
-  science: 'technical',
-  digital: 'technical',
-  converters: 'technical',
-  colors: 'visual',
-  world: 'visual',
-  food: 'visual',
-  image: 'visual',
-  security: 'utility',
-  everyday: 'utility',
-  mobility: 'utility',
-  general: 'utility',
-  text: 'utility',
-  productivity: 'utility'
-};
 
 const MODULE_BADGES = {
   electrical: ['NBR 5410', 'NR-10', 'SVG Técnico'],
@@ -114,50 +97,12 @@ export function renderModuleHub(container, categoryId, onNavigate) {
     groups.push({ key: 'all', label: '', items: tools });
   }
 
-  const archetype = MODULE_ARCHETYPE[categoryId] || 'utility';
-
   const renderCard = (tl, isFeatured = false) => {
     const isFav = storage.isFavorite(tl.id);
     const title = pickText(tl, 'name');
     const desc = pickText(tl, 'desc');
     const badge = pickText(tl, 'groupLabel') || catName;
     const illus = getToolIllustration(tl.illustration || categoryId);
-
-    if (archetype === 'technical' && !isFeatured) {
-      return `
-        <article class="hub-tool-card hub-card-tech" data-route="${escapeHtml(tl.route)}" tabindex="0" role="button" aria-label="${escapeHtml(title)}">
-          <div class="hub-tech-thumb" aria-hidden="true">${illus}</div>
-          <div class="hub-card-body">
-            <div class="hub-card-top-meta">
-              <span class="hub-card-eyebrow">${escapeHtml(badge)}</span>
-              <button type="button" class="hub-fav-inline ${isFav ? 'active' : ''}" data-fav="${escapeHtml(tl.id)}" aria-label="${escapeHtml(ui.favorite)}" title="${escapeHtml(ui.favorite)}">${isFav ? '★' : '☆'}</button>
-            </div>
-            <h3 class="hub-card-title">${escapeHtml(title)}</h3>
-            <p class="hub-card-desc">${escapeHtml(desc)}</p>
-          </div>
-          <span class="hub-tech-arrow" aria-hidden="true">→</span>
-        </article>
-      `;
-    }
-
-    if (archetype === 'utility') {
-      return `
-        <article class="hub-tool-card hub-card-utility" data-route="${escapeHtml(tl.route)}" tabindex="0" role="button" aria-label="${escapeHtml(title)}">
-          <div class="hub-utility-thumb" aria-hidden="true">${illus}</div>
-          <div class="hub-card-body">
-            <div class="hub-card-top-meta">
-              <span class="hub-card-eyebrow">${escapeHtml(badge)}</span>
-              <button type="button" class="hub-fav-inline ${isFav ? 'active' : ''}" data-fav="${escapeHtml(tl.id)}" aria-label="${escapeHtml(ui.favorite)}" title="${escapeHtml(ui.favorite)}">${isFav ? '★' : '☆'}</button>
-            </div>
-            <h3 class="hub-card-title">${escapeHtml(title)}</h3>
-            <p class="hub-card-desc">${escapeHtml(desc)}</p>
-            <div class="hub-card-footer">
-              <span class="hub-card-cta">${escapeHtml(ui.openTool)} <span class="hub-cta-arrow" aria-hidden="true">→</span></span>
-            </div>
-          </div>
-        </article>
-      `;
-    }
 
     return `
       <article class="hub-tool-card ${isFeatured ? 'hub-card-featured' : ''}" data-route="${escapeHtml(tl.route)}" tabindex="0" role="button" aria-label="${escapeHtml(title)}">
@@ -181,7 +126,7 @@ export function renderModuleHub(container, categoryId, onNavigate) {
   };
 
   container.innerHTML = `
-    <div class="module-hub-view ias-archetype-${archetype}" data-module="${escapeHtml(categoryId)}">
+    <div class="module-hub-view ias-unified-visual" data-module="${escapeHtml(categoryId)}">
       <section class="module-hero">
         <div class="module-hero-copy">
           <div class="module-hero-meta">
@@ -207,7 +152,11 @@ export function renderModuleHub(container, categoryId, onNavigate) {
       </section>
 
       <div id="hub-catalog" class="hub-catalog">
-        ${groups.map((g, gIdx) => `
+        ${groups.map((g, gIdx) => {
+          const hasFeatured = gIdx === 0 && g.items.length >= 3;
+          const regularCount = hasFeatured ? g.items.length - 1 : g.items.length;
+          const isDuo = regularCount === 2 || regularCount === 4;
+          return `
           <section class="hub-group">
             ${g.label ? `
               <div class="hub-group-head">
@@ -215,17 +164,12 @@ export function renderModuleHub(container, categoryId, onNavigate) {
                 <span class="hub-group-count">${g.items.length}</span>
               </div>
             ` : ''}
-            <div class="hub-tools-grid ${
-              archetype === 'technical'
-                ? 'hub-grid-tech'
-                : archetype === 'utility'
-                  ? 'hub-grid-utility'
-                  : (g.items.length === 2 || (gIdx === 0 && (g.items.length === 3 || g.items.length === 5)) ? 'hub-grid-duo' : '')
-            }">
-              ${g.items.map((tl, i) => renderCard(tl, archetype === 'visual' && gIdx === 0 && i === 0 && g.items.length >= 3)).join('')}
+            <div class="hub-tools-grid${isDuo ? ' hub-grid-duo' : ''}">
+              ${g.items.map((tl, i) => renderCard(tl, hasFeatured && i === 0)).join('')}
             </div>
           </section>
-        `).join('')}
+          `;
+        }).join('')}
       </div>
     </div>
   `;
