@@ -5,7 +5,12 @@ description: Design System técnico do MERIDIAN integrado ao padrão IAS Master:
 
 # MERIDIAN UI Design System Skill (Integrado ao IAS)
 
-> **Pré-requisito:** Consulte também `ias-human-premium-design` e `ias-visual-assets` para a filosofia de direção de arte e regras de ilustração full-bleed.
+## 0. Gatilhos de Carregamento Seletivo
+- **Quando carregar:** Qualquer edição em `css/tokens.css`, `css/base.css`, `css/components.css`, `css/modules.css` ou criação de novas variantes de cards/componentes.
+- **Quando NÃO carregar:** Tarefas puramente lógicas em `calc.js` ou tradução de dicionários.
+- **Handoffs:** `ias-human-premium-design` (filosofia), `ias-ux-ui-experience` (estados/responsividade).
+
+> **Pré-requisito:** Consulte também `ias-human-premium-design` e `ias-visual-assets` para a filosofia de direção de arte e regras de ilustração.
 
 ## 1. Tokens de Identidade e 14 Paletas Assinadas
 - **Base Escura (Padrão):** Grafite `--bg-primary: #15191F`, painéis `--bg-surface: #222933`, amarelo institucional `--accent: #F5CB45`, texto `--text-primary: #F4F5F7`.

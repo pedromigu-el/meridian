@@ -5,6 +5,11 @@ description: Padrões de testes automatizados (tests/run-tests.mjs), cobertura d
 
 # Skill 11 — TESTING & QUALITY ASSURANCE
 
+## 0. Gatilhos de Carregamento Seletivo
+- **Quando carregar:** Antes de qualquer commit/push, ao criar novas ferramentas/cálculos, ao corrigir bugs ou ao executar auditoria de regressão/i18n/segurança/QA visual.
+- **Quando NÃO carregar:** Fase inicial puramente exploratória antes de planejar alterações.
+- **Handoffs:** `meridian-core` (critérios globais), `performance-offline-governance` (publicação GitHub Pages).
+
 ## 1. Suíte Automatizada Obrigatória (`node tests/run-tests.mjs`)
 - Executar `node tests/run-tests.mjs` antes de qualquer commit (52+ testes usando `node:assert/strict`, zero dependências externas).
 - Cobertura mínima obrigatória:

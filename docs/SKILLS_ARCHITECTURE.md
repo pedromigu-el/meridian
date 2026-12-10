@@ -1,29 +1,20 @@
-# MERIDIAN — Arquitetura Permanente de Skills & Padrão IAS
+# MERIDIAN — Arquitetura de Skills & Economia de Contexto (`docs/SKILLS_ARCHITECTURE.md`)
 
-Este documento mapeia o **cérebro operacional permanente** do MERIDIAN em `.agents/skills/`, projetado para **economia máxima de tokens** (carregamento seletivo por especialidade) e **consistência permanente sob o padrão IAS — Human Premium Design Standard**.
+## 1. Arquitetura em 4 Camadas (Progressive Disclosure + SSOT)
+- **Camada 0 (`AGENTS.md` raiz):** Governança enxuta sempre ativa + hierarquia SSOT + regra permanente de entrega de prompts.
+- **Camada 1 (`AGENTS.md` locais — 10 diretórios):** Contexto tático ativado ao atuar em `css/`, `js/`, `js/core/`, `js/data/`, `js/i18n/`, `js/modules/`, `tests/`, `docs/`, `docs/IAS/`, `.agents/skills/`.
+- **Camada 2 (14 Skills em `.agents/skills/*/SKILL.md`):** Manuais operacionais carregados sob demanda via `meridian-core`.
+- **Camada 3 (`docs/`):** Referência profunda consultada em até 2 saltos a partir de `docs/KNOWLEDGE_INDEX.md`.
 
-## 1. Inventário Completo das Skills Permanentes (14 Skills no Projeto)
+## 2. Política de Honestidade de Medição
+Não há telemetria automatizada de consumo de tokens neste ambiente; portanto, **não inventamos percentuais fictícios de economia**. A economia é demonstrada abaixo pelo número exato de Skills evitadas em cada dry-run real.
 
-| Skill (`.agents/skills/<nome>/SKILL.md`) | Origem | Papel Principal |
-|---|---|---|
-| `meridian-core` | **Nova** | Ponto de entrada central, arquitetura 3 níveis, regras R$ 0,00 e matriz seletiva |
-| `ias-human-premium-design` | **Nova** | Filosofia IAS, direção de arte, 11 referências de mercado, anti-template-IA |
-| `ias-ux-ui-experience` | **Nova** | UX/UI 3 níveis, acessibilidade WCAG, navegação, estados vazios e responsividade |
-| `ias-visual-assets` | **Nova** | Ilustrações SVG full-bleed (75–85% ocupação, `slice`), diagramas técnicos |
-| `meridian-ui-design` | **Reescrita** | Tokens CSS (dark/light), 14 paletas assinadas de módulo, cards Bento |
-| `frontend-development` | **Reescrita** | Vanilla ES6+, roteador 3 níveis, lazy loading, LocalStorage, standalone mode |
-| `tool-engineering` | **Nova** | Contratos de entrada/saída, precisão, validação e exportações das 64 ferramentas |
-| `electrical-engineering` | **Preservada** | NBR 5410, NR-10, fórmulas elétricas, motores, fechamentos e partidas |
-| `technical-reference-tables` | **Preservada** | Proveniência, classificação de confiabilidade e filtragem de tabelas técnicas |
-| `science-math-precision` | **Nova** | Parser seguro sem `eval()`, Calculadora Científica física, Geometria Visual 2D/3D |
-| `security-privacy` | **Nova** | CSPRNG, pontuação 0–100, zero persistência de senhas, proteção XSS |
-| `i18n-localization` | **Nova** | Paridade 100% `pt-BR`/`en-US`/`es-ES`, `Intl` e bandeiras SVG embutidas |
-| `testing-and-quality` | **Reescrita** | Suíte Node.js (52+ testes), testes de Diff/IAS e regra de honestidade QA |
-| `performance-offline-governance` | **Nova** | Offline-first R$ 0,00, GitHub Pages, `docs/` e verificação pós-deploy |
+## 3. Cinco Simulações Práticas (Dry-Runs) de Carregamento Seletivo
 
-## 2. Validação dos 4 Cenários Práticos de Carregamento Seletivo
-
-- **Cenário A — Nova ferramenta visual:** Carrega `meridian-core` → `ias-human-premium-design`, `ias-ux-ui-experience`, `ias-visual-assets`, `frontend-development`, `tool-engineering`, `i18n-localization`, `testing-and-quality`.
-- **Cenário B — Novo diagrama elétrico:** Carrega `meridian-core` → `electrical-engineering`, `ias-visual-assets`, `frontend-development`, `security-privacy`, `testing-and-quality`.
-- **Cenário C — Nova funcionalidade de segurança:** Carrega `meridian-core` → `security-privacy`, `frontend-development`, `testing-and-quality`, `performance-offline-governance`.
-- **Cenário D — Redesign de módulo existente:** Carrega `meridian-core` → `ias-human-premium-design`, `ias-ux-ui-experience`, `ias-visual-assets`, `meridian-ui-design`, `testing-and-quality`.
+| # | Prompt Curto do Usuário | Skills Carregadas (de 14) | Skills Evitadas | Docs Sob Demanda |
+|---|---|---|---|---|
+| 1 | *"Crie uma nova calculadora elétrica seguindo as Skills da MERIDIAN."* | 5 (`meridian-core`, `electrical-engineering`, `tool-engineering`, `frontend-development`, `testing-and-quality`) | **9 evitadas** | `js/modules/AGENTS.md`, `docs/MODULES_REFERENCE.md` (Elétrica) |
+| 2 | *"Redesenhe o módulo Mundo seguindo o IAS."* | 5 (`meridian-core`, `ias-human-premium-design`, `ias-ux-ui-experience`, `ias-visual-assets`, `meridian-ui-design`) | **9 evitadas** | `css/AGENTS.md`, `docs/MODULES_REFERENCE.md` (Mundo) |
+| 3 | *"Corrija a ferramenta de geometria seguindo os padrões."* | 4 (`meridian-core`, `science-math-precision`, `tool-engineering`, `testing-and-quality`) | **10 evitadas** | `docs/MODULES_REFERENCE.md` (Ciência), `docs/TESTING_GUIDE.md` |
+| 4 | *"Audite traduções ES-ES pendentes."* | 3 (`meridian-core`, `i18n-localization`, `testing-and-quality`) | **11 evitadas** | `js/i18n/AGENTS.md`, `docs/FILE_GUIDE.md` |
+| 5 | *"Publique a release na main e valide GitHub Pages."* | 3 (`meridian-core`, `performance-offline-governance`, `testing-and-quality`) | **11 evitadas** | `docs/TESTING_GUIDE.md` |

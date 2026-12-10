@@ -5,6 +5,11 @@ description: Arquitetura frontend Vanilla ES6+ do MERIDIAN: 14 módulos lazy-loa
 
 # Skill 05 — MERIDIAN FRONTEND ENGINEERING
 
+## 0. Gatilhos de Carregamento Seletivo
+- **Quando carregar:** Edições em `index.html`, `js/app.js`, `js/core/*.js`, roteamento SPA, lazy loading, LocalStorage, eventos ou arquitetura de módulos.
+- **Quando NÃO carregar:** Alterações puramente documentais ou exclusivamente em fórmulas isoladas sem impacto de UI/estado.
+- **Handoffs:** `tool-engineering` (novas ferramentas), `security-privacy` (XSS/CSPRNG), `testing-and-quality` (regressões).
+
 ## 1. Arquitetura Atual do Repositório
 - `index.html` — Shell SPA semântico com sidebar, topbar, pesquisa global (`/`), seletores de idioma com bandeiras SVG embutidas e modal de configurações.
 - `css/tokens.css`, `base.css`, `components.css`, `modules.css` — Estilos modulares sem bundler.

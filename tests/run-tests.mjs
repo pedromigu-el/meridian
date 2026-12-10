@@ -884,4 +884,38 @@ test('Megaoperação IAS: 14 Skills permanentes válidas (frontmatter), docs/IAS
   assert.ok(agentsMd.includes('meridian-core') && agentsMd.includes('IAS — Human Premium Design Standard'));
 });
 
+test('Personalização Global IAS: 10 AGENTS.md locais, 10 docs canônicos, regra de prompt único e zero conflito 75-85%', () => {
+  const localAgents = [
+    '.agents/skills/AGENTS.md', 'css/AGENTS.md', 'js/AGENTS.md', 'js/core/AGENTS.md',
+    'js/data/AGENTS.md', 'js/i18n/AGENTS.md', 'js/modules/AGENTS.md',
+    'tests/AGENTS.md', 'docs/AGENTS.md', 'docs/IAS/AGENTS.md'
+  ];
+  for (const rel of localAgents) {
+    assert.ok(fs.existsSync(`d:/Projetos/Meridian/${rel}`), `AGENTS.md local ausente: ${rel}`);
+  }
+  const canonicalDocs = [
+    'docs/KNOWLEDGE_INDEX.md', 'docs/FILE_GUIDE.md', 'docs/MODULES_REFERENCE.md',
+    'docs/ARCHITECTURE.md', 'docs/DEVELOPMENT_STANDARDS.md', 'docs/TESTING_GUIDE.md',
+    'docs/SKILLS_ARCHITECTURE.md', 'docs/IAS/KNOWLEDGE_ARCHITECTURE_AUDIT.md',
+    'docs/IAS/IAS_KNOWLEDGE_GOVERNANCE.md', 'docs/IAS/IAS_PERMANENT_STANDARDS.md'
+  ];
+  for (const rel of canonicalDocs) {
+    assert.ok(fs.existsSync(`d:/Projetos/Meridian/${rel}`), `Doc canônico ausente: ${rel}`);
+  }
+  const rootAgents = fs.readFileSync('d:/Projetos/Meridian/AGENTS.md', 'utf8');
+  const coreSkill = fs.readFileSync('d:/Projetos/Meridian/.agents/skills/meridian-core/SKILL.md', 'utf8');
+  assert.ok(rootAgents.includes('UM PROMPT = UMA ÚNICA CAIXA COPIÁVEL'));
+  assert.ok(coreSkill.includes('UM PROMPT = UMA ÚNICA CAIXA COPIÁVEL'));
+  assert.ok(rootAgents.includes('KNOWLEDGE_INDEX.md'));
+
+  // Zero regra legada 75-85% em qualquer Skill
+  for (const dir of fs.readdirSync('d:/Projetos/Meridian/.agents/skills')) {
+    const p = `d:/Projetos/Meridian/.agents/skills/${dir}/SKILL.md`;
+    if (fs.existsSync(p)) {
+      const txt = fs.readFileSync(p, 'utf8');
+      assert.equal(txt.includes('75-85%'), false, `Regra legada 75-85% encontrada em ${dir}`);
+    }
+  }
+});
+
 console.log(`\nTotal passed: ${passed}`);

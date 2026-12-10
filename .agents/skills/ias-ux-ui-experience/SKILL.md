@@ -5,6 +5,11 @@ description: Diretrizes IAS de UX/UI, arquitetura de informação em 3 níveis, 
 
 # Skill 03 — IAS: UX/UI & PRODUCT EXPERIENCE
 
+## 0. Gatilhos de Carregamento Seletivo
+- **Quando carregar:** Fluxos de navegação (3 níveis), formulários, busca global, acessibilidade WCAG, responsividade (`360px–1920px`) ou estados vazios/erro.
+- **Quando NÃO carregar:** Ajustes puros de fórmula matemática, otimização de datasets estáticos ou workflows de deploy.
+- **Handoffs:** `ias-human-premium-design` (direção de arte), `frontend-development` (DOM/eventos), `testing-and-quality` (QA).
+
 ## 1. Arquitetura de Navegação em 3 Níveis
 1. **Nível 1 (`#/home`):** Descoberta imediata — Hero principal, busca global (`/`), favoritos, ferramentas em destaque, 14 cards visuais de módulos e histórico global com exclusão individual (`✕`).
 2. **Nível 2 (`#/<modulo>`):** Central do módulo (`renderModuleHub`) — Hero editorial com CTA de rolagem suave + catálogo agrupado por subcategoria quando houver muitas ferramentas.

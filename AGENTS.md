@@ -1,34 +1,28 @@
-# AGENTS.md — Regras Gerais de Desenvolvimento do MERIDIAN
+# AGENTS.md — Governança Global Permanente do MERIDIAN (Camada 0)
 
-## 1. Identidade do Projeto
-- **Nome:** MERIDIAN
-- **Slogan:** Everything you need. One place.
-- **Propósito:** Plataforma digital profissional de ferramentas, calculadoras, conversores e recursos técnicos, com destaque para Engenharia Elétrica e manutenção, operando 100% localmente e offline.
+## 1. Identidade e Invariantes Inegociáveis
+- **Projeto:** MERIDIAN — *Everything you need. One place.* (`D:\Projetos\Meridian` | `pedromigu-el/meridian` | branch `main` | `https://pedromigu-el.github.io/meridian/`).
+- **Stack:** HTML5, CSS3 modular e JavaScript ES6+ Vanilla (zero bundler, zero backend obrigatório, zero APIs pagas, **R$ 0,00**, **100% offline-first**).
+- **Escopo real:** 3 níveis de navegação — Home (`#/home`), **14 módulos** (`#/<modulo>`) e **64 ferramentas individuais** (`#/<modulo>/<ferramenta>`), em **3 idiomas** (`pt-BR`, `en-US`, `es-ES`) e temas **Dark / Light**.
+- **Proibições absolutas:** zero `eval()`, zero `Function()`, zero persistência de senhas em `localStorage`/histórico, zero dependências externas obrigatórias, zero declaração de testes/capturas não executados.
 
-## 2. Arquitetura e Stack Tecnológica
-- **Core:** HTML5 semântico, CSS3 modular (Design Tokens + CSS Variables), JavaScript ES6+ (ES Modules nativos, sem bundler obrigatório).
-- **Persistência:** `localStorage` para favoritos, histórico, tema e preferências, com suporte a exportação/importação JSON.
-- **Gráficos e Mídia:** SVG inline para ícones e diagramas; HTML5 Canvas API para processamento local de imagens.
-- **Restrições Estritas:**
-  - Zero APIs pagas, backend externo, banco de dados externo ou CDNs obrigatórias.
-  - Zero bibliotecas externas que comprometam o funcionamento offline.
-  - Separação clara entre **UI** (`src/ui/`, `src/views/`), **Lógica de Cálculo** (`src/core/`, `src/modules/*/calc.js`) e **Dados Técnicos** (`src/data/`).
+## 2. Arquitetura de Contexto em 4 Camadas e Hierarquia SSOT
+Para economizar tokens sem perder profundidade, carregue contexto progressivamente:
+- **Camada 0 (Global):** este `AGENTS.md`.
+- **Camada 1 (Local por diretório):** `AGENTS.md` dentro de `css/`, `js/`, `js/core/`, `js/data/`, `js/i18n/`, `js/modules/`, `tests/`, `docs/`, `docs/IAS/`, `.agents/skills/`.
+- **Camada 2 (Skills sob demanda):** `.agents/skills/<nome>/SKILL.md` — **sempre comece por `meridian-core`** para carregar seletivamente apenas as Skills pertinentes.
+- **Camada 3 (Referência):** `docs/KNOWLEDGE_INDEX.md` (máximo 2 saltos até qualquer regra, arquivo ou módulo).
 
-## 3. Skills Permanentes do Projeto (`.agents/skills/`) e Padrão IAS
-A MERIDIAN possui um sistema permanente de Skills em `.agents/skills/` (documentado em `docs/SKILLS_ARCHITECTURE.md`). **Antes de executar qualquer tarefa, consulte `meridian-core` e carregue seletivamente apenas as Skills relevantes.** Para qualquer trabalho visual, o padrão **IAS — Human Premium Design Standard** (`ias-human-premium-design`, `ias-ux-ui-experience`, `ias-visual-assets`, `meridian-ui-design`) é obrigatório.
+**Resolução de conflitos (SSOT):** (1) Código real + testes verificados → (2) `AGENTS.md` raiz → (3) `meridian-core/SKILL.md` → (4) Skill dona do domínio → (5) `AGENTS.md` local → (6) `docs/`.
 
-- `meridian-core` — Ponto de entrada central, arquitetura 3 níveis (14 módulos, 64 ferramentas) e matriz seletiva.
-- `ias-human-premium-design` / `ias-ux-ui-experience` / `ias-visual-assets` / `meridian-ui-design` — Padrão IAS, direção de arte, UX/UI, ilustrações full-bleed e Design System.
-- `frontend-development` / `tool-engineering` — Arquitetura Vanilla ES6+, roteamento 3 níveis e contratos das 64 ferramentas.
-- `electrical-engineering` / `technical-reference-tables` / `science-math-precision` — Engenharia elétrica (NBR 5410/NR-10), tabelas técnicas e precisão científica/geométrica.
-- `security-privacy` / `i18n-localization` / `testing-and-quality` / `performance-offline-governance` — CSPRNG/privacidade, trilíngue (`pt-BR`/`en-US`/`es-ES`), QA e governança offline-first.
+## 3. Padrão Visual Obrigatório — IAS — Human Premium Design Standard
+Para qualquer trabalho visual, UX, UI ou de ativos gráficos, o padrão **IAS** (`ias-human-premium-design`, `ias-ux-ui-experience`, `ias-visual-assets`, `meridian-ui-design`) é obrigatório: composição orientada ao conteúdo, contenção visual, tipografia tabular, zero templates genéricos ou preenchimento percentual fixo.
 
-## 4. Padrões de Qualidade Obrigatórios
-1. **Zero funcionalidades falsas:** Nenhum botão decorativo ou mockado. Todo controle deve executar uma ação real.
-2. **Validação rigorosa:** Rejeitar entradas inválidas (`NaN`, `Infinity`, negativos onde fisicamente impossível, divisão por zero) com mensagens claras no idioma ativo.
-3. **Precisão e Unidades:** Exibir unidades corretas em todos os campos e resultados; evitar ruído de ponto flutuante (`0.30000000000000004`).
-4. **Confiabilidade Técnica:** Nunca inventar valores normativos, coordenadas ou aeroportos. Sempre declarar fonte, norma, licença, condições de aplicação e status de validação.
-5. **Segurança Frontend:** Proibido o uso de `eval()` e `Function()` para interpretar expressões do usuário (usar parser recursivo seguro). Senhas geradas/analisadas jamais são persistidas no `localStorage` ou histórico.
-6. **Internacionalização Bilíngue (`pt-BR` / `en-US`):** Usar o motor centralizado `js/core/i18n.js` com `pt-BR` como idioma padrão e formatação regional via `Intl`.
-7. **Desempenho e Lazy Loading:** Carregar módulos sob demanda via `import()` dinâmico com cache, usar event delegation e renderização progressiva em listas grandes (ex.: 590 cores, 177 países Natural Earth).
-8. **Testes Reais:** Toda função de cálculo, i18n, geografia, cores e segurança deve ser coberta por testes automatizados em Node.js (`tests/run-tests.mjs`) e validada em navegador real (Desktop e Mobile).
+## 4. Regra Permanente de Entrega de Prompts
+Sempre que precisar entregar prompts, instruções extensas ou documentos destinados a serem copiados e enviados a outra IA:
+- **UM PROMPT = UMA ÚNICA CAIXA COPIÁVEL = CONTEÚDO 100% INTEGRAL.**
+- Nunca dividir um prompt em várias caixas/partes, nunca usar reticências ou *"mantenha o restante"*, e nunca aninhar crases triplas dentro da caixa que quebrem o bloco copiável.
+
+## 5. Validação e Sincronização Obrigatórias
+- Antes de commit/push em `main`: rodar `node tests/run-tests.mjs` (100% PASS) e sincronizar `docs/` / `AGENTS.md` locais caso rotas, arquivos ou padrões tenham mudado.
+- Consulte `docs/KNOWLEDGE_INDEX.md` para descoberta rápida em até 2 saltos.

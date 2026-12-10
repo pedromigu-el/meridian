@@ -5,6 +5,11 @@ description: Padrão oficial IAS — Human Premium Design Standard do MERIDIAN. 
 
 # Skill 02 — IAS: HUMAN PREMIUM DESIGN STANDARD
 
+## 0. Gatilhos de Carregamento Seletivo
+- **Quando carregar:** Redesign de Home/módulos/ferramentas, criação de novos componentes visuais, auditoria de direção de arte ou revisão estética.
+- **Quando NÃO carregar:** Correção pura de cálculo matemático/elétrico, tradução isolada de strings ou ajuste exclusivo de `localStorage`/testes unitários.
+- **Handoffs:** Acione `ias-ux-ui-experience` (fluxos/acessibilidade), `ias-visual-assets` (SVGs/ícones) e `meridian-ui-design` (tokens CSS).
+
 ## 1. Filosofia Central
 **IAS (Human Premium Design Standard)** é o padrão permanente de direção de arte do MERIDIAN. Toda tela deve parecer concebida por uma equipe sênior de design de produto e engenharia de interface — nunca por um template genérico.
 

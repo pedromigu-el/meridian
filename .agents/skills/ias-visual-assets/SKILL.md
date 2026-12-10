@@ -5,6 +5,11 @@ description: Padrões IAS Master para ilustrações SVG locais orientadas ao con
 
 # Skill 04 — IAS: VISUAL ASSETS & ILLUSTRATION
 
+## 0. Gatilhos de Carregamento Seletivo
+- **Quando carregar:** Criação ou revisão de ilustrações em `js/core/illustrations.js`, ícones em `js/core/icons.js`, diagramas elétricos (`motors-diagrams.js`) ou figuras geométricas (`science/ui.js`).
+- **Quando NÃO carregar:** Edição pura de lógica de cálculo, traduções ou políticas de segurança/CSPRNG.
+- **Handoffs:** `ias-human-premium-design` (direção de arte) e `electrical-engineering` (quando o diagrama for elétrico).
+
 ## 1. Regra de Ouro: Composição Orientada ao Conteúdo (Sem Preenchimento Artificial)
 - **A composição é determinada pelo conteúdo, pela função e pela direção de arte — nunca pelo desejo de preencher espaço.**
 - Não existe uma porcentagem universal de ocupação visual:
