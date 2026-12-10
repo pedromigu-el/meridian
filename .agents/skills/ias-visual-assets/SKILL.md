@@ -15,6 +15,8 @@ description: Padrões IAS Master para ilustrações SVG locais orientadas ao con
 - Não existe uma porcentagem universal de ocupação visual:
   - Em **módulos técnicos** (`electrical`, `science`, `digital`, `converters`), usar miniaturas técnicas compactas e limpas (`88×58px`) ao lado da hierarquia tipográfica, eliminando ruído decorativo.
   - Em **módulos visuais** (`colors`, `world`, `food`, `image`), usar palcos visuais calmos e superfícies foscas (`#161B22`) sem grades de pontos nem brilhos radiais repetitivos.
+- **Enquadramento Íntegro (`RCA-01`):** Usar `preserveAspectRatio="xMidYMid meet"` em `SVG_BASE` e **nunca** aplicar `scale(1.22)` artificial nem `slice` cego em diagramas/cartografias/amostras que contenham textos ou dados.
+- **Zero Colisão com Controles (`RCA-04`):** Nunca posicionar botões flutuantes (`position: absolute`) sobre áreas de texto/rótulos de um SVG.
 - **Zero Dependências Externas:** Todas as ilustrações devem ser SVG inline 100% locais e leves.
 
 ## 2. Coerência Temática e Diferenciação

@@ -852,17 +852,22 @@ test('Operação Global 100%: docs/QUALITY_AUDIT.md cobre todas as 64 rotas indi
   }
 });
 
-test('Operação Visual Premium: SVGs full-bleed (slice), Home visual cards e docs/VISUAL_AUDIT.md (64/64)', async () => {
+test('Operação Visual & Desktop Repair: SVGs com enquadramento íntegro (meet, sem scale 1.22), Home visual e auditorias', async () => {
   const { TOOLS } = await import('../js/core/registry.js');
   const { getToolIllustration, getHeroIllustration } = await import('../js/core/illustrations.js');
   const visualAudit = fs.readFileSync('d:/Projetos/Meridian/docs/VISUAL_AUDIT.md', 'utf8');
   const sampleTool = getToolIllustration('ohm');
-  const sampleHero = getHeroIllustration('electrical');
-  assert.ok(sampleTool.includes('preserveAspectRatio="xMidYMid slice"'));
-  assert.ok(sampleHero.includes('preserveAspectRatio="xMidYMid slice"'));
+  const sampleHero = getHeroIllustration('world');
+  assert.ok(sampleTool.includes('preserveAspectRatio="xMidYMid meet"'));
+  assert.ok(sampleHero.includes('preserveAspectRatio="xMidYMid meet"'));
+  assert.equal(sampleTool.includes('scale(1.22)'), false, 'scale(1.22) proibido por cortar rótulos SVG no desktop');
   for (const tl of TOOLS) {
     assert.ok(visualAudit.includes(`#/${tl.route}`), `Rota ausente em VISUAL_AUDIT.md: #/${tl.route}`);
   }
+  assert.ok(fs.existsSync('d:/Projetos/Meridian/docs/IAS/RESPONSIVE_ROOT_CAUSE_AUDIT.md'));
+  assert.ok(fs.existsSync('d:/Projetos/Meridian/docs/IAS/GLOBAL_VISUAL_CONSISTENCY.md'));
+  assert.ok(fs.existsSync('d:/Projetos/Meridian/docs/IAS/DESKTOP_REPAIR_REPORT.md'));
+  assert.ok(fs.existsSync('d:/Projetos/Meridian/docs/IAS/RESPONSIVE_QA_MATRIX.md'));
 });
 
 test('Megaoperação IAS: 14 Skills permanentes válidas (frontmatter), docs/IAS, SKILLS_ARCHITECTURE e AGENTS.md', () => {

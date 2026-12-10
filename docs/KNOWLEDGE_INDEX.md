@@ -14,3 +14,4 @@
 | **Como manter docs/Skills sem contradição (SSOT)?** | `docs/IAS/IAS_KNOWLEDGE_GOVERNANCE.md` |
 | **Qual foi o inventário forense desta arquitetura?** | `docs/IAS/KNOWLEDGE_ARCHITECTURE_AUDIT.md` |
 | **Qual a cobertura das 64 rotas (Qualidade / Visual)?** | `docs/QUALITY_AUDIT.md` · `docs/VISUAL_AUDIT.md` |
+| **Quais foram as causas-raízes e contratos de Desktop/SVG?** | `docs/IAS/RESPONSIVE_ROOT_CAUSE_AUDIT.md` · `docs/IAS/GLOBAL_VISUAL_CONSISTENCY.md` · `docs/IAS/DESKTOP_REPAIR_REPORT.md` |

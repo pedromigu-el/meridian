@@ -3,7 +3,7 @@
 // Preserves MERIDIAN palette: Graphite #15191F, Surface #222933, Yellow #F5CB45, Blue #3B82F6, Emerald #10B981
 
 const SVG_BASE = (inner, vb = '0 0 320 180') =>
-  `<svg class="meridian-illus-svg" viewBox="${vb}" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${inner}</svg>`;
+  `<svg class="meridian-illus-svg" viewBox="${vb}" preserveAspectRatio="xMidYMid meet" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${inner}</svg>`;
 
 const CARD_BG = (accent = '#F5CB45') => `
   <rect width="160" height="100" fill="#161B22"/>
@@ -254,5 +254,5 @@ export function getToolIllustration(key) {
 
   const inner = map[key] || map.calc;
   const accent = accentMap[key] || '#F5CB45';
-  return SVG_BASE(`${CARD_BG(accent)}<g transform="translate(80 50) scale(1.22) translate(-80 -50)">${inner}</g>`, '0 0 160 100');
+  return SVG_BASE(`${CARD_BG(accent)}${inner}`, '0 0 160 100');
 }

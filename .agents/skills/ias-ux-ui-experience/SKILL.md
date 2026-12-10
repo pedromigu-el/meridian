@@ -21,12 +21,10 @@ description: Diretrizes IAS de UX/UI, arquitetura de informação em 3 níveis, 
 - **Estados Vazios:** Nunca deixar áreas em branco sem orientação; exibir estado vazio claro e, quando útil, botão *"Inserir Exemplo"* (ex.: Diff Studio).
 - **Sem dependência exclusiva de cor:** Diferenças, alertas e status devem combinar cor + símbolo (`+`, `−`, `~`, `✓`, `✕`) + texto.
 
-## 3. Responsividade Obrigatória
-Validar layouts sem overflow horizontal (`scrollWidth <= innerWidth`) em:
-- Desktop: `1440×900` e `1280×800`
-- Tablet: `768×1024`
-- Mobile: `390×844` e `360×800`
-- Cards Bento de 2 colunas colapsam para 1 coluna vertical abaixo de `960px`; editores lado a lado do Diff empilham abaixo de `900px`.
+## 3. Responsividade Obrigatória (Desktop e Mobile como Cidadãos de Primeira Classe)
+Validar layouts sem overflow horizontal (`scrollWidth <= innerWidth`) em 8 viewports: `1920×1080`, `1366×768`, `1280×720`, `1024×768`, `768×1024`, `430×932`, `390×844`, `360×800`.
+- **Desktop nunca é mobile esticado:** Usar trilho máximo unificado (`max-width: 1320px`), `min-width: 0` em itens Grid/Flex e composição nativa horizontal em cards destaque (`.hub-card-featured` em CSS Grid `42% / 58%`).
+- **Proibido esconder defeitos:** Nunca usar `overflow: hidden` para amputar SVGs vazando, alturas fixas arbitrárias (`height: 178px`) brigando com `aspect-ratio`, ou ocultação de conteúdo no desktop.
 
 ## 4. Acessibilidade (WCAG AA/AAA)
 - Todos os cards interativos possuem `tabindex="0"`, `role="button"`, `aria-label` e suporte a `Enter`/`Space`.

@@ -145,13 +145,11 @@ export function renderModuleHub(container, categoryId, onNavigate) {
         <div class="hub-card-visual">
           <div class="hub-card-illus-wrap">${illus}</div>
           ${isFeatured ? `<span class="hub-featured-pill">${escapeHtml(ui.featuredTag)}</span>` : ''}
-          <button type="button" class="hub-fav-btn ${isFav ? 'active' : ''}" data-fav="${escapeHtml(tl.id)}" aria-label="${escapeHtml(ui.favorite)}" title="${escapeHtml(ui.favorite)}">
-            ${isFav ? '★' : '☆'}
-          </button>
         </div>
         <div class="hub-card-body">
           <div class="hub-card-top-meta">
             <span class="hub-card-eyebrow">${escapeHtml(badge)}</span>
+            <button type="button" class="hub-fav-inline ${isFav ? 'active' : ''}" data-fav="${escapeHtml(tl.id)}" aria-label="${escapeHtml(ui.favorite)}" title="${escapeHtml(ui.favorite)}">${isFav ? '★' : '☆'}</button>
           </div>
           <h3 class="hub-card-title">${escapeHtml(title)}</h3>
           <p class="hub-card-desc">${escapeHtml(desc)}</p>
