@@ -852,4 +852,17 @@ test('Operação Global 100%: docs/QUALITY_AUDIT.md cobre todas as 64 rotas indi
   }
 });
 
+test('Operação Visual Premium: SVGs full-bleed (slice), Home visual cards e docs/VISUAL_AUDIT.md (64/64)', async () => {
+  const { TOOLS } = await import('../js/core/registry.js');
+  const { getToolIllustration, getHeroIllustration } = await import('../js/core/illustrations.js');
+  const visualAudit = fs.readFileSync('d:/Projetos/Meridian/docs/VISUAL_AUDIT.md', 'utf8');
+  const sampleTool = getToolIllustration('ohm');
+  const sampleHero = getHeroIllustration('electrical');
+  assert.ok(sampleTool.includes('preserveAspectRatio="xMidYMid slice"'));
+  assert.ok(sampleHero.includes('preserveAspectRatio="xMidYMid slice"'));
+  for (const tl of TOOLS) {
+    assert.ok(visualAudit.includes(`#/${tl.route}`), `Rota ausente em VISUAL_AUDIT.md: #/${tl.route}`);
+  }
+});
+
 console.log(`\nTotal passed: ${passed}`);

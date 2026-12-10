@@ -1785,3 +1785,93 @@
   .geo-workspace { grid-template-columns: 1fr; }
   .tool-page-emblem { width: 54px; height: 42px; }
 }
+
+/* ============================================================
+   MERIDIAN VISUAL PREMIUM — FULL-BLEED EDGE-TO-EDGE CARD ART
+   (75–85% Visual Dominance, Zero Wasted Margins, Home Art Cards)
+   ============================================================ */
+.module-hub-view .hub-card-visual {
+  padding: 0;
+  height: 178px;
+  min-height: 178px;
+}
+
+.module-hub-view .hub-card-illus-wrap {
+  width: 100%;
+  height: 100%;
+}
+
+.module-hub-view .hub-card-visual .meridian-illus-svg {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  display: block;
+}
+
+.hub-card-featured .hub-card-visual {
+  flex: 0 0 48%;
+  height: auto;
+  min-height: 248px;
+}
+
+.hub-card-featured .hub-card-visual .meridian-illus-svg {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+.module-hero-stage {
+  padding: 0;
+  overflow: hidden;
+  max-width: 400px;
+  aspect-ratio: 16 / 9;
+}
+
+.module-hero-stage .meridian-illus-svg {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  display: block;
+}
+
+/* Home Page Visual Category Cards */
+.home-cat-card {
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.home-cat-visual {
+  width: 100%;
+  height: 136px;
+  background: #13171D;
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.home-cat-visual .meridian-illus-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  transition: transform 220ms ease;
+}
+
+.home-cat-card:hover .home-cat-visual .meridian-illus-svg {
+  transform: scale(1.04);
+}
+
+.home-cat-body {
+  padding: 16px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+@media (max-width: 960px) {
+  .hub-card-featured .hub-card-visual {
+    flex: none;
+    height: 184px;
+    min-height: 184px;
+  }
+}

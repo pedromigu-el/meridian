@@ -3,7 +3,14 @@
 // Preserves MERIDIAN palette: Graphite #15191F, Surface #222933, Yellow #F5CB45, Blue #3B82F6, Emerald #10B981
 
 const SVG_BASE = (inner, vb = '0 0 320 180') =>
-  `<svg class="meridian-illus-svg" viewBox="${vb}" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${inner}</svg>`;
+  `<svg class="meridian-illus-svg" viewBox="${vb}" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${inner}</svg>`;
+
+const CARD_BG = (accent = '#F5CB45') => `
+  <rect width="160" height="100" fill="#13171D"/>
+  <circle cx="136" cy="18" r="64" fill="${accent}" fill-opacity="0.14"/>
+  <circle cx="22" cy="88" r="52" fill="${accent}" fill-opacity="0.08"/>
+  <path d="M0 25 H160 M0 50 H160 M0 75 H160 M40 0 V100 M80 0 V100 M120 0 V100" stroke="#FFFFFF" stroke-opacity="0.04" stroke-width="0.8"/>
+`;
 
 export function getHeroIllustration(categoryId) {
   switch (categoryId) {
@@ -233,6 +240,20 @@ export function getToolIllustration(key) {
     image: `<rect x="36" y="22" width="88" height="56" rx="10" fill="#15191F" stroke="#F5CB45" stroke-width="2"/><circle cx="58" cy="40" r="7" fill="#F5CB45"/><path d="M44 70 L70 46 L90 62 L104 50 L118 70 Z" fill="#3B82F6" fill-opacity="0.6"/>`
   };
 
+  const accentMap = {
+    ohm: '#F5CB45', power: '#F5CB45', energy: '#10B981', vdrop: '#F5CB45', sizing: '#F5CB45',
+    tables: '#3B82F6', motors: '#F5CB45', closures: '#F5CB45', starters: '#3B82F6', electronics: '#F5CB45', formulas: '#F5CB45',
+    scientific: '#38BDF8', bases: '#38BDF8', geometry: '#38BDF8', waves: '#06B6D4', pressure: '#38BDF8',
+    clock: '#22D3EE', map: '#22D3EE', airports: '#22D3EE', format1224: '#22D3EE',
+    library: '#F472B6', harmonies: '#F472B6', gradients: '#EC4899', extractor: '#F472B6',
+    passwords: '#34D399', passphrases: '#34D399', analyzer: '#34D399',
+    qrcode: '#818CF8', json: '#818CF8', diff: '#818CF8',
+    food: '#4ADE80', meal: '#4ADE80',
+    discounts: '#FB923C', culinary: '#FB923C', roulette: '#FB923C', mobility: '#2DD4BF',
+    calc: '#FBBF24', converter: '#60A5FA', text: '#C084FC', calendar: '#F5CB45', image: '#F43F5E'
+  };
+
   const inner = map[key] || map.calc;
-  return SVG_BASE(inner, '0 0 160 100');
+  const accent = accentMap[key] || '#F5CB45';
+  return SVG_BASE(`${CARD_BG(accent)}<g transform="translate(80 50) scale(1.22) translate(-80 -50)">${inner}</g>`, '0 0 160 100');
 }

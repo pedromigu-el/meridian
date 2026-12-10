@@ -1,6 +1,7 @@
 // MERIDIAN Main Application Bootstrap
 import { CATEGORIES, TOOLS, getToolById, getCategoryById } from './core/registry.js';
 import { renderModuleHub, renderToolPageShell } from './core/hub.js';
+import { getHeroIllustration } from './core/illustrations.js';
 import { ICONS } from './core/icons.js';
 import { storage } from './core/storage.js';
 import { escapeHtml, normalizeText, showToast } from './core/utils.js';
@@ -232,14 +233,13 @@ function renderHomeView(container) {
     </div>
     <div class="card-grid">
       ${CATEGORIES.filter((c) => c.id !== 'home' && c.id !== 'favorites').map((c) => `
-        <a href="#/${c.id}" class="tool-card">
-          <div class="tool-card-top">
-            <span class="tool-icon">${ICONS[c.icon]}</span>
-            ${c.badge ? `<span class="badge badge-reference">${escapeHtml(c.badge)}</span>` : ''}
+        <a href="#/${c.id}" class="tool-card home-cat-card">
+          <div class="home-cat-visual" aria-hidden="true">${getHeroIllustration(c.id)}</div>
+          <div class="home-cat-body">
+            <h3 class="tool-card-title">${escapeHtml(t(`nav.${c.id}`))}</h3>
+            <p class="tool-card-desc">${escapeHtml(t(`catDesc.${c.id}`))}</p>
+            <div class="tool-card-footer"><span>${escapeHtml(t('home.exploreCategory'))}</span><span>→</span></div>
           </div>
-          <h3 class="tool-card-title">${escapeHtml(t(`nav.${c.id}`))}</h3>
-          <p class="tool-card-desc">${escapeHtml(t(`catDesc.${c.id}`))}</p>
-          <div class="tool-card-footer"><span>${escapeHtml(t('home.exploreCategory'))}</span><span>→</span></div>
         </a>
       `).join('')}
     </div>
