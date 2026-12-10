@@ -1,57 +1,19 @@
 ---
 name: meridian-ui-design
-description: Diretrizes de identidade visual, design system, paleta de cores, tipografia, componentes e responsividade do MERIDIAN. Use ao criar ou editar CSS, layouts, ícones SVG e componentes de interface.
+description: Design System técnico do MERIDIAN integrado ao padrão IAS: tokens CSS (dark/light), 14 paletas assinadas por módulo, cards Bento full-bleed (75-85% arte), Studio Editorial Heroes, Diff Studio Pro e responsividade.
 ---
 
-# MERIDIAN UI Design Skill
+# MERIDIAN UI Design System Skill (Integrado ao IAS)
 
-## 1. Conceito Visual
-- **Estilo:** SaaS industrial-tecnológico, minimalista, preciso e confiável.
-- **Referência estética:** Instrumentação técnica moderna (osciloscópios digitais, CAD profissional, dashboards de engenharia de alto contraste).
-- **Evitar:** Aparência acadêmica, gradientes genéricos neon, excesso de sombras difusas ou templates genéricos.
+> **Pré-requisito:** Consulte também `ias-human-premium-design` e `ias-visual-assets` para a filosofia de direção de arte e regras de ilustração full-bleed.
 
-## 2. Design Tokens (CSS Variables)
-### Modo Escuro (Padrão)
-- `--bg-primary: #15191F` (Grafite principal)
-- `--bg-surface: #222933` (Painéis e cartões)
-- `--bg-surface-elevated: #2A323F` (Hover, dropdowns, inputs focados)
-- `--bg-input: #1A2028`
-- `--border-subtle: #313B49`
-- `--border-strong: #435063`
-- `--accent: #F5CB45` (Amarelo de destaque MERIDIAN)
-- `--accent-hover: #FFD659`
-- `--accent-muted: rgba(245, 203, 69, 0.14)`
-- `--text-primary: #F4F5F7`
-- `--text-secondary: #A0A7B2`
-- `--text-muted: #76808F`
-- `--success: #34D399`
-- `--warning: #F59E0B`
-- `--danger: #F87171`
-- `--info: #60A5FA`
+## 1. Tokens de Identidade e 14 Paletas Assinadas
+- **Base Escura (Padrão):** Grafite `--bg-primary: #15191F`, painéis `--bg-surface: #222933`, amarelo institucional `--accent: #F5CB45`, texto `--text-primary: #F4F5F7`.
+- **Base Clara (`[data-theme="light"]`):** `--bg-primary: #F4F5F7`, `--bg-surface: #FFFFFF`, `--accent: #D4A315` (contraste AA).
+- **14 Paletas de Módulo (`[data-module="..."]` em `css/components.css`):** Cada módulo define `--mod-accent` e `--mod-glow` próprios (`electrical: #F5CB45`, `science: #38BDF8`, `world: #22D3EE`, `colors: #F472B6`, `security: #34D399`, `digital: #818CF8`, `food: #4ADE80`, `everyday: #FB923C`, `mobility: #2DD4BF`, `general: #FBBF24`, `converters: #60A5FA`, `text: #C084FC`, `productivity: #F5CB45`, `image: #F43F5E`).
 
-### Modo Claro (Opcional — `[data-theme="light"]`)
-- `--bg-primary: #F4F5F7`
-- `--bg-surface: #FFFFFF`
-- `--bg-surface-elevated: #EDF0F4`
-- `--bg-input: #F8F9FB`
-- `--border-subtle: #DCE1E8`
-- `--border-strong: #BFC7D4`
-- `--accent: #D4A315` (Contraste AA sobre fundo claro)
-- `--accent-hover: #B88B0E`
-- `--accent-muted: rgba(212, 163, 21, 0.14)`
-- `--text-primary: #15191F`
-- `--text-secondary: #4B5563`
-- `--text-muted: #6B7280`
-
-## 3. Tipografia
-- **Interface:** Stack de sistema moderna (`'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Arial, sans-serif`) — 100% offline.
-- **Números, Resultados e Fórmulas:** `'Cascadia Code', 'Consolas', 'SFMono-Regular', Menlo, Monaco, monospace` com `font-variant-numeric: tabular-nums`.
-
-## 4. Layout e Responsividade
-- **Desktop (`>= 1024px`):** Sidebar fixa de `260px`, cabeçalho fixo de `64px` com busca global e ações rápidas, área principal com max-width fluido e grid responsivo (`repeat(auto-fill, minmax(280px, 1fr))`).
-- **Tablet / Mobile (`< 1024px`):** Sidebar recolhível em drawer lateral com backdrop, botão hambúrguer no cabeçalho, inputs com altura mínima de `44px` para toque.
-
-## 5. Componentes Padronizados
-- **Cartão de Ferramenta:** Borda sutil, ícone SVG vetorial, título, descrição curta, badge de categoria e botão de favorito (estrela).
-- **Painel de Resultado:** Destaque com borda esquerda em `--accent`, valor principal em fonte monospace grande, unidade explícita, fórmula aplicada, explicação técnica e botão "Copiar".
-- **Módulo Elétrica:** Badge identificador `ELECTRICAL` com faixa técnica amarela (`#F5CB45`) e sub-navegação por abas (Calculadoras, Tabelas, Dimensionamento, Motores, Eletrônica, Fórmulas).
+## 2. Padrões Obrigatórios de Componentes
+- **Studio Editorial Hero (`.module-hero`):** Grade de pontos sutil, brilho radial `--mod-glow`, título display (`clamp(2rem, 3.6vw, 2.85rem)`), pílulas de especificação (`.module-spec-pill`) e palco 16:9 full-bleed (`.module-hero-stage`).
+- **Cards Bento Full-Bleed (`.hub-tool-card`):** `.hub-card-visual` com `padding: 0; height: 178px;`, SVG ocupando `100% × 100%` (`preserveAspectRatio="xMidYMid slice"`). O primeiro card de módulos com 3+ ferramentas recebe `.hub-card-featured` (2 colunas horizontais no desktop); módulos com 2 ferramentas usam `.hub-grid-duo`.
+- **Páginas Individuais (`.tool-page-view`):** Breadcrumb traduzido, botão Voltar, emblema SVG iluminado (`.tool-page-emblem`), estágio limpo e pílulas relacionadas.
+- **Microinterações:** Transições de `150–220ms`, hover sutil (`translateY(-4px)` + escala `1.04` na arte), respeitando `@media (prefers-reduced-motion: reduce)`.

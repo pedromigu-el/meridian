@@ -865,4 +865,23 @@ test('Operação Visual Premium: SVGs full-bleed (slice), Home visual cards e do
   }
 });
 
+test('Megaoperação IAS: 14 Skills permanentes válidas (frontmatter), docs/IAS, SKILLS_ARCHITECTURE e AGENTS.md', () => {
+  const expectedSkills = [
+    'meridian-core', 'ias-human-premium-design', 'ias-ux-ui-experience', 'ias-visual-assets',
+    'meridian-ui-design', 'frontend-development', 'tool-engineering', 'electrical-engineering',
+    'technical-reference-tables', 'science-math-precision', 'security-privacy',
+    'i18n-localization', 'testing-and-quality', 'performance-offline-governance'
+  ];
+  for (const sk of expectedSkills) {
+    const p = `d:/Projetos/Meridian/.agents/skills/${sk}/SKILL.md`;
+    assert.ok(fs.existsSync(p), `Skill ausente: ${sk}`);
+    const content = fs.readFileSync(p, 'utf8');
+    assert.ok(content.startsWith('---') && content.includes(`name: ${sk}`) && content.includes('description:'), `Frontmatter inválido em ${sk}`);
+  }
+  assert.ok(fs.existsSync('d:/Projetos/Meridian/docs/SKILLS_ARCHITECTURE.md'));
+  assert.ok(fs.existsSync('d:/Projetos/Meridian/docs/IAS/IAS_PHILOSOPHY.md'));
+  const agentsMd = fs.readFileSync('d:/Projetos/Meridian/AGENTS.md', 'utf8');
+  assert.ok(agentsMd.includes('meridian-core') && agentsMd.includes('IAS — Human Premium Design Standard'));
+});
+
 console.log(`\nTotal passed: ${passed}`);

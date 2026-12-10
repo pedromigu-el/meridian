@@ -14,13 +14,14 @@
   - Zero bibliotecas externas que comprometam o funcionamento offline.
   - Separação clara entre **UI** (`src/ui/`, `src/views/`), **Lógica de Cálculo** (`src/core/`, `src/modules/*/calc.js`) e **Dados Técnicos** (`src/data/`).
 
-## 3. Skills do Projeto (`.agents/skills/`)
-Consulte e siga a Skill correspondente à natureza da tarefa:
-- `meridian-ui-design` — Paleta de cores, tipografia, componentes, responsividade, temas escuro/claro e acessibilidade.
-- `frontend-development` — Arquitetura modular JS/CSS, roteamento SPA hash-based, estado global, LocalStorage, pesquisa e performance.
-- `electrical-engineering` — Fórmulas elétricas, validações físicas, dimensionamento preliminar de condutores (NBR 5410) e alertas de segurança.
-- `technical-reference-tables` — Estrutura, proveniência, classificação de confiabilidade e filtros das tabelas técnicas.
-- `testing-and-quality` — Testes unitários matemáticos, validação de entradas, testes de UI/responsividade e verificação no navegador.
+## 3. Skills Permanentes do Projeto (`.agents/skills/`) e Padrão IAS
+A MERIDIAN possui um sistema permanente de Skills em `.agents/skills/` (documentado em `docs/SKILLS_ARCHITECTURE.md`). **Antes de executar qualquer tarefa, consulte `meridian-core` e carregue seletivamente apenas as Skills relevantes.** Para qualquer trabalho visual, o padrão **IAS — Human Premium Design Standard** (`ias-human-premium-design`, `ias-ux-ui-experience`, `ias-visual-assets`, `meridian-ui-design`) é obrigatório.
+
+- `meridian-core` — Ponto de entrada central, arquitetura 3 níveis (14 módulos, 64 ferramentas) e matriz seletiva.
+- `ias-human-premium-design` / `ias-ux-ui-experience` / `ias-visual-assets` / `meridian-ui-design` — Padrão IAS, direção de arte, UX/UI, ilustrações full-bleed e Design System.
+- `frontend-development` / `tool-engineering` — Arquitetura Vanilla ES6+, roteamento 3 níveis e contratos das 64 ferramentas.
+- `electrical-engineering` / `technical-reference-tables` / `science-math-precision` — Engenharia elétrica (NBR 5410/NR-10), tabelas técnicas e precisão científica/geométrica.
+- `security-privacy` / `i18n-localization` / `testing-and-quality` / `performance-offline-governance` — CSPRNG/privacidade, trilíngue (`pt-BR`/`en-US`/`es-ES`), QA e governança offline-first.
 
 ## 4. Padrões de Qualidade Obrigatórios
 1. **Zero funcionalidades falsas:** Nenhum botão decorativo ou mockado. Todo controle deve executar uma ação real.
