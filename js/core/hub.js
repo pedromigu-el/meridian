@@ -140,6 +140,25 @@ export function renderModuleHub(container, categoryId, onNavigate) {
       `;
     }
 
+    if (archetype === 'utility') {
+      return `
+        <article class="hub-tool-card hub-card-utility" data-route="${escapeHtml(tl.route)}" tabindex="0" role="button" aria-label="${escapeHtml(title)}">
+          <div class="hub-utility-thumb" aria-hidden="true">${illus}</div>
+          <div class="hub-card-body">
+            <div class="hub-card-top-meta">
+              <span class="hub-card-eyebrow">${escapeHtml(badge)}</span>
+              <button type="button" class="hub-fav-inline ${isFav ? 'active' : ''}" data-fav="${escapeHtml(tl.id)}" aria-label="${escapeHtml(ui.favorite)}" title="${escapeHtml(ui.favorite)}">${isFav ? '★' : '☆'}</button>
+            </div>
+            <h3 class="hub-card-title">${escapeHtml(title)}</h3>
+            <p class="hub-card-desc">${escapeHtml(desc)}</p>
+            <div class="hub-card-footer">
+              <span class="hub-card-cta">${escapeHtml(ui.openTool)} <span class="hub-cta-arrow" aria-hidden="true">→</span></span>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
     return `
       <article class="hub-tool-card ${isFeatured ? 'hub-card-featured' : ''}" data-route="${escapeHtml(tl.route)}" tabindex="0" role="button" aria-label="${escapeHtml(title)}">
         <div class="hub-card-visual">
@@ -196,8 +215,14 @@ export function renderModuleHub(container, categoryId, onNavigate) {
                 <span class="hub-group-count">${g.items.length}</span>
               </div>
             ` : ''}
-            <div class="hub-tools-grid ${archetype === 'technical' ? 'hub-grid-tech' : (g.items.length === 2 ? 'hub-grid-duo' : '')}">
-              ${g.items.map((tl, i) => renderCard(tl, archetype !== 'technical' && gIdx === 0 && i === 0 && g.items.length >= 3)).join('')}
+            <div class="hub-tools-grid ${
+              archetype === 'technical'
+                ? 'hub-grid-tech'
+                : archetype === 'utility'
+                  ? 'hub-grid-utility'
+                  : (g.items.length === 2 || (gIdx === 0 && (g.items.length === 3 || g.items.length === 5)) ? 'hub-grid-duo' : '')
+            }">
+              ${g.items.map((tl, i) => renderCard(tl, archetype === 'visual' && gIdx === 0 && i === 0 && g.items.length >= 3)).join('')}
             </div>
           </section>
         `).join('')}

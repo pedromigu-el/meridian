@@ -330,7 +330,7 @@ export const TOOLS = [
     keywords: ['relogio', 'mundial', 'fuso', 'horario', 'utc', 'iana', 'clock']
   },
   {
-    id: 'world-conv', category: 'world', route: 'world/converter', illustration: 'converter',
+    id: 'world-conv', category: 'world', route: 'world/converter', illustration: 'tzconverter',
     name: 'Conversor de Fusos Horários', nameEn: 'Timezone Converter', nameEs: 'Conversor de Husos Horarios',
     desc: 'Compare horários entre múltiplas cidades com detecção de mudança de dia.',
     descEn: 'Compare times across multiple cities with day-shift detection.',

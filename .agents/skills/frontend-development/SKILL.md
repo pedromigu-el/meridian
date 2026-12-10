@@ -15,8 +15,8 @@ description: Arquitetura frontend Vanilla ES6+ do MERIDIAN: 14 módulos lazy-loa
 - `css/tokens.css`, `base.css`, `components.css`, `modules.css` — Estilos modulares sem bundler.
 - `js/app.js` — Bootstrap, roteador SPA de 3 níveis (`#/home`, `#/<modulo>`, `#/<modulo>/<ferramenta>`), lazy loading (`loadModule`), proteção contra race conditions (`routeToken`) e limpeza de timers (`activeCleanup`).
 - `js/core/registry.js` — Fonte única da verdade para os **14 módulos** e **64 ferramentas individuais** (com traduções `pt-BR`, `en-US`, `es-ES`).
-- `js/core/hub.js` — Renderizadores reutilizáveis `renderModuleHub()` (Nível 2) e `renderToolPageShell()` (Nível 3).
-- `js/core/illustrations.js` — Biblioteca SVG local full-bleed (`preserveAspectRatio="xMidYMid slice"`).
+- `js/core/hub.js` — Renderizadores reutilizáveis `renderModuleHub()` (Nível 2 com 3 arquétipos: `technical`, `visual` com destaque full-width `1 / -1` e `utility` horizontal) e `renderToolPageShell()` (Nível 3).
+- `js/core/illustrations.js` — Biblioteca SVG local com enquadramento íntegro (`preserveAspectRatio="xMidYMid meet"`), superfície fosca limpa e ilustrações específicas por domínio.
 - `js/core/storage.js` — Persistência local (tema, idioma, favoritos, histórico global com exclusão individual `✕`, export/import JSON, bloqueio absoluto de senhas).
 - `js/modules/<modulo>/` — Separação estrita entre lógica pura (`calc.js`, `diff-engine.js`, `parser.js`) e interface (`ui.js` com suporte a `{ standalone: true }`).
 

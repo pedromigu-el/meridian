@@ -37,13 +37,25 @@ description: Padrão oficial IAS — Human Premium Design Standard do MERIDIAN. 
 - **Amazon / Wikipedia:** Organização de grandes catálogos (590 cores, 177 países, 64 ferramentas) com busca, filtros e legibilidade.
 
 ## 4. Exemplos de Decisões (Correto vs. Incorreto)
-- **Correto:** Card Bento em destaque (2 colunas no desktop) + cards full-bleed (`height: 178px`, `padding: 0`, SVG `100% × 100%`) com paleta própria do módulo e CTA em pílula.
+- **Correto:** Card destaque editorial full-width (`grid-column: 1 / -1`) em módulos visuais + cards técnicos horizontais (`.hub-card-tech`) e utilitários horizontais (`.hub-card-utility`) sobre trilho unificado `max-width: 1320px`.
 - **Incorreto:** Card com `padding: 24px` ao redor de um ícone de `48px` centralizado num fundo cinza plano.
 - **Correto:** Calculadora Geométrica com 12 cards SVG clicáveis e campos dinâmicos (`Raio r`, `Altura h`).
 - **Incorreto:** Dropdown genérico com campos fixos `"Dimensão A"`, `"Dimensão B"`, `"Dimensão C"`.
 
 ## 5. Checklist de Aprovação IAS
 - [ ] A hierarquia visual (Hero → Catálogo → Card → CTA) é imediata em 2 segundos?
-- [ ] As ilustrações ocupam 75%–85%+ da área visual sem distorção?
+- [ ] As ilustrações respeitam seus containers com `preserveAspectRatio="xMidYMid meet"`, sem cortes, sem zoom artificial e sem áreas vazias desproporcionais?
 - [ ] Existe variedade intencional (ex.: card destaque Bento, grade duo para 2 ferramentas) sem perder consistência?
 - [ ] Funciona com contraste AA/AAA nos temas escuro e claro e respeita `prefers-reduced-motion`?
+
+## 6. Dez Regras Permanentes IAS
+1. Desktop e mobile são igualmente importantes.
+2. Os 14 módulos compartilham uma gramática visual comum sem perder personalidade.
+3. SVGs respeitam seus containers (`meet`, sem cortes nem distorção).
+4. É proibido esconder defeitos com `overflow: hidden`, escalas artificiais ou alturas fixas arbitrárias.
+5. Toda alteração global exige verificação de regressão (Home, 14 módulos e 64 ferramentas).
+6. Auditoria forense precede implementação (Cláusula Zero).
+7. QA visual só pode ser declarado com evidência real executada.
+8. Aprendizados estruturais devem ser registrados permanentemente nas Skills.
+9. Contexto é organizado com SSOT em 4 camadas e carregamento seletivo.
+10. IAS governa permanentemente direção de arte, interface e experiência.

@@ -19,6 +19,6 @@ description: Design System técnico do MERIDIAN integrado ao padrão IAS Master:
 
 ## 2. Padrões Obrigatórios de Componentes
 - **Home Editorial (`.home-editorial-page`):** Abertura em dois tempos tipográficos (`.editorial-lead` + `.editorial-sub`), faixa horizontal dos 14 módulos (`.home-cat-rail`) e vitrines horizontais com snap (`.home-showcase-rail`).
-- **3 Arquétipos de Hub (`.hub-card-tech` / `.hub-tool-card`):** Composição orientada ao conteúdo — sem grades de pontos, sem brilhos radiais decorativos e sem porcentagem universal de preenchimento.
+- **3 Arquétipos de Hub (`.hub-card-tech` / `.hub-card-featured` + `.hub-tool-card` / `.hub-card-utility`):** Todos subordinados ao trilho `max-width: 1320px`, com destaque full-width (`grid-column: 1 / -1`) nos módulos visuais, proporção `21/10` em grids duo, contraste WCAG AA calibrado em Light Mode e zero brilhos radiais decorativos.
 - **Páginas Individuais (`.tool-page-view`):** Breadcrumb traduzido, botão Voltar, emblema SVG iluminado (`.tool-page-emblem`), estágio limpo e pílulas relacionadas.
 - **Microinterações:** Transições de `150–220ms`, hover sutil (`translateY(-4px)` + escala `1.04` na arte), respeitando `@media (prefers-reduced-motion: reduce)`.

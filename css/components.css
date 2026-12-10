@@ -2172,9 +2172,9 @@
 }
 
 /* ============================================================
-   MERIDIAN DESKTOP REPAIR & GLOBAL VISUAL CONSISTENCY
-   (Fixes RCA-01 through RCA-05 — Unified Rail, Meet Framing,
-    Balanced Desktop Featured Cards, Zero Fav-Button Overlap)
+   MERIDIAN DESKTOP REPAIR & GLOBAL VISUAL CONSISTENCY (IAS MASTER)
+   (Unified 1320px Rail, Full-Width Editorial Spotlight, Dedicated
+    Utility Action Cards, Seamless Meet Framing, Zero Dead Voids)
    ============================================================ */
 .home-editorial-page,
 .module-hub-view,
@@ -2191,12 +2191,34 @@
   min-width: 0;
 }
 
+/* Refined Studio Hero Proportion (Brings catalog above fold on 1366/1280) */
+.module-hub-view .module-hero {
+  padding: 28px 36px;
+  gap: 28px;
+  margin-bottom: 28px;
+}
+
+.module-hub-view .module-hero-title {
+  font-size: clamp(1.85rem, 3.1vw, 2.55rem);
+  margin-bottom: 10px;
+}
+
+.module-hub-view .module-hero-desc {
+  margin-bottom: 16px;
+}
+
+.module-hub-view .module-hero-specs {
+  margin-bottom: 18px;
+}
+
+/* Seamless 16:10 Matte Visual Stage (Zero floating inner border/padding seam) */
 .module-hub-view .hub-card-visual {
-  padding: 10px;
+  padding: 0;
   height: auto;
   min-height: 0;
   aspect-ratio: 16 / 10;
   background: #161B22;
+  border-bottom: 1px solid var(--border);
 }
 
 .module-hub-view .hub-card-illus-wrap {
@@ -2209,7 +2231,8 @@
 
 .module-hub-view .hub-card-visual .meridian-illus-svg,
 .module-hero-stage .meridian-illus-svg,
-.home-rail-art .meridian-illus-svg {
+.home-rail-art .meridian-illus-svg,
+.hub-utility-thumb .meridian-illus-svg {
   width: 100%;
   height: 100%;
   max-width: 100%;
@@ -2225,47 +2248,151 @@
   margin-bottom: 6px;
 }
 
-/* Balanced Native Desktop Featured Card (RCA-02) */
+/* Visual Archetype: Full-Width Horizontal Editorial Spotlight (Never stretched by sibling rows) */
 .hub-card-featured {
   display: grid;
-  grid-template-columns: minmax(240px, 42%) minmax(0, 1fr);
-  grid-column: span 2;
+  grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
+  grid-column: 1 / -1;
   align-items: stretch;
 }
 
 .hub-card-featured .hub-card-visual {
   flex: none;
   height: 100%;
-  min-height: 200px;
-  aspect-ratio: auto;
+  min-height: 0;
+  aspect-ratio: 16 / 10;
   border-bottom: 0;
   border-right: 1px solid var(--border);
-  padding: 14px;
+  padding: 0;
 }
 
 .hub-card-featured .hub-card-body {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 24px 26px;
+  gap: 4px;
+  padding: 24px 30px;
 }
 
+.hub-card-featured .hub-card-footer {
+  margin-top: 12px;
+  padding-top: 12px;
+}
+
+/* Technical Archetype Thumb Polish */
 .hub-tech-thumb {
   width: 96px;
   height: 60px;
-  padding: 2px;
+  padding: 0;
+}
+
+/* Utility Archetype (Security, Everyday, Mobility, General, Text, Productivity) */
+.hub-grid-utility {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.hub-card-utility {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr);
+  align-items: stretch;
+  padding: 0;
+}
+
+.hub-utility-thumb {
+  width: 100%;
+  height: 100%;
+  min-height: 112px;
+  background: #161B22;
+  border-right: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.hub-card-utility .hub-card-body {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.hub-card-utility .hub-card-title {
+  font-size: 1.04rem;
+  margin-bottom: 4px;
+}
+
+.hub-card-utility .hub-card-desc {
+  font-size: 0.86rem;
+  margin: 0 0 8px;
+}
+
+.hub-card-utility .hub-card-footer {
+  margin-top: auto;
+  padding-top: 10px;
 }
 
 @media (max-width: 960px) {
   .hub-card-featured {
     grid-template-columns: 1fr;
-    grid-column: span 1;
+    grid-column: 1 / -1;
   }
   .hub-card-featured .hub-card-visual {
     height: auto;
-    min-height: 0;
     aspect-ratio: 16 / 10;
     border-right: 0;
     border-bottom: 1px solid var(--border);
   }
+  .hub-card-featured .hub-card-body {
+    padding: 20px 22px;
+  }
+  .hub-grid-utility {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .module-hub-view .module-hero {
+    padding: 24px 20px;
+    gap: 20px;
+  }
+  .hub-grid-duo {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .hub-card-utility {
+    grid-template-columns: 1fr;
+  }
+  .hub-utility-thumb {
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+/* Balanced 2-Column Visual Stage Proportion on Desktop (World, Food, Image) */
+.hub-grid-duo .hub-tool-card:not(.hub-card-featured) .hub-card-visual {
+  aspect-ratio: 21 / 10;
+}
+
+@media (max-width: 768px) {
+  .hub-grid-duo .hub-tool-card:not(.hub-card-featured) .hub-card-visual {
+    aspect-ratio: 16 / 10;
+  }
+}
+
+/* Light Mode WCAG AA Contrast Calibration for Module Accents */
+[data-theme="light"] .module-hub-view .module-hero-eyebrow,
+[data-theme="light"] .module-hub-view .hub-card-cta,
+[data-theme="light"] .hub-group-count {
+  color: color-mix(in srgb, var(--mod-accent) 58%, #0F172A);
+}
+
+[data-theme="light"] .module-hub-view .hub-tool-card:hover .hub-card-cta {
+  color: #0F172A;
 }

@@ -17,6 +17,7 @@ description: Padrões IAS Master para ilustrações SVG locais orientadas ao con
   - Em **módulos visuais** (`colors`, `world`, `food`, `image`), usar palcos visuais calmos e superfícies foscas (`#161B22`) sem grades de pontos nem brilhos radiais repetitivos.
 - **Enquadramento Íntegro (`RCA-01`):** Usar `preserveAspectRatio="xMidYMid meet"` em `SVG_BASE` e **nunca** aplicar `scale(1.22)` artificial nem `slice` cego em diagramas/cartografias/amostras que contenham textos ou dados.
 - **Zero Colisão com Controles (`RCA-04`):** Nunca posicionar botões flutuantes (`position: absolute`) sobre áreas de texto/rótulos de um SVG.
+- **Superfície Limpa Sem Costura:** `CARD_BG()` usa fundo fosco `#161B22` sem faixa flutuante interna, e `getHeroIllustration()` usa `#14181F` fosco sem `<radialGradient>` decorativo; todos os 14 módulos em `registry.js` possuem ícone correspondente em `js/core/icons.js`.
 - **Zero Dependências Externas:** Todas as ilustrações devem ser SVG inline 100% locais e leves.
 
 ## 2. Coerência Temática e Diferenciação

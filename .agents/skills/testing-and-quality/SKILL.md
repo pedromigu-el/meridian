@@ -20,5 +20,5 @@ description: Padrões de testes automatizados (tests/run-tests.mjs), cobertura d
   - Segurança estática (zero `eval()`/`Function()` em `js/`), paridade 100% `pt-BR`/`en-US`/`es-ES`, arquitetura 3 níveis (14 hubs, 64 rotas) e cobertura de `docs/QUALITY_AUDIT.md` e `docs/VISUAL_AUDIT.md`.
 
 ## 2. Validação Visual e Regra Absoluta de Honestidade
-- Sempre que Chrome remote debugging estiver disponível, validar Desktop (`1280×800`), Tablet (`768×1024`) e Mobile (`390×844`) com 0 erros de console e 0 overflow horizontal.
+- Sempre que navegador automatizado (Chromium/Chrome) estiver disponível, validar os 8 viewports obrigatórios (`1920×1080`, `1366×768`, `1280×720`, `1024×768`, `768×1024`, `430×932`, `390×844`, `360×800`), Light/Dark Mode e os 3 idiomas com 0 erros de console, 0 overflow horizontal e 0 SVGs cortados.
 - **Regra de Honestidade:** Nunca declarar validação visual em navegador como concluída se o navegador não pôde ser conectado; registrar a limitação explicitamente.

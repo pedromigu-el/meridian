@@ -69,6 +69,10 @@ import { projectLonLat, ringToSvgPath, geometryToSvgPath, buildNightPolygonPath 
 import { auditTranslations, setLocale, t } from '../js/core/i18n.js';
 import { formatNumber } from '../js/core/utils.js';
 import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const fromRoot = (rel) => path.join(ROOT_DIR, rel);
 import { encodeQRMatrix, buildWifiPayload } from '../js/modules/digital/qrcode.js';
 import { validateAndFormatJSON, diffTexts } from '../js/modules/digital/calc.js';
 import { evaluateScientificExpression } from '../js/modules/science/parser.js';
@@ -301,7 +305,7 @@ test('Colors 2.1: 50 famílias × 10 tonalidades = 500 cores únicas (OKLCH + WC
 });
 
 test('World Map 2.1: Natural Earth 110m GeoJSON (177 países), projeção, antimeridiano e terminador solar', () => {
-  const geo = JSON.parse(fs.readFileSync('d:/Projetos/Meridian/js/data/world-geo.json', 'utf8'));
+  const geo = JSON.parse(fs.readFileSync(fromRoot('js/data/world-geo.json'), 'utf8'));
   assert.equal(geo.features.length, 177);
   assert.equal(geo.license, 'Public Domain (CC0)');
   const [x0, y0] = projectLonLat(0, 0);
@@ -473,7 +477,7 @@ test('Segurança Frontend: zero uso de eval() ou Function() em todos os arquivos
     }
     return out;
   }
-  const files = walk('d:/Projetos/Meridian/js');
+  const files = walk(fromRoot('js'));
   assert.ok(files.length >= 25);
   for (const file of files) {
     const content = fs.readFileSync(file, 'utf8');
@@ -584,10 +588,10 @@ test('Regressão Global: todas as categorias com i18n PT-BR/EN-US, tokens CSS e 
     assert.ok(PT_BR_DICT.catDesc[cat.id], `Faltando PT-BR catDesc.${cat.id}`);
     assert.ok(EN_US_DICT.catDesc[cat.id], `Faltando EN-US catDesc.${cat.id}`);
   }
-  const tokensCss = fs.readFileSync('d:/Projetos/Meridian/css/tokens.css', 'utf8');
+  const tokensCss = fs.readFileSync(fromRoot('css/tokens.css'), 'utf8');
   assert.ok(tokensCss.includes('--border:'), 'Token --border ausente em tokens.css');
   assert.ok(tokensCss.includes('--accent-track:'), 'Token --accent-track ausente em tokens.css');
-  const indexHtml = fs.readFileSync('d:/Projetos/Meridian/index.html', 'utf8');
+  const indexHtml = fs.readFileSync(fromRoot('index.html'), 'utf8');
   assert.equal(/localhost|127\.0\.0\.1/.test(indexHtml), false, 'Referência localhost encontrada em index.html');
 });
 
@@ -845,7 +849,7 @@ test('Operação 5: Diff Profissional — Myers/LCS, intra-linha, opções, XSS,
 
 test('Operação Global 100%: docs/QUALITY_AUDIT.md cobre todas as 64 rotas individuais e 14 módulos', async () => {
   const { TOOLS } = await import('../js/core/registry.js');
-  const auditMd = fs.readFileSync('d:/Projetos/Meridian/docs/QUALITY_AUDIT.md', 'utf8');
+  const auditMd = fs.readFileSync(fromRoot('docs/QUALITY_AUDIT.md'), 'utf8');
   assert.equal(TOOLS.length, 64);
   for (const tl of TOOLS) {
     assert.ok(auditMd.includes(`#/${tl.route}`), `Rota ausente em QUALITY_AUDIT.md: #/${tl.route}`);
@@ -855,7 +859,7 @@ test('Operação Global 100%: docs/QUALITY_AUDIT.md cobre todas as 64 rotas indi
 test('Operação Visual & Desktop Repair: SVGs com enquadramento íntegro (meet, sem scale 1.22), Home visual e auditorias', async () => {
   const { TOOLS } = await import('../js/core/registry.js');
   const { getToolIllustration, getHeroIllustration } = await import('../js/core/illustrations.js');
-  const visualAudit = fs.readFileSync('d:/Projetos/Meridian/docs/VISUAL_AUDIT.md', 'utf8');
+  const visualAudit = fs.readFileSync(fromRoot('docs/VISUAL_AUDIT.md'), 'utf8');
   const sampleTool = getToolIllustration('ohm');
   const sampleHero = getHeroIllustration('world');
   assert.ok(sampleTool.includes('preserveAspectRatio="xMidYMid meet"'));
@@ -864,10 +868,10 @@ test('Operação Visual & Desktop Repair: SVGs com enquadramento íntegro (meet,
   for (const tl of TOOLS) {
     assert.ok(visualAudit.includes(`#/${tl.route}`), `Rota ausente em VISUAL_AUDIT.md: #/${tl.route}`);
   }
-  assert.ok(fs.existsSync('d:/Projetos/Meridian/docs/IAS/RESPONSIVE_ROOT_CAUSE_AUDIT.md'));
-  assert.ok(fs.existsSync('d:/Projetos/Meridian/docs/IAS/GLOBAL_VISUAL_CONSISTENCY.md'));
-  assert.ok(fs.existsSync('d:/Projetos/Meridian/docs/IAS/DESKTOP_REPAIR_REPORT.md'));
-  assert.ok(fs.existsSync('d:/Projetos/Meridian/docs/IAS/RESPONSIVE_QA_MATRIX.md'));
+  assert.ok(fs.existsSync(fromRoot('docs/IAS/RESPONSIVE_ROOT_CAUSE_AUDIT.md')));
+  assert.ok(fs.existsSync(fromRoot('docs/IAS/GLOBAL_VISUAL_CONSISTENCY.md')));
+  assert.ok(fs.existsSync(fromRoot('docs/IAS/DESKTOP_REPAIR_REPORT.md')));
+  assert.ok(fs.existsSync(fromRoot('docs/IAS/RESPONSIVE_QA_MATRIX.md')));
 });
 
 test('Megaoperação IAS: 14 Skills permanentes válidas (frontmatter), docs/IAS, SKILLS_ARCHITECTURE e AGENTS.md', () => {
@@ -878,14 +882,14 @@ test('Megaoperação IAS: 14 Skills permanentes válidas (frontmatter), docs/IAS
     'i18n-localization', 'testing-and-quality', 'performance-offline-governance'
   ];
   for (const sk of expectedSkills) {
-    const p = `d:/Projetos/Meridian/.agents/skills/${sk}/SKILL.md`;
+    const p = fromRoot(`.agents/skills/${sk}/SKILL.md`);
     assert.ok(fs.existsSync(p), `Skill ausente: ${sk}`);
     const content = fs.readFileSync(p, 'utf8');
     assert.ok(content.startsWith('---') && content.includes(`name: ${sk}`) && content.includes('description:'), `Frontmatter inválido em ${sk}`);
   }
-  assert.ok(fs.existsSync('d:/Projetos/Meridian/docs/SKILLS_ARCHITECTURE.md'));
-  assert.ok(fs.existsSync('d:/Projetos/Meridian/docs/IAS/IAS_PHILOSOPHY.md'));
-  const agentsMd = fs.readFileSync('d:/Projetos/Meridian/AGENTS.md', 'utf8');
+  assert.ok(fs.existsSync(fromRoot('docs/SKILLS_ARCHITECTURE.md')));
+  assert.ok(fs.existsSync(fromRoot('docs/IAS/IAS_PHILOSOPHY.md')));
+  const agentsMd = fs.readFileSync(fromRoot('AGENTS.md'), 'utf8');
   assert.ok(agentsMd.includes('meridian-core') && agentsMd.includes('IAS — Human Premium Design Standard'));
 });
 
@@ -896,7 +900,7 @@ test('Personalização Global IAS: 10 AGENTS.md locais, 10 docs canônicos, regr
     'tests/AGENTS.md', 'docs/AGENTS.md', 'docs/IAS/AGENTS.md'
   ];
   for (const rel of localAgents) {
-    assert.ok(fs.existsSync(`d:/Projetos/Meridian/${rel}`), `AGENTS.md local ausente: ${rel}`);
+    assert.ok(fs.existsSync(fromRoot(`${rel}`)), `AGENTS.md local ausente: ${rel}`);
   }
   const canonicalDocs = [
     'docs/KNOWLEDGE_INDEX.md', 'docs/FILE_GUIDE.md', 'docs/MODULES_REFERENCE.md',
@@ -905,20 +909,56 @@ test('Personalização Global IAS: 10 AGENTS.md locais, 10 docs canônicos, regr
     'docs/IAS/IAS_KNOWLEDGE_GOVERNANCE.md', 'docs/IAS/IAS_PERMANENT_STANDARDS.md'
   ];
   for (const rel of canonicalDocs) {
-    assert.ok(fs.existsSync(`d:/Projetos/Meridian/${rel}`), `Doc canônico ausente: ${rel}`);
+    assert.ok(fs.existsSync(fromRoot(`${rel}`)), `Doc canônico ausente: ${rel}`);
   }
-  const rootAgents = fs.readFileSync('d:/Projetos/Meridian/AGENTS.md', 'utf8');
-  const coreSkill = fs.readFileSync('d:/Projetos/Meridian/.agents/skills/meridian-core/SKILL.md', 'utf8');
+  const rootAgents = fs.readFileSync(fromRoot('AGENTS.md'), 'utf8');
+  const coreSkill = fs.readFileSync(fromRoot('.agents/skills/meridian-core/SKILL.md'), 'utf8');
   assert.ok(rootAgents.includes('UM PROMPT = UMA ÚNICA CAIXA COPIÁVEL'));
   assert.ok(coreSkill.includes('UM PROMPT = UMA ÚNICA CAIXA COPIÁVEL'));
   assert.ok(rootAgents.includes('KNOWLEDGE_INDEX.md'));
 
   // Zero regra legada 75-85% em qualquer Skill
-  for (const dir of fs.readdirSync('d:/Projetos/Meridian/.agents/skills')) {
-    const p = `d:/Projetos/Meridian/.agents/skills/${dir}/SKILL.md`;
+  for (const dir of fs.readdirSync(fromRoot('.agents/skills'))) {
+    const p = fromRoot(`.agents/skills/${dir}/SKILL.md`);
     if (fs.existsSync(p)) {
       const txt = fs.readFileSync(p, 'utf8');
       assert.equal(txt.includes('75-85%'), false, `Regra legada 75-85% encontrada em ${dir}`);
+    }
+  }
+});
+
+
+test('Operação Master IAS (RCA-06..10): 14 ícones válidos, tzconverter, zero radialGradient em Heroes, 3 arquétipos e Skills sem contradição', async () => {
+  const { ICONS } = await import('../js/core/icons.js');
+  const { TOOLS } = await import('../js/core/registry.js');
+  const { getHeroIllustration, getToolIllustration } = await import('../js/core/illustrations.js');
+
+  for (const cat of CATEGORIES) {
+    assert.ok(ICONS[cat.icon], `Ícone ausente em ICONS para categoria ${cat.id}: ${cat.icon}`);
+  }
+
+  const worldConv = TOOLS.find((tl) => tl.route === 'world/converter');
+  assert.equal(worldConv?.illustration, 'tzconverter', 'world/converter deve usar ilustração dedicada tzconverter');
+  assert.ok(getToolIllustration('tzconverter').includes('NYC') && getToolIllustration('tzconverter').includes('TYO'));
+
+  for (const cat of CATEGORIES.filter((c) => c.id !== 'home' && c.id !== 'favorites')) {
+    const heroSvg = getHeroIllustration(cat.id);
+    assert.equal(heroSvg.includes('<radialGradient'), false, `radialGradient decorativo proibido no Hero de ${cat.id}`);
+  }
+
+  const css = fs.readFileSync(fromRoot('css/components.css'), 'utf8');
+  assert.ok(css.includes('grid-column: 1 / -1'), 'Destaque featured deve usar grid-column: 1 / -1 no desktop');
+  assert.ok(css.includes('.hub-card-utility'), 'Arquétipo utility deve possuir classe dedicada .hub-card-utility');
+  assert.ok(css.includes('max-width: 1320px'), 'Trilho máximo 1320px obrigatório');
+  assert.ok(css.includes('[data-theme="light"] .module-hub-view .hub-card-cta'), 'Contraste WCAG AA em Light Mode obrigatório');
+  assert.ok(fs.existsSync(fromRoot('docs/IAS/WORK_EXECUTION_LOG.md')), 'WORK_EXECUTION_LOG.md deve existir');
+
+  for (const dir of fs.readdirSync(fromRoot('.agents/skills'))) {
+    const skp = fromRoot(`.agents/skills/${dir}/SKILL.md`);
+    if (fs.existsSync(skp)) {
+      const skTxt = fs.readFileSync(skp, 'utf8');
+      assert.equal(skTxt.includes('75%–85%'), false, `Regra legada 75%–85% encontrada em ${dir}`);
+      assert.equal(skTxt.includes('xMidYMid slice'), false, `Regra legada xMidYMid slice encontrada em ${dir}`);
     }
   }
 });

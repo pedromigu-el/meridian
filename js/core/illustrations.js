@@ -5,22 +5,16 @@
 const SVG_BASE = (inner, vb = '0 0 320 180') =>
   `<svg class="meridian-illus-svg" viewBox="${vb}" preserveAspectRatio="xMidYMid meet" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${inner}</svg>`;
 
-const CARD_BG = (accent = '#F5CB45') => `
-  <rect width="160" height="100" fill="#161B22"/>
-  <rect x="0" y="0" width="160" height="2" fill="${accent}" fill-opacity="0.35"/>
-`;
+const CARD_BG = () => `<rect width="160" height="100" fill="#161B22"/>`;
 
 export function getHeroIllustration(categoryId) {
   switch (categoryId) {
     case 'electrical':
       return SVG_BASE(`
-        <defs>
-          <radialGradient id="hg-elec" cx="50%" cy="50%" r="55%">
-            <stop offset="0%" stop-color="#F5CB45" stop-opacity="0.28"/>
-            <stop offset="100%" stop-color="#F5CB45" stop-opacity="0"/>
-          </radialGradient>
-        </defs>
-        <rect width="320" height="180" rx="16" fill="url(#hg-elec)"/>
+        <rect width="320" height="180" fill="#14181F"/>
+        <g stroke="#263140" stroke-width="1">
+          <line x1="24" y1="45" x2="296" y2="45"/><line x1="24" y1="135" x2="296" y2="135"/>
+        </g>
         <path d="M24 90 H78 L92 66 L108 114 L124 66 L140 114 L154 90 H196" stroke="#F5CB45" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
         <circle cx="242" cy="90" r="42" stroke="#F5CB45" stroke-width="2.5" fill="#15191F" fill-opacity="0.65"/>
         <circle cx="242" cy="90" r="30" stroke="#F5CB45" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="4 4"/>
@@ -73,13 +67,7 @@ export function getHeroIllustration(categoryId) {
       `);
     case 'security':
       return SVG_BASE(`
-        <defs>
-          <radialGradient id="hg-sec" cx="50%" cy="50%" r="55%">
-            <stop offset="0%" stop-color="#10B981" stop-opacity="0.25"/>
-            <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
-          </radialGradient>
-        </defs>
-        <rect width="320" height="180" rx="16" fill="url(#hg-sec)"/>
+        <rect width="320" height="180" fill="#14181F"/>
         <path d="M160 28 L216 50 V94 C216 128 190 150 160 160 C130 150 104 128 104 94 V50 Z" fill="#15191F" fill-opacity="0.7" stroke="#10B981" stroke-width="2.5"/>
         <rect x="142" y="84" width="36" height="28" rx="6" fill="#F5CB45"/>
         <path d="M149 84 V74 A11 11 0 0 1 171 74 V84" stroke="#F5CB45" stroke-width="3" fill="none"/>
@@ -200,6 +188,7 @@ export function getToolIllustration(key) {
     pressure: `<circle cx="80" cy="52" r="28" fill="#15191F" stroke="#3B82F6" stroke-width="2.4"/><line x1="80" y1="52" x2="98" y2="38" stroke="#F5CB45" stroke-width="3" stroke-linecap="round"/><circle cx="80" cy="52" r="4" fill="#F5CB45"/>`,
 
     // World (Studio Cartography & Telemetry — Zero oversized clocks or generic arrows)
+    tzconverter: `<rect x="16" y="22" width="54" height="56" rx="6" fill="#1E242E" stroke="#334155"/><text x="43" y="42" text-anchor="middle" fill="#94A3B8" font-size="8.5" font-family="monospace">NYC</text><text x="43" y="61" text-anchor="middle" fill="#F5CB45" font-size="11" font-weight="700" font-family="monospace">10:00</text><path d="M75 50 H85 M81 46 L85 50 L81 54" stroke="#22D3EE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="90" y="22" width="54" height="56" rx="6" fill="#1E242E" stroke="#334155"/><text x="117" y="42" text-anchor="middle" fill="#94A3B8" font-size="8.5" font-family="monospace">TYO</text><text x="117" y="61" text-anchor="middle" fill="#22D3EE" font-size="11" font-weight="700" font-family="monospace">23:00</text>`,
     clock: `<rect x="20" y="20" width="120" height="24" rx="5" fill="#1E242E" stroke="#334155"/><text x="30" y="36" fill="#94A3B8" font-size="9" font-family="monospace">SAO</text><text x="130" y="36" text-anchor="end" fill="#F5CB45" font-size="10" font-weight="700" font-family="monospace">09:00</text><rect x="20" y="52" width="120" height="24" rx="5" fill="#1E242E" stroke="#334155"/><text x="30" y="68" fill="#94A3B8" font-size="9" font-family="monospace">TYO</text><text x="130" y="68" text-anchor="end" fill="#22D3EE" font-size="10" font-weight="700" font-family="monospace">21:00</text>`,
     map: `<g stroke="#263140" stroke-width="1"><line x1="20" y1="32" x2="140" y2="32"/><line x1="20" y1="54" x2="140" y2="54"/><line x1="20" y1="76" x2="140" y2="76"/><line x1="56" y1="18" x2="56" y2="86"/><line x1="104" y1="18" x2="104" y2="86"/></g><path d="M36 68 Q80 24 124 44" stroke="#22D3EE" stroke-width="2" stroke-dasharray="3 2" fill="none"/><circle cx="36" cy="68" r="3.5" fill="#F5CB45"/><circle cx="124" cy="44" r="3.5" fill="#22D3EE"/>`,
     airports: `<rect x="22" y="24" width="116" height="52" rx="7" fill="#1E242E" stroke="#334155"/><text x="34" y="47" fill="#F5CB45" font-size="13" font-weight="800" font-family="monospace">GRU</text><text x="80" y="46" text-anchor="middle" fill="#22D3EE" font-size="11">✈</text><text x="126" y="47" text-anchor="end" fill="#F4F5F7" font-size="13" font-weight="800" font-family="monospace">JFK</text><text x="80" y="65" text-anchor="middle" fill="#94A3B8" font-size="8.5" font-family="monospace">IATA · ICAO · UTC</text>`,
@@ -243,7 +232,7 @@ export function getToolIllustration(key) {
     ohm: '#F5CB45', power: '#F5CB45', energy: '#10B981', vdrop: '#F5CB45', sizing: '#F5CB45',
     tables: '#3B82F6', motors: '#F5CB45', closures: '#F5CB45', starters: '#3B82F6', electronics: '#F5CB45', formulas: '#F5CB45',
     scientific: '#38BDF8', bases: '#38BDF8', geometry: '#38BDF8', waves: '#06B6D4', pressure: '#38BDF8',
-    clock: '#22D3EE', map: '#22D3EE', airports: '#22D3EE', format1224: '#22D3EE',
+    tzconverter: '#22D3EE', clock: '#22D3EE', map: '#22D3EE', airports: '#22D3EE', format1224: '#22D3EE',
     library: '#F472B6', harmonies: '#F472B6', gradients: '#EC4899', extractor: '#F472B6',
     passwords: '#34D399', passphrases: '#34D399', analyzer: '#34D399',
     qrcode: '#818CF8', json: '#818CF8', diff: '#818CF8',
@@ -254,5 +243,5 @@ export function getToolIllustration(key) {
 
   const inner = map[key] || map.calc;
   const accent = accentMap[key] || '#F5CB45';
-  return SVG_BASE(`${CARD_BG(accent)}${inner}`, '0 0 160 100');
+  return SVG_BASE(`${CARD_BG()}${inner}`, '0 0 160 100');
 }
