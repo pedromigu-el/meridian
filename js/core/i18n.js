@@ -25,6 +25,8 @@ export function setLocale(locale) {
   if (typeof document !== 'undefined') {
     document.documentElement.lang = next;
     document.title = t('app.title');
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) metaDesc.setAttribute('content', t('app.metaDesc'));
   }
   listeners.forEach((fn) => fn(currentLocale));
   return currentLocale;
@@ -35,8 +37,17 @@ export function initLocale(savedLocale) {
   if (typeof document !== 'undefined') {
     document.documentElement.lang = currentLocale;
     document.title = t('app.title');
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) metaDesc.setAttribute('content', t('app.metaDesc'));
   }
   return currentLocale;
+}
+
+export function L(pt, en, es, locale = null) {
+  const loc = locale || currentLocale;
+  if (loc === 'en-US') return en;
+  if (loc === 'es-ES') return es;
+  return pt;
 }
 
 export function subscribeLocale(fn) {

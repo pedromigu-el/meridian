@@ -1,7 +1,7 @@
 // MERIDIAN Productivity Module UI
 import { calcAge, calcDateDiff, shiftDateDays, calcEventCountdown } from './calc.js';
-import { escapeHtml, copyToClipboard, showToast } from '../../core/utils.js';
-import { t } from '../../core/i18n.js';
+import { escapeHtml, formatNumber, copyToClipboard, showToast } from '../../core/utils.js';
+import { t, L, getLocale } from '../../core/i18n.js';
 
 let activeIntervals = [];
 export function cleanupProductivityTimers() {
@@ -17,6 +17,20 @@ function formatClockMs(ms) {
   const min = Math.floor(totalSec / 60) % 60;
   const hr = Math.floor(totalSec / 3600);
   return `${String(hr).padStart(2, '0')}:${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;
+}
+
+function formatIsoDateLocalized(iso) {
+  const [y, m, d] = String(iso).split('-').map(Number);
+  return new Intl.DateTimeFormat(getLocale(), { timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, d)));
+}
+
+function formatEventDateTimeLocalized(targetISO) {
+  const dt = new Date(targetISO);
+  if (Number.isNaN(dt.getTime())) return String(targetISO).replace('T', ' ');
+  return new Intl.DateTimeFormat(getLocale(), {
+    dateStyle: 'short',
+    timeStyle: 'short'
+  }).format(dt);
 }
 
 export function renderProductivityModule(container, initialSub = '', opts = {}) {
@@ -36,110 +50,110 @@ export function renderProductivityModule(container, initialSub = '', opts = {}) 
     <div style="display:grid; gap:20px;">
       <!-- Idade -->
       <section class="panel">
-        <h2 style="margin-top:0;">Calculadora de Idade</h2>
+        <h2 style="margin-top:0;">${escapeHtml(L('Calculadora de Idade', 'Age Calculator', 'Calculadora de edad'))}</h2>
         <form id="form-age">
           <div class="form-grid">
             <div class="form-group">
-              <label class="form-label" for="age-birth">Data de Nascimento</label>
+              <label class="form-label" for="age-birth">${escapeHtml(L('Data de Nascimento', 'Birth Date', 'Fecha de nacimiento'))}</label>
               <input id="age-birth" class="form-input" type="date" value="1995-05-15">
             </div>
             <div class="form-group">
-              <label class="form-label" for="age-ref">Data de Referência</label>
+              <label class="form-label" for="age-ref">${escapeHtml(L('Data de Referência', 'Reference Date', 'Fecha de referencia'))}</label>
               <input id="age-ref" class="form-input" type="date" value="${todayISO}">
             </div>
           </div>
-          <div class="form-actions"><button type="submit" class="btn btn-primary">Calcular Idade</button></div>
+          <div class="form-actions"><button type="submit" class="btn btn-primary">${escapeHtml(L('Calcular Idade', 'Calculate Age', 'Calcular edad'))}</button></div>
         </form>
         <div id="res-age"></div>
       </section>
 
       <!-- Diferença entre Datas -->
       <section class="panel">
-        <h2 style="margin-top:0;">Diferença entre Datas</h2>
+        <h2 style="margin-top:0;">${escapeHtml(L('Diferença entre Datas', 'Date Difference', 'Diferencia entre fechas'))}</h2>
         <form id="form-diff">
           <div class="form-grid">
             <div class="form-group">
-              <label class="form-label" for="diff-d1">Data Inicial</label>
+              <label class="form-label" for="diff-d1">${escapeHtml(L('Data Inicial', 'Start Date', 'Fecha inicial'))}</label>
               <input id="diff-d1" class="form-input" type="date" value="${todayISO}">
             </div>
             <div class="form-group">
-              <label class="form-label" for="diff-d2">Data Final</label>
+              <label class="form-label" for="diff-d2">${escapeHtml(L('Data Final', 'End Date', 'Fecha final'))}</label>
               <input id="diff-d2" class="form-input" type="date" value="${todayISO}">
             </div>
           </div>
-          <div class="form-actions"><button type="submit" class="btn btn-primary">Calcular Diferença</button></div>
+          <div class="form-actions"><button type="submit" class="btn btn-primary">${escapeHtml(L('Calcular Diferença', 'Calculate Difference', 'Calcular diferencia'))}</button></div>
         </form>
         <div id="res-diff"></div>
       </section>
 
       <!-- Adicionar / Subtrair Dias -->
       <section class="panel">
-        <h2 style="margin-top:0;">Adicionar ou Subtrair Dias de uma Data</h2>
+        <h2 style="margin-top:0;">${escapeHtml(L('Adicionar ou Subtrair Dias de uma Data', 'Add or Subtract Days from a Date', 'Sumar o restar días a una fecha'))}</h2>
         <form id="form-shift">
           <div class="form-grid">
             <div class="form-group">
-              <label class="form-label" for="sh-date">Data Base</label>
+              <label class="form-label" for="sh-date">${escapeHtml(L('Data Base', 'Base Date', 'Fecha base'))}</label>
               <input id="sh-date" class="form-input" type="date" value="${todayISO}">
             </div>
             <div class="form-group">
-              <label class="form-label" for="sh-days">Quantidade de Dias</label>
+              <label class="form-label" for="sh-days">${escapeHtml(L('Quantidade de Dias', 'Number of Days', 'Cantidad de días'))}</label>
               <input id="sh-days" class="form-input" type="number" step="1" value="30">
             </div>
             <div class="form-group">
-              <label class="form-label" for="sh-op">Operação</label>
+              <label class="form-label" for="sh-op">${escapeHtml(L('Operação', 'Operation', 'Operación'))}</label>
               <select id="sh-op" class="form-select">
-                <option value="add">Adicionar dias</option>
-                <option value="sub">Subtrair dias</option>
+                <option value="add">${escapeHtml(L('Adicionar dias', 'Add days', 'Sumar días'))}</option>
+                <option value="sub">${escapeHtml(L('Subtrair dias', 'Subtract days', 'Restar días'))}</option>
               </select>
             </div>
           </div>
-          <div class="form-actions"><button type="submit" class="btn btn-primary">Calcular Nova Data</button></div>
+          <div class="form-actions"><button type="submit" class="btn btn-primary">${escapeHtml(L('Calcular Nova Data', 'Calculate New Date', 'Calcular nueva fecha'))}</button></div>
         </form>
         <div id="res-shift"></div>
       </section>
 
       <!-- Cronômetro -->
       <section class="panel">
-        <h2 style="margin-top:0;">Cronômetro</h2>
+        <h2 style="margin-top:0;">${escapeHtml(L('Cronômetro', 'Stopwatch', 'Cronómetro'))}</h2>
         <div id="sw-display" class="clock-display">00:00:00.00</div>
         <div class="form-actions" style="justify-content:center;">
-          <button type="button" id="sw-start" class="btn btn-primary">Iniciar</button>
-          <button type="button" id="sw-lap" class="btn btn-secondary">Volta</button>
-          <button type="button" id="sw-reset" class="btn btn-ghost">Zerar</button>
+          <button type="button" id="sw-start" class="btn btn-primary">${escapeHtml(L('Iniciar', 'Start', 'Iniciar'))}</button>
+          <button type="button" id="sw-lap" class="btn btn-secondary">${escapeHtml(L('Volta', 'Lap', 'Vuelta'))}</button>
+          <button type="button" id="sw-reset" class="btn btn-ghost">${escapeHtml(L('Zerar', 'Reset', 'Reiniciar'))}</button>
         </div>
         <div id="sw-laps" class="history-list" style="margin-top:12px;"></div>
       </section>
 
       <!-- Temporizador -->
       <section class="panel">
-        <h2 style="margin-top:0;">Temporizador (Contagem Regressiva)</h2>
+        <h2 style="margin-top:0;">${escapeHtml(L('Temporizador (Contagem Regressiva)', 'Countdown Timer', 'Temporizador (cuenta atrás)'))}</h2>
         <div class="form-grid" style="margin-bottom:14px;">
           <div class="form-group">
-            <label class="form-label" for="tm-min">Minutos</label>
+            <label class="form-label" for="tm-min">${escapeHtml(L('Minutos', 'Minutes', 'Minutos'))}</label>
             <input id="tm-min" class="form-input" type="number" min="0" max="999" value="1">
           </div>
           <div class="form-group">
-            <label class="form-label" for="tm-sec">Segundos</label>
+            <label class="form-label" for="tm-sec">${escapeHtml(L('Segundos', 'Seconds', 'Segundos'))}</label>
             <input id="tm-sec" class="form-input" type="number" min="0" max="59" value="0">
           </div>
         </div>
         <div id="tm-display" class="clock-display">00:01:00.00</div>
         <div class="form-actions" style="justify-content:center;">
-          <button type="button" id="tm-start" class="btn btn-primary">Iniciar Temporizador</button>
-          <button type="button" id="tm-reset" class="btn btn-ghost">Reiniciar</button>
+          <button type="button" id="tm-start" class="btn btn-primary">${escapeHtml(L('Iniciar Temporizador', 'Start Timer', 'Iniciar temporizador'))}</button>
+          <button type="button" id="tm-reset" class="btn btn-ghost">${escapeHtml(L('Reiniciar', 'Reset', 'Reiniciar'))}</button>
         </div>
       </section>
 
       <!-- Cronômetros Múltiplos -->
       <section class="panel">
-        <h2 style="margin-top:0;">Cronômetros Múltiplos</h2>
+        <h2 style="margin-top:0;">${escapeHtml(L('Cronômetros Múltiplos', 'Multiple Stopwatches', 'Cronómetros múltiples'))}</h2>
         <div class="form-grid" style="margin-bottom:12px;">
           <div class="form-group">
-            <label class="form-label" for="msw-name">Nome do novo cronômetro</label>
-            <input id="msw-name" class="form-input" type="text" placeholder="Ex: Ensaio Motor 1">
+            <label class="form-label" for="msw-name">${escapeHtml(L('Nome do novo cronômetro', 'New stopwatch name', 'Nombre del nuevo cronómetro'))}</label>
+            <input id="msw-name" class="form-input" type="text" placeholder="${escapeHtml(L('Ex: Ensaio Motor 1', 'e.g. Motor Test 1', 'Ej.: Ensayo motor 1'))}">
           </div>
           <div class="form-group" style="justify-content:flex-end;">
-            <button type="button" id="msw-add" class="btn btn-primary">+ Criar Cronômetro</button>
+            <button type="button" id="msw-add" class="btn btn-primary">${escapeHtml(L('+ Criar Cronômetro', '+ Add Stopwatch', '+ Crear cronómetro'))}</button>
           </div>
         </div>
         <div id="msw-list" class="card-grid"></div>
@@ -147,27 +161,27 @@ export function renderProductivityModule(container, initialSub = '', opts = {}) 
 
       <!-- Contagem Regressiva por Eventos -->
       <section class="panel">
-        <h2 style="margin-top:0;">Contagem Regressiva por Eventos</h2>
+        <h2 style="margin-top:0;">${escapeHtml(L('Contagem Regressiva por Eventos', 'Event Countdowns', 'Cuenta atrás de eventos'))}</h2>
         <form id="form-evt">
           <div class="form-grid">
             <div class="form-group">
-              <label class="form-label" for="evt-name">Nome do Evento</label>
-              <input id="evt-name" class="form-input" type="text" placeholder="Ex: Manutenção Preventiva" required>
+              <label class="form-label" for="evt-name">${escapeHtml(L('Nome do Evento', 'Event Name', 'Nombre del evento'))}</label>
+              <input id="evt-name" class="form-input" type="text" placeholder="${escapeHtml(L('Ex: Manutenção Preventiva', 'e.g. Preventive Maintenance', 'Ej.: Mantenimiento preventivo'))}" required>
             </div>
             <div class="form-group">
-              <label class="form-label" for="evt-date">Data</label>
+              <label class="form-label" for="evt-date">${escapeHtml(L('Data', 'Date', 'Fecha'))}</label>
               <input id="evt-date" class="form-input" type="date" value="${todayISO}" required>
             </div>
             <div class="form-group">
-              <label class="form-label" for="evt-time">Horário</label>
+              <label class="form-label" for="evt-time">${escapeHtml(L('Horário', 'Time', 'Hora'))}</label>
               <input id="evt-time" class="form-input" type="time" value="18:00" required>
             </div>
             <div class="form-group">
-              <label class="form-label" for="evt-desc">Descrição (opcional)</label>
-              <input id="evt-desc" class="form-input" type="text" placeholder="Detalhes...">
+              <label class="form-label" for="evt-desc">${escapeHtml(L('Descrição (opcional)', 'Description (optional)', 'Descripción (opcional)'))}</label>
+              <input id="evt-desc" class="form-input" type="text" placeholder="${escapeHtml(L('Detalhes...', 'Details...', 'Detalles...'))}">
             </div>
           </div>
-          <div class="form-actions"><button type="submit" class="btn btn-primary">+ Adicionar Evento</button></div>
+          <div class="form-actions"><button type="submit" class="btn btn-primary">${escapeHtml(L('+ Adicionar Evento', '+ Add Event', '+ Añadir evento'))}</button></div>
         </form>
         <div id="evt-list" class="card-grid" style="margin-top:14px;"></div>
       </section>
@@ -180,8 +194,13 @@ export function renderProductivityModule(container, initialSub = '', opts = {}) 
     const resEl = container.querySelector('#res-age');
     try {
       const r = calcAge(container.querySelector('#age-birth').value, container.querySelector('#age-ref').value);
-      const txt = `${r.years} anos, ${r.months} meses e ${r.days} dias (${r.totalDays} dias no total)`;
-      resEl.innerHTML = `<div class="result-box success"><div class="result-header"><span class="result-label">Idade Exata</span><button type="button" class="btn btn-secondary btn-sm copy-btn">Copiar</button></div><div class="result-value" style="font-size:1.35rem;">${escapeHtml(txt)}</div></div>`;
+      const totalDaysFmt = formatNumber(r.totalDays, 0);
+      const txt = L(
+        `${r.years} ${r.years === 1 ? 'ano' : 'anos'}, ${r.months} ${r.months === 1 ? 'mês' : 'meses'} e ${r.days} ${r.days === 1 ? 'dia' : 'dias'} (${totalDaysFmt} ${r.totalDays === 1 ? 'dia' : 'dias'} no total)`,
+        `${r.years} ${r.years === 1 ? 'year' : 'years'}, ${r.months} ${r.months === 1 ? 'month' : 'months'}, and ${r.days} ${r.days === 1 ? 'day' : 'days'} (${totalDaysFmt} ${r.totalDays === 1 ? 'day' : 'days'} total)`,
+        `${r.years} ${r.years === 1 ? 'año' : 'años'}, ${r.months} ${r.months === 1 ? 'mes' : 'meses'} y ${r.days} ${r.days === 1 ? 'día' : 'días'} (${totalDaysFmt} ${r.totalDays === 1 ? 'día' : 'días'} en total)`
+      );
+      resEl.innerHTML = `<div class="result-box success"><div class="result-header"><span class="result-label">${escapeHtml(L('Idade Exata', 'Exact Age', 'Edad exacta'))}</span><button type="button" class="btn btn-secondary btn-sm copy-btn">${escapeHtml(t('common.copy'))}</button></div><div class="result-value" style="font-size:1.35rem;">${escapeHtml(txt)}</div></div>`;
       resEl.querySelector('.copy-btn').addEventListener('click', () => copyToClipboard(txt));
     } catch (err) {
       resEl.innerHTML = `<div class="result-box error">${escapeHtml(err.message)}</div>`;
@@ -194,8 +213,14 @@ export function renderProductivityModule(container, initialSub = '', opts = {}) 
     const resEl = container.querySelector('#res-diff');
     try {
       const r = calcDateDiff(container.querySelector('#diff-d1').value, container.querySelector('#diff-d2').value);
-      const txt = `${r.diffDays} dias (${r.weeks} semanas e ${r.remDays} dias)`;
-      resEl.innerHTML = `<div class="result-box success"><div class="result-header"><span class="result-label">Diferença</span><button type="button" class="btn btn-secondary btn-sm copy-btn">Copiar</button></div><div class="result-value" style="font-size:1.35rem;">${escapeHtml(txt)}</div></div>`;
+      const diffFmt = formatNumber(r.diffDays, 0);
+      const weeksFmt = formatNumber(r.weeks, 0);
+      const txt = L(
+        `${diffFmt} ${r.diffDays === 1 ? 'dia' : 'dias'} (${weeksFmt} ${r.weeks === 1 ? 'semana' : 'semanas'} e ${r.remDays} ${r.remDays === 1 ? 'dia' : 'dias'})`,
+        `${diffFmt} ${r.diffDays === 1 ? 'day' : 'days'} (${weeksFmt} ${r.weeks === 1 ? 'week' : 'weeks'} and ${r.remDays} ${r.remDays === 1 ? 'day' : 'days'})`,
+        `${diffFmt} ${r.diffDays === 1 ? 'día' : 'días'} (${weeksFmt} ${r.weeks === 1 ? 'semana' : 'semanas'} y ${r.remDays} ${r.remDays === 1 ? 'día' : 'días'})`
+      );
+      resEl.innerHTML = `<div class="result-box success"><div class="result-header"><span class="result-label">${escapeHtml(L('Diferença', 'Difference', 'Diferencia'))}</span><button type="button" class="btn btn-secondary btn-sm copy-btn">${escapeHtml(t('common.copy'))}</button></div><div class="result-value" style="font-size:1.35rem;">${escapeHtml(txt)}</div></div>`;
       resEl.querySelector('.copy-btn').addEventListener('click', () => copyToClipboard(txt));
     } catch (err) {
       resEl.innerHTML = `<div class="result-box error">${escapeHtml(err.message)}</div>`;
@@ -210,9 +235,9 @@ export function renderProductivityModule(container, initialSub = '', opts = {}) 
       const days = Number(container.querySelector('#sh-days').value);
       const delta = container.querySelector('#sh-op').value === 'sub' ? -Math.abs(days) : Math.abs(days);
       const iso = shiftDateDays(container.querySelector('#sh-date').value, delta);
-      const br = iso.split('-').reverse().join('/');
-      resEl.innerHTML = `<div class="result-box success"><div class="result-header"><span class="result-label">Data Resultante</span><button type="button" class="btn btn-secondary btn-sm copy-btn">Copiar</button></div><div class="result-value">${escapeHtml(br)}</div></div>`;
-      resEl.querySelector('.copy-btn').addEventListener('click', () => copyToClipboard(br));
+      const formattedDate = formatIsoDateLocalized(iso);
+      resEl.innerHTML = `<div class="result-box success"><div class="result-header"><span class="result-label">${escapeHtml(L('Data Resultante', 'Resulting Date', 'Fecha resultante'))}</span><button type="button" class="btn btn-secondary btn-sm copy-btn">${escapeHtml(t('common.copy'))}</button></div><div class="result-value">${escapeHtml(formattedDate)}</div></div>`;
+      resEl.querySelector('.copy-btn').addEventListener('click', () => copyToClipboard(formattedDate));
     } catch (err) {
       resEl.innerHTML = `<div class="result-box error">${escapeHtml(err.message)}</div>`;
     }
@@ -232,7 +257,7 @@ export function renderProductivityModule(container, initialSub = '', opts = {}) 
     if (!swRunning) {
       swRunning = true;
       swStartTs = performance.now() - swElapsed;
-      swBtn.textContent = 'Pausar';
+      swBtn.textContent = L('Pausar', 'Pause', 'Pausar');
       swTimer = setInterval(() => {
         swElapsed = performance.now() - swStartTs;
         swDisp.textContent = formatClockMs(swElapsed);
@@ -241,14 +266,15 @@ export function renderProductivityModule(container, initialSub = '', opts = {}) 
     } else {
       swRunning = false;
       clearInterval(swTimer);
-      swBtn.textContent = 'Continuar';
+      swBtn.textContent = L('Continuar', 'Resume', 'Continuar');
     }
   });
 
   container.querySelector('#sw-lap').addEventListener('click', () => {
     if (swElapsed <= 0) return;
     laps.unshift(formatClockMs(swElapsed));
-    swLaps.innerHTML = laps.map((l, idx) => `<div class="history-item"><span>Volta #${laps.length - idx}</span><strong class="mono">${l}</strong></div>`).join('');
+    const lapWord = L('Volta', 'Lap', 'Vuelta');
+    swLaps.innerHTML = laps.map((l, idx) => `<div class="history-item"><span>${escapeHtml(lapWord)} #${laps.length - idx}</span><strong class="mono">${l}</strong></div>`).join('');
   });
 
   container.querySelector('#sw-reset').addEventListener('click', () => {
@@ -257,7 +283,7 @@ export function renderProductivityModule(container, initialSub = '', opts = {}) 
     swElapsed = 0;
     laps = [];
     swDisp.textContent = '00:00:00.00';
-    swBtn.textContent = 'Iniciar';
+    swBtn.textContent = L('Iniciar', 'Start', 'Iniciar');
     swLaps.innerHTML = '';
   });
 
@@ -278,25 +304,35 @@ export function renderProductivityModule(container, initialSub = '', opts = {}) 
   tmBtn.addEventListener('click', () => {
     if (!tmRunning) {
       if (tmRemainingMs <= 0) tmRemainingMs = readTimerInputMs();
-      if (tmRemainingMs <= 0) return showToast('Defina um tempo maior que zero.', 'error');
+      if (tmRemainingMs <= 0) {
+        return showToast(L(
+          'Defina um tempo maior que zero.',
+          'Set a duration greater than zero.',
+          'Establece un tiempo mayor que cero.'
+        ), 'error');
+      }
       tmRunning = true;
       tmEndTs = performance.now() + tmRemainingMs;
-      tmBtn.textContent = 'Pausar';
+      tmBtn.textContent = L('Pausar', 'Pause', 'Pausar');
       tmInterval = setInterval(() => {
         tmRemainingMs = Math.max(0, tmEndTs - performance.now());
         tmDisp.textContent = formatClockMs(tmRemainingMs);
         if (tmRemainingMs <= 0) {
           tmRunning = false;
           clearInterval(tmInterval);
-          tmBtn.textContent = 'Iniciar Temporizador';
-          showToast('Temporizador concluído!', 'success');
+          tmBtn.textContent = L('Iniciar Temporizador', 'Start Timer', 'Iniciar temporizador');
+          showToast(L(
+            'Temporizador concluído!',
+            'Timer finished!',
+            '¡Temporizador finalizado!'
+          ), 'success');
         }
       }, 50);
       activeIntervals.push(tmInterval);
     } else {
       tmRunning = false;
       clearInterval(tmInterval);
-      tmBtn.textContent = 'Continuar';
+      tmBtn.textContent = L('Continuar', 'Resume', 'Continuar');
     }
   });
 
@@ -305,27 +341,28 @@ export function renderProductivityModule(container, initialSub = '', opts = {}) 
     clearInterval(tmInterval);
     tmRemainingMs = readTimerInputMs();
     tmDisp.textContent = formatClockMs(tmRemainingMs);
-    tmBtn.textContent = 'Iniciar Temporizador';
+    tmBtn.textContent = L('Iniciar Temporizador', 'Start Timer', 'Iniciar temporizador');
   });
 
   // Cronômetros Múltiplos
   let multiSw = [
-    { id: 1, name: 'Cronômetro 1', elapsed: 0, running: false, startTs: 0 }
+    { id: 1, name: `${L('Cronômetro', 'Stopwatch', 'Cronómetro')} 1`, elapsed: 0, running: false, startTs: 0 }
   ];
   let nextSwId = 2;
   const mswList = container.querySelector('#msw-list');
 
   function renderMultiSw() {
+    const delLabel = L('Excluir cronômetro', 'Delete stopwatch', 'Eliminar cronómetro');
     mswList.innerHTML = multiSw.map((sw) => `
       <div class="panel" style="padding:14px; background:var(--bg-input);">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
           <strong>${escapeHtml(sw.name)}</strong>
-          <button type="button" class="btn btn-ghost btn-sm msw-del" data-id="${sw.id}">✕</button>
+          <button type="button" class="btn btn-ghost btn-sm msw-del" data-id="${sw.id}" aria-label="${escapeHtml(delLabel)}" title="${escapeHtml(delLabel)}">✕</button>
         </div>
         <div class="mono msw-time" data-id="${sw.id}" style="font-size:1.5rem; font-weight:700; color:var(--accent); margin-bottom:10px;">${formatClockMs(sw.elapsed)}</div>
         <div style="display:flex; gap:6px;">
-          <button type="button" class="btn btn-primary btn-sm msw-toggle" data-id="${sw.id}">${sw.running ? 'Pausar' : 'Iniciar'}</button>
-          <button type="button" class="btn btn-secondary btn-sm msw-reset" data-id="${sw.id}">Zerar</button>
+          <button type="button" class="btn btn-primary btn-sm msw-toggle" data-id="${sw.id}">${escapeHtml(sw.running ? L('Pausar', 'Pause', 'Pausar') : L('Iniciar', 'Start', 'Iniciar'))}</button>
+          <button type="button" class="btn btn-secondary btn-sm msw-reset" data-id="${sw.id}">${escapeHtml(L('Zerar', 'Reset', 'Reiniciar'))}</button>
         </div>
       </div>
     `).join('');
@@ -365,7 +402,7 @@ export function renderProductivityModule(container, initialSub = '', opts = {}) 
 
   container.querySelector('#msw-add').addEventListener('click', () => {
     const nameIn = container.querySelector('#msw-name');
-    const name = nameIn.value.trim() || `Cronômetro ${nextSwId}`;
+    const name = nameIn.value.trim() || `${L('Cronômetro', 'Stopwatch', 'Cronómetro')} ${nextSwId}`;
     multiSw.push({ id: nextSwId++, name, elapsed: 0, running: false, startTs: 0 });
     nameIn.value = '';
     renderMultiSw();
@@ -396,12 +433,21 @@ export function renderProductivityModule(container, initialSub = '', opts = {}) 
   function renderEvents() {
     const evts = loadEvents();
     if (!evts.length) {
-      evtList.innerHTML = '<div class="text-secondary text-sm">Nenhum evento salvo. Crie um evento acima para acompanhar a contagem regressiva.</div>';
+      evtList.innerHTML = `<div class="text-secondary text-sm">${escapeHtml(L(
+        'Nenhum evento salvo. Crie um evento acima para acompanhar a contagem regressiva.',
+        'No saved events. Create an event above to track the countdown.',
+        'No hay eventos guardados. Crea un evento arriba para seguir la cuenta atrás.'
+      ))}</div>`;
       return;
     }
     const now = new Date();
+    const delEvtLabel = L('Excluir evento', 'Delete event', 'Eliminar evento');
     evtList.innerHTML = evts.map((ev) => {
       const c = calcEventCountdown(ev.targetISO, now);
+      const duration = `${c.days}d ${String(c.hours).padStart(2, '0')}h ${String(c.minutes).padStart(2, '0')}m ${String(c.seconds).padStart(2, '0')}s`;
+      const countdownText = c.isPast
+        ? L(`Encerrado há ${duration}`, `Ended ${duration} ago`, `Finalizado hace ${duration}`)
+        : duration;
       return `
         <div class="panel" style="padding:14px; background:var(--bg-input);">
           <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
@@ -409,12 +455,12 @@ export function renderProductivityModule(container, initialSub = '', opts = {}) 
               <strong>${escapeHtml(ev.name)}</strong>
               ${ev.desc ? `<div class="text-xs text-secondary">${escapeHtml(ev.desc)}</div>` : ''}
             </div>
-            <button type="button" class="btn btn-ghost btn-sm evt-del" data-id="${ev.id}">✕</button>
+            <button type="button" class="btn btn-ghost btn-sm evt-del" data-id="${ev.id}" aria-label="${escapeHtml(delEvtLabel)}" title="${escapeHtml(delEvtLabel)}">✕</button>
           </div>
           <div class="mono" style="font-size:1.25rem; font-weight:700; color:${c.isPast ? 'var(--text-muted)' : 'var(--accent)'}; margin:8px 0;">
-            ${c.isPast ? 'Encerrado há ' : ''}${c.days}d ${String(c.hours).padStart(2, '0')}h ${String(c.minutes).padStart(2, '0')}m ${String(c.seconds).padStart(2, '0')}s
+            ${escapeHtml(countdownText)}
           </div>
-          <div class="text-xs text-muted">${escapeHtml(ev.targetISO.replace('T', ' '))}</div>
+          <div class="text-xs text-muted">${escapeHtml(formatEventDateTimeLocalized(ev.targetISO))}</div>
         </div>
       `;
     }).join('');
@@ -440,7 +486,11 @@ export function renderProductivityModule(container, initialSub = '', opts = {}) 
     container.querySelector('#evt-name').value = '';
     container.querySelector('#evt-desc').value = '';
     renderEvents();
-    showToast('Evento adicionado à contagem regressiva.', 'success');
+    showToast(L(
+      'Evento adicionado à contagem regressiva.',
+      'Event added to countdown.',
+      'Evento añadido a la cuenta atrás.'
+    ), 'success');
   });
 
   renderEvents();

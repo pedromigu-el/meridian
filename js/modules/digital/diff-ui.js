@@ -6,7 +6,7 @@ import {
   formatDiffAsHtml
 } from './diff-engine.js';
 import { escapeHtml, copyToClipboard, showToast } from '../../core/utils.js';
-import { getLocale } from '../../core/i18n.js';
+import { getLocale, L as LText } from '../../core/i18n.js';
 
 const ACCEPTED_EXT = '.txt,.md,.json,.csv,.xml,.html,.css,.js,.ts,.py,.java,.c,.cpp,.sql,.log';
 
@@ -74,8 +74,8 @@ function getDiffLabels() {
   }
   if (loc === 'es-ES') {
     return {
-      title: 'Comparador Profesional de Textos y Código (Diff)',
-      subtitle: 'Compare documentos, JSON, logs y código fuente localmente con Myers Diff, resaltado en línea y 3 vistas.',
+      title: 'Comparador Profesional de Textos y Código',
+      subtitle: 'Compare documentos, JSON, registros y código fuente localmente con algoritmo Myers, resaltado en línea y 3 vistas.',
       panelA: 'Texto A — Original',
       panelB: 'Texto B — Modificado',
       placeholderA: 'Pegue o importe el texto original (A)...',
@@ -124,7 +124,7 @@ function getDiffLabels() {
       prevDiff: 'Anterior',
       nextDiff: 'Siguiente',
       copyFull: 'Copiar Completo',
-      copyDiffs: 'Copiar Solo Diffs',
+      copyDiffs: 'Copiar Solo Diferencias',
       exportTxt: 'Exportar TXT',
       exportHtml: 'Exportar HTML',
       emptyState: 'Ingrese texto en ambos paneles o pulse "Cargar Ejemplo" para comenzar.',
@@ -133,8 +133,8 @@ function getDiffLabels() {
     };
   }
   return {
-    title: 'Comparador Profissional de Textos e Código (Diff)',
-    subtitle: 'Compare documentos, JSON, logs e código-fonte localmente com Myers Diff, destaque intra-linha e 3 modos de visualização.',
+    title: 'Comparador Profissional de Textos e Código',
+    subtitle: 'Compare documentos, JSON, registros e código-fonte localmente com algoritmo Myers, destaque intra-linha e 3 modos de visualização.',
     panelA: 'Texto A — Original',
     panelB: 'Texto B — Modificado',
     placeholderA: 'Cole ou importe o texto original (A)...',
@@ -250,13 +250,13 @@ export function renderProfessionalDiffTool(el) {
           </svg>
         </div>
         <div class="diff-studio-hero-copy">
-          <div class="diff-studio-kicker">MERIDIAN DIFF STUDIO</div>
+          <div class="diff-studio-kicker">${escapeHtml(LText('ESTÚDIO DE COMPARAÇÃO MERIDIAN', 'MERIDIAN DIFF STUDIO', 'ESTUDIO DE COMPARACIÓN MERIDIAN'))}</div>
           <h2 class="diff-studio-title">${escapeHtml(L.title)}</h2>
           <p class="diff-studio-sub">${escapeHtml(L.subtitle)}</p>
         </div>
         <div class="diff-studio-pills">
           <span class="diff-cap-pill">Myers / LCS</span>
-          <span class="diff-cap-pill">Inline Diff</span>
+          <span class="diff-cap-pill">${escapeHtml(LText('Diferença na Linha', 'Inline Diff', 'Diferencia en Línea'))}</span>
           <span class="diff-cap-pill">TXT &amp; HTML</span>
         </div>
       </section>
@@ -513,16 +513,16 @@ export function renderProfessionalDiffTool(el) {
     `;
 
     outputArea.querySelector('#diff-copy-full')?.addEventListener('click', () => {
-      copyToClipboard(formatDiffAsText(lastResult, false));
+      copyToClipboard(formatDiffAsText(lastResult, false, getLocale()));
     });
     outputArea.querySelector('#diff-copy-only')?.addEventListener('click', () => {
-      copyToClipboard(formatDiffAsText(lastResult, true));
+      copyToClipboard(formatDiffAsText(lastResult, true, getLocale()));
     });
     outputArea.querySelector('#diff-exp-txt')?.addEventListener('click', () => {
-      downloadFile('meridian-diff.txt', formatDiffAsText(lastResult, false), 'text/plain;charset=utf-8');
+      downloadFile('meridian-diff.txt', formatDiffAsText(lastResult, false, getLocale()), 'text/plain;charset=utf-8');
     });
     outputArea.querySelector('#diff-exp-html')?.addEventListener('click', () => {
-      downloadFile('meridian-diff.html', formatDiffAsHtml(lastResult), 'text/html;charset=utf-8');
+      downloadFile('meridian-diff.html', formatDiffAsHtml(lastResult, null, false, getLocale()), 'text/html;charset=utf-8');
     });
 
     const jumpToDiff = (nextPos) => {
@@ -560,8 +560,16 @@ export function renderProfessionalDiffTool(el) {
   });
 
   el.querySelector('#diff-example').addEventListener('click', () => {
-    taA.value = `{\n  "platform": "MERIDIAN",\n  "version": "4.0",\n  "offline": true,\n  "modules": 14,\n  "diffEngine": "basic-line"\n}`;
-    taB.value = `{\n  "platform": "MERIDIAN",\n  "version": "5.0",\n  "offline": true,\n  "modules": 14,\n  "diffEngine": "myers-inline",\n  "exports": ["txt", "html"]\n}`;
+    taA.value = LText(
+      `{\n  "plataforma": "MERIDIAN",\n  "versao": "4.0",\n  "offline": true,\n  "modulos": 14,\n  "motor": "linha-simples"\n}`,
+      `{\n  "platform": "MERIDIAN",\n  "version": "4.0",\n  "offline": true,\n  "modules": 14,\n  "diffEngine": "basic-line"\n}`,
+      `{\n  "plataforma": "MERIDIAN",\n  "version": "4.0",\n  "sinConexion": true,\n  "modulos": 14,\n  "motor": "linea-basica"\n}`
+    );
+    taB.value = LText(
+      `{\n  "plataforma": "MERIDIAN",\n  "versao": "5.0",\n  "offline": true,\n  "modulos": 14,\n  "motor": "myers-intralinha",\n  "exportacoes": ["txt", "html"]\n}`,
+      `{\n  "platform": "MERIDIAN",\n  "version": "5.0",\n  "offline": true,\n  "modules": 14,\n  "diffEngine": "myers-inline",\n  "exports": ["txt", "html"]\n}`,
+      `{\n  "plataforma": "MERIDIAN",\n  "version": "5.0",\n  "sinConexion": true,\n  "modulos": 14,\n  "motor": "myers-en-linea",\n  "exportaciones": ["txt", "html"]\n}`
+    );
     syncEditorMeta(taA, gutA, metaA, emptyA);
     syncEditorMeta(taB, gutB, metaB, emptyB);
     runComparison();

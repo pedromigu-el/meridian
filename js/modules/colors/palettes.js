@@ -2,7 +2,8 @@
 // Algorithm Version: 1.0.0 — 100% deterministic (zero Math.random, zero timestamps, zero external APIs)
 import { hexToRgb, rgbToHex } from '../image/ui.js';
 import { hexToOklch, oklchToHex, getWcagContrast, matchNearestMeridianColor } from './calc.js';
-import { ALL_COLORS_LIBRARY } from '../../data/color-library.js';
+import { ALL_COLORS_LIBRARY, getFamilyDisplayName, getColorDisplayName } from '../../data/color-library.js';
+import { L } from '../../core/i18n.js';
 
 export const PALETTE_ALGO_VERSION = '1.0.0';
 
@@ -33,7 +34,11 @@ export function normalizeBaseColor(input) {
       return rgbToHex(Number(input.r), Number(input.g), Number(input.b));
     }
   }
-  throw new Error('Cor base inválida. Informe um código HEX (#RRGGBB) ou RGB válido.');
+  throw new Error(L(
+    'Cor base inválida. Informe um código HEX (#RRGGBB) ou RGB válido.',
+    'Invalid base color. Enter a valid HEX (#RRGGBB) or RGB code.',
+    'Color base no válido. Introduce un código HEX (#RRGGBB) o RGB válido.'
+  ));
 }
 
 function mkColor(L, C, H) {
@@ -369,7 +374,7 @@ const FASHION_SPECS = [
     build: ({ C, H }, b) => [b, mkColor(0.28, 0.025, 60), mkColor(0.62, 0.035, 72), mkColor(0.46, C * 0.55, H - 18), mkColor(0.94, 0.014, 82)] }
 ];
 
-function enrichColors(hexList, roles = null) {
+function enrichColors(hexList, roles = null, locale = 'pt-BR') {
   return hexList.map((hex, idx) => {
     const match = matchNearestMeridianColor(hex, ALL_COLORS_LIBRARY);
     const closeEnough = match && match.distance <= 32 ? match : null;
@@ -377,7 +382,12 @@ function enrichColors(hexList, roles = null) {
       hex,
       role: roles ? roles[idx] || '' : '',
       libraryMatch: closeEnough
-        ? { name: closeEnough.nearest.name, family: closeEnough.nearest.family, distance: closeEnough.distance, exact: closeEnough.exact }
+        ? {
+            name: getColorDisplayName(closeEnough.nearest, locale),
+            family: getFamilyDisplayName(closeEnough.nearest.family, locale),
+            distance: closeEnough.distance,
+            exact: closeEnough.exact
+          }
         : null
     };
   });
@@ -397,7 +407,7 @@ export function generateAllPalettes(baseInput, locale = 'pt-BR') {
       section: 'technical',
       name: spec.names[loc],
       description: spec.descs[loc],
-      colors: enrichColors(hexes),
+      colors: enrichColors(hexes, null, loc),
       hexes
     };
   });
@@ -422,7 +432,7 @@ export function generateAllPalettes(baseInput, locale = 'pt-BR') {
       group: spec.group,
       name,
       description,
-      colors: enrichColors(hexes),
+      colors: enrichColors(hexes, null, loc),
       hexes,
       wcag
     };
@@ -439,7 +449,7 @@ export function generateAllPalettes(baseInput, locale = 'pt-BR') {
       group: spec.group,
       name,
       description,
-      colors: enrichColors(hexes, roles),
+      colors: enrichColors(hexes, roles, loc),
       hexes
     };
   });
@@ -449,7 +459,13 @@ export function generateAllPalettes(baseInput, locale = 'pt-BR') {
     baseHex,
     baseRgb: rgb,
     baseOklch: oklch,
-    baseNearest: baseMatch && baseMatch.distance <= 40 ? baseMatch.nearest : null,
+    baseNearest: baseMatch && baseMatch.distance <= 40
+      ? {
+          ...baseMatch.nearest,
+          name: getColorDisplayName(baseMatch.nearest, loc),
+          family: getFamilyDisplayName(baseMatch.nearest.family, loc)
+        }
+      : null,
     technical,
     inspirations,
     fashion

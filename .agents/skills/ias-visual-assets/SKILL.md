@@ -25,8 +25,8 @@ description: Padrões IAS Master para ilustrações SVG locais orientadas ao con
   - Ciência: calculadora física, binário/hex, sólidos 2D/3D, ondas senoidais, manômetro.
   - Digital: matriz QR, `{ JSON }`, dois documentos lado a lado com `+`/`−`.
   - Segurança: painel CSPRNG com entropia, chips de frase-senha e medidor de força `92/100`.
-  - Food & Nutrição: anel macro segmentado com legenda técnica (`food`), comparador lado a lado `ITEM A × ITEM B` (`foodcompare`) e ficha nutricional editorial com barras rotuladas `PROT/CARB/GORD` (`meal`).
-  - Mobilidade: painel de telemetria e eficiência energética estilo estúdio (`mobility`: curva de autonomia + comparação tabular `EV / FLEX / KM/L`) e comparador de cenários `A × B` (`mobcompare`), proibindo desenhos infantis de carros geométricos.
+  - Food & Nutrição: anel macro segmentado com legenda técnica trilíngue (`food`: `PROT/CARB/GORD` em `pt-BR`, `PROT/CARB/FAT` em `en-US`, `PROT/CARB/GRAS` em `es-ES`), comparador lado a lado localizado (`foodcompare`: `ALIM. A × ALIM. B` / `FOOD A × FOOD B`) e ficha nutricional editorial localizada (`meal`: `REFEIÇÃO` / `MEAL` / `COMIDA`).
+  - Mobilidade: painel de telemetria e eficiência energética estilo estúdio (`mobility`: curva de autonomia + comparação tabular `EV / FLEX / KM/L`) e comparador de cenários localizado (`mobcompare`: `CENÁRIO A × B` / `SCENARIO A vs B` / `ESCENARIO A × B`), proibindo desenhos infantis de carros geométricos.
 - **Proibido (Regra Anti-Símbolo Preguiçoso):**
   - Usar emojis como substitutos de ícones técnicos.
   - Usar desenhos simplistas/infantis (carro geométrico, roleta rudimentar de 4 fatias, calendário solto `31`, montanha de triângulos) ou textos/setas soltas sem enquadramento de estúdio (`-30%`, `Aa`, `{ JSON }`, setas genéricas).
@@ -34,7 +34,8 @@ description: Padrões IAS Master para ilustrações SVG locais orientadas ao con
   - Usar barras coloridas gigantes sem contexto ou 3 círculos sobrepostos no módulo Cores (usar cartões de amostra com códigos `#HEX` / `OKLCH` / `WCAG`).
   - Usar átomo caricato em Ciência ou raio isolado em Elétrica (usar curvas `f(x)`, diagramas e esquemas reais).
 
-## 3. Padrão para Diagramas Técnicos (Elétrica & Geometria)
+## 3. Padrão para Diagramas Técnicos (Elétrica & Geometria) e Pureza Linguística em SVGs
+- **Localização Integral Obrigatória em SVGs e Diagramas:** `getHeroIllustration(categoryId, locale)`, `getToolIllustration(key, locale)` (`js/core/illustrations.js`) e todos os diagramas técnicos com texto (`getMotorClosures(locale)` e `getMotorStarters(locale)` em `js/modules/electrical/motors-diagrams.js`) devem ler `getLocale()` automaticamente por padrão e adaptar **100% dos `<text>` e `aria-label` internos** para `pt-BR`, `en-US` e `es-ES`, mantendo comprimentos compactos para zero corte/overflow dentro do `viewBox`.
 - Margens internas generosas para impedir sobreposição de rótulos (`L1`, `L2`, `L3`, terminais `1–12`, `K1/K2/K3`, dimensões `r`, `b`, `h`).
 - Separação visual clara entre circuito de potência e comando, alimentação, pontes e enrolamentos.
-- Todos os SVGs decorativos levam `aria-hidden="true"`; SVGs informativos levam título/descrição acessível.
+- Todos os SVGs decorativos levam `aria-hidden="true"`; SVGs informativos levam título/`aria-label` acessível no idioma ativo.

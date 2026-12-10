@@ -7,19 +7,19 @@ import {
   PASTEL_FAMILIES,
   ALL_COLORS_LIBRARY,
   getFamilyDisplayName,
+  getShadeDisplayName,
+  getColorDisplayName,
   getSortedFamilies
 } from '../../data/color-library.js';
 import {
   getContrastingTextColor,
   getWcagContrast,
-  generateHarmonyPalette,
   buildGradientCSS,
   extractSmartPalette
 } from './calc.js';
-import { hexToRgb, rgbToHex } from '../image/ui.js';
-import { generateAllPalettes, normalizeBaseColor } from './palettes.js';
+import { generateAllPalettes } from './palettes.js';
 import { escapeHtml, normalizeText, copyToClipboard, showToast } from '../../core/utils.js';
-import { t, getLocale } from '../../core/i18n.js';
+import { t, getLocale, L } from '../../core/i18n.js';
 
 const COLOR_FAVS_KEY = 'meridian_v1_color_favs';
 function getColorFavs() {
@@ -33,10 +33,10 @@ function toggleColorFav(hex) {
 }
 
 const SUBTABS = [
-  { id: 'library', label: 'Biblioteca (500 Cores)' },
-  { id: 'gradients', label: 'Gradientes CSS' },
-  { id: 'harmonies', label: 'Paletas Harmoniosas' },
-  { id: 'extractor', label: 'Extrator de Imagens' }
+  { id: 'library' },
+  { id: 'gradients' },
+  { id: 'harmonies' },
+  { id: 'extractor' }
 ];
 
 export function renderColorsModule(container, initialSub = 'library', opts = {}) {
@@ -82,47 +82,46 @@ function renderLibrary(el) {
   let selectedColor = COLOR_LIBRARY[305] || COLOR_LIBRARY[0]; // Amarelo Original
   let customPalette = [];
   const locale = getLocale();
-  const isEn = locale === 'en-US';
   const sortedMainFamilies = getSortedFamilies(COLOR_FAMILIES, locale);
 
   el.innerHTML = `
     <div class="panel" style="margin-bottom:16px;">
       <div class="form-grid">
         <div class="form-group">
-          <label class="form-label" for="cl-search">${isEn ? 'Search by name or HEX code' : 'Pesquisar por nome ou código HEX'}</label>
-          <input id="cl-search" class="form-input" type="search" placeholder="${isEn ? 'e.g. Emerald, Pastel Pink, #F5...' : 'Ex: Esmeralda, Rosa pastel, #F5...'}">
+          <label class="form-label" for="cl-search">${escapeHtml(L('Pesquisar por nome ou código HEX', 'Search by name or HEX code', 'Buscar por nombre o código HEX', locale))}</label>
+          <input id="cl-search" class="form-input" type="search" placeholder="${escapeHtml(L('Ex: Esmeralda, Rosa pastel, #F5...', 'e.g. Emerald, Pastel Pink, #F5...', 'Ej.: Esmeralda, Rosa pastel, #F5...', locale))}">
         </div>
         <div class="form-group">
-          <label class="form-label" for="cl-style">${isEn ? 'Color Style' : 'Estilo de Cor'}</label>
+          <label class="form-label" for="cl-style">${escapeHtml(L('Estilo de Cor', 'Color Style', 'Estilo de Color', locale))}</label>
           <select id="cl-style" class="form-select">
-            <option value="all">${isEn ? 'All styles (500 main + 90 pastel)' : 'Todos os estilos (500 principais + 90 pastel)'}</option>
-            <option value="pastel">${isEn ? 'Pastel Colors (90 exclusive)' : 'Cores pastel (90 exclusivas)'}</option>
-            <option value="vibrant">${isEn ? 'Vibrant Colors' : 'Cores vibrantes'}</option>
-            <option value="natural">${isEn ? 'Natural Colors' : 'Cores naturais'}</option>
-            <option value="neutral">${isEn ? 'Neutral Colors' : 'Cores neutras'}</option>
+            <option value="all">${escapeHtml(L('Todos os estilos (500 principais + 90 pastel)', 'All styles (500 main + 90 pastel)', 'Todos los estilos (500 principales + 90 pastel)', locale))}</option>
+            <option value="pastel">${escapeHtml(L('Cores pastel (90 exclusivas)', 'Pastel Colors (90 exclusive)', 'Colores pastel (90 exclusivos)', locale))}</option>
+            <option value="vibrant">${escapeHtml(L('Cores vibrantes', 'Vibrant Colors', 'Colores vibrantes', locale))}</option>
+            <option value="natural">${escapeHtml(L('Cores naturais', 'Natural Colors', 'Colores naturales', locale))}</option>
+            <option value="neutral">${escapeHtml(L('Cores neutras', 'Neutral Colors', 'Colores neutros', locale))}</option>
           </select>
         </div>
         <div class="form-group">
-          <label class="form-label" for="cl-family">${isEn ? 'Family (50 families, A–Z)' : 'Família (50 famílias, A–Z)'}</label>
+          <label class="form-label" for="cl-family">${escapeHtml(L('Família (50 famílias, A–Z)', 'Family (50 families, A–Z)', 'Familia (50 familias, A–Z)', locale))}</label>
           <select id="cl-family" class="form-select">
-            <option value="all">${isEn ? 'All 50 families (500 colors)' : 'Todas as 50 famílias (500 cores)'}</option>
-            <option value="__favs__">${isEn ? '★ Favorites Only' : '★ Apenas favoritas'}</option>
+            <option value="all">${escapeHtml(L('Todas as 50 famílias (500 cores)', 'All 50 families (500 colors)', 'Todas las 50 familias (500 colores)', locale))}</option>
+            <option value="__favs__">${escapeHtml(L('★ Apenas favoritas', '★ Favorites Only', '★ Solo favoritas', locale))}</option>
             ${sortedMainFamilies.map((f) => `<option value="${escapeHtml(f.family)}">${escapeHtml(getFamilyDisplayName(f.family, locale))}</option>`).join('')}
           </select>
         </div>
         <div class="form-group">
-          <label class="form-label" for="cl-shade">${isEn ? 'Intensity (10 shades)' : 'Intensidade (10 tons)'}</label>
+          <label class="form-label" for="cl-shade">${escapeHtml(L('Intensidade (10 tons)', 'Intensity (10 shades)', 'Intensidad (10 tonos)', locale))}</label>
           <select id="cl-shade" class="form-select">
-            <option value="all">${isEn ? 'All 10 intensities' : 'Todas as 10 intensidades'}</option>
-            ${COLOR_SHADES.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('')}
+            <option value="all">${escapeHtml(L('Todas as 10 intensidades', 'All 10 intensities', 'Todas las 10 intensidades', locale))}</option>
+            ${COLOR_SHADES.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(getShadeDisplayName(s, locale))}</option>`).join('')}
           </select>
         </div>
       </div>
       <div class="form-actions" style="justify-content:space-between; align-items:center;">
         <span id="cl-count" class="text-sm text-secondary"></span>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" id="cl-exp-json" class="btn btn-secondary btn-sm">${isEn ? 'Export JSON' : 'Exportar JSON'}</button>
-          <button type="button" id="cl-exp-css" class="btn btn-secondary btn-sm">${isEn ? 'Export CSS Variables' : 'Exportar Variáveis CSS'}</button>
+          <button type="button" id="cl-exp-json" class="btn btn-secondary btn-sm">${escapeHtml(L('Exportar JSON', 'Export JSON', 'Exportar JSON', locale))}</button>
+          <button type="button" id="cl-exp-css" class="btn btn-secondary btn-sm">${escapeHtml(L('Exportar Variáveis CSS', 'Export CSS Variables', 'Exportar Variables CSS', locale))}</button>
         </div>
       </div>
     </div>
@@ -153,11 +152,11 @@ function renderLibrary(el) {
     const prevVal = famSel.value;
     const fams = style === 'pastel' ? getSortedFamilies(PASTEL_FAMILIES, locale) : sortedMainFamilies;
     const allLabel = style === 'pastel'
-      ? (isEn ? 'All 18 pastel families (90 colors)' : 'Todas as 18 famílias pastel (90 cores)')
-      : (isEn ? 'All 50 families (500 colors)' : 'Todas as 50 famílias (500 cores)');
+      ? L('Todas as 18 famílias pastel (90 cores)', 'All 18 pastel families (90 colors)', 'Todas las 18 familias pastel (90 colores)', locale)
+      : L('Todas as 50 famílias (500 cores)', 'All 50 families (500 colors)', 'Todas las 50 familias (500 colores)', locale);
     famSel.innerHTML = `
-      <option value="all">${allLabel}</option>
-      <option value="__favs__">${isEn ? '★ Favorites Only' : '★ Apenas favoritas'}</option>
+      <option value="all">${escapeHtml(allLabel)}</option>
+      <option value="__favs__">${escapeHtml(L('★ Apenas favoritas', '★ Favorites Only', '★ Solo favoritas', locale))}</option>
       ${fams.map((f) => `<option value="${escapeHtml(f.family)}">${escapeHtml(getFamilyDisplayName(f.family, locale))}</option>`).join('')}
     `;
     if ([...famSel.options].some((o) => o.value === prevVal)) famSel.value = prevVal;
@@ -182,8 +181,18 @@ function renderLibrary(el) {
       if (fam !== 'all' && fam !== '__favs__' && c.family !== fam) return false;
       if (shade !== 'all' && c.collection === 'main' && c.shade !== shade) return false;
       if (!q) return true;
-      const dispFam = getFamilyDisplayName(c.family, locale);
-      return normalizeText(`${c.name} ${c.family} ${dispFam} ${c.shade} ${c.hex} ${c.collection}`).includes(q);
+      const searchBlob = [
+        c.name,
+        c.family,
+        getFamilyDisplayName(c.family, 'en-US'),
+        getFamilyDisplayName(c.family, 'es-ES'),
+        c.shade,
+        getShadeDisplayName(c.shade, 'en-US'),
+        getShadeDisplayName(c.shade, 'es-ES'),
+        c.hex,
+        c.collection
+      ].join(' ');
+      return normalizeText(searchBlob).includes(q);
     });
   }
 
@@ -195,11 +204,15 @@ function renderLibrary(el) {
     const rgbStr = `rgb(${c.rgb.r}, ${c.rgb.g}, ${c.rgb.b})`;
     const hslStr = `hsl(${c.hsl.h}, ${c.hsl.s}%, ${c.hsl.l}%)`;
     const oklchStr = `oklch(${c.oklch.L} ${c.oklch.C} ${c.oklch.H})`;
+    const dispName = getColorDisplayName(c, locale);
+    const lightLbl = L('Claro', 'Light', 'Claro', locale);
+    const darkLbl = L('Escuro', 'Dark', 'Oscuro', locale);
+    const lowLbl = L('Baixo', 'Low', 'Bajo', locale);
 
     inspectorEl.innerHTML = `
       <div style="display:grid; grid-template-columns: minmax(180px, 240px) 1fr; gap:16px; align-items:center;">
         <div style="background:${c.hex}; color:${ink}; border-radius:var(--radius-md); padding:26px 16px; text-align:center; border:1px solid var(--border-strong);">
-          <div style="font-weight:700; font-size:1.05rem;">${escapeHtml(c.name)}</div>
+          <div style="font-weight:700; font-size:1.05rem;">${escapeHtml(dispName)}</div>
           <div class="mono" style="font-size:1.35rem; font-weight:800; margin-top:4px;">${c.hex}</div>
         </div>
         <div>
@@ -208,17 +221,17 @@ function renderLibrary(el) {
             <div class="result-metric"><div class="result-metric-label">HSL</div><div class="result-metric-value" style="font-size:0.9rem;">${hslStr}</div></div>
             <div class="result-metric"><div class="result-metric-label">OKLCH</div><div class="result-metric-value" style="font-size:0.9rem;">${oklchStr}</div></div>
             <div class="result-metric">
-              <div class="result-metric-label">Contraste WCAG (Texto Sugerido: ${ink})</div>
+              <div class="result-metric-label">${escapeHtml(L(`Contraste WCAG (Texto Sugerido: ${ink})`, `WCAG Contrast (Suggested Text: ${ink})`, `Contraste WCAG (Texto Sugerido: ${ink})`, locale))}</div>
               <div class="result-metric-value" style="font-size:0.85rem;">
-                Claro: ${wcagLight.ratio}:1 (${wcagLight.aaNormal ? 'AA' : 'Baixo'}) | Escuro: ${wcagDark.ratio}:1 (${wcagDark.aaNormal ? 'AA' : 'Baixo'})
+                ${escapeHtml(lightLbl)}: ${wcagLight.ratio}:1 (${wcagLight.aaNormal ? 'AA' : escapeHtml(lowLbl)}) | ${escapeHtml(darkLbl)}: ${wcagDark.ratio}:1 (${wcagDark.aaNormal ? 'AA' : escapeHtml(lowLbl)})
               </div>
             </div>
           </div>
           <div class="form-actions" style="margin-top:10px;">
-            <button type="button" class="btn btn-primary btn-sm ins-copy" data-val="${c.hex}">Copiar HEX</button>
-            <button type="button" class="btn btn-secondary btn-sm ins-copy" data-val="${rgbStr}">Copiar RGB</button>
-            <button type="button" class="btn btn-secondary btn-sm ins-copy" data-val="${oklchStr}">Copiar OKLCH</button>
-            <button type="button" class="btn btn-ghost btn-sm" id="ins-add-pal">+ Adicionar à Paleta</button>
+            <button type="button" class="btn btn-primary btn-sm ins-copy" data-val="${c.hex}">${escapeHtml(L('Copiar HEX', 'Copy HEX', 'Copiar HEX', locale))}</button>
+            <button type="button" class="btn btn-secondary btn-sm ins-copy" data-val="${rgbStr}">${escapeHtml(L('Copiar RGB', 'Copy RGB', 'Copiar RGB', locale))}</button>
+            <button type="button" class="btn btn-secondary btn-sm ins-copy" data-val="${oklchStr}">${escapeHtml(L('Copiar OKLCH', 'Copy OKLCH', 'Copiar OKLCH', locale))}</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="ins-add-pal">${escapeHtml(L('+ Adicionar à Paleta', '+ Add to Palette', '+ Añadir a la Paleta', locale))}</button>
           </div>
         </div>
       </div>
@@ -243,10 +256,10 @@ function renderLibrary(el) {
     customWrap.classList.remove('hidden');
     customWrap.innerHTML = `
       <div class="result-header" style="margin-bottom:10px;">
-        <span class="result-label">Paleta Personalizada (${customPalette.length} cores)</span>
+        <span class="result-label">${escapeHtml(L(`Paleta Personalizada (${customPalette.length} cores)`, `Custom Palette (${customPalette.length} colors)`, `Paleta Personalizada (${customPalette.length} colores)`, locale))}</span>
         <div style="display:flex; gap:6px;">
-          <button type="button" id="cp-copy-css" class="btn btn-secondary btn-sm">Copiar CSS</button>
-          <button type="button" id="cp-clear" class="btn btn-ghost btn-sm">Limpar</button>
+          <button type="button" id="cp-copy-css" class="btn btn-secondary btn-sm">${escapeHtml(L('Copiar CSS', 'Copy CSS', 'Copiar CSS', locale))}</button>
+          <button type="button" id="cp-clear" class="btn btn-ghost btn-sm">${escapeHtml(L('Limpar', 'Clear', 'Limpiar', locale))}</button>
         </div>
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:8px;">
@@ -258,7 +271,7 @@ function renderLibrary(el) {
       </div>
     `;
     customWrap.querySelector('#cp-copy-css').addEventListener('click', () => {
-      const css = `:root {\n${customPalette.map((c, i) => `  --meridian-custom-${i + 1}: ${c.hex}; /* ${c.name} */`).join('\n')}\n}`;
+      const css = `:root {\n${customPalette.map((c, i) => `  --meridian-custom-${i + 1}: ${c.hex}; /* ${getColorDisplayName(c, locale)} */`).join('\n')}\n}`;
       copyToClipboard(css);
     });
     customWrap.querySelector('#cp-clear').addEventListener('click', () => {
@@ -271,11 +284,16 @@ function renderLibrary(el) {
     const filtered = getFiltered();
     const favs = getColorFavs();
     const isPastelView = styleSel.value === 'pastel';
+    const favAria = L('Favoritar cor', 'Favorite color', 'Marcar color como favorito', locale);
+    const copyLbl = L('Copiar', 'Copy', 'Copiar', locale);
 
     if (isPastelView) {
-      countEl.textContent = isEn
-        ? `Pastel Collection: ${filtered.length} exclusive colors (Total library: ${ALL_COLORS_LIBRARY.length} unique HEX)`
-        : `Coleção Pastel: ${filtered.length} cores exclusivas (Biblioteca total: ${ALL_COLORS_LIBRARY.length} HEX únicos)`;
+      countEl.textContent = L(
+        `Coleção Pastel: ${filtered.length} cores exclusivas (Biblioteca total: ${ALL_COLORS_LIBRARY.length} HEX únicos)`,
+        `Pastel Collection: ${filtered.length} exclusive colors (Total library: ${ALL_COLORS_LIBRARY.length} unique HEX)`,
+        `Colección Pastel: ${filtered.length} colores exclusivos (Biblioteca total: ${ALL_COLORS_LIBRARY.length} HEX únicos)`,
+        locale
+      );
       grid.style.gridTemplateColumns = '1fr';
 
       const byFam = new Map();
@@ -288,13 +306,14 @@ function renderLibrary(el) {
         getFamilyDisplayName(a, locale).localeCompare(getFamilyDisplayName(b, locale), locale, { sensitivity: 'base' })
       );
 
+      const shadesWord = L('tons', 'shades', 'tonos', locale);
       grid.innerHTML = sortedKeys.map((fam) => {
         const items = byFam.get(fam);
         return `
           <div class="panel" style="padding:14px;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
               <strong>${escapeHtml(getFamilyDisplayName(fam, locale))}</strong>
-              <span class="badge badge-reference">${items.length} ${isEn ? 'shades' : 'tons'}</span>
+              <span class="badge badge-reference">${items.length} ${escapeHtml(shadesWord)}</span>
             </div>
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:8px;">
               ${items.map((c) => {
@@ -304,50 +323,55 @@ function renderLibrary(el) {
                   <div class="cl-card" data-hex="${c.hex}" style="background:${c.hex}; color:${ink}; border-radius:var(--radius-sm); padding:14px 10px; cursor:pointer; border:1px solid rgba(0,0,0,0.08);">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
                       <span class="mono" style="font-weight:700; font-size:0.88rem;">${c.hex}</span>
-                      <button type="button" class="btn btn-sm cl-fav" data-hex="${c.hex}" aria-label="Favoritar cor" style="background:rgba(0,0,0,0.16); color:${ink}; min-height:24px; padding:1px 6px;">${isFav ? '★' : '☆'}</button>
+                      <button type="button" class="btn btn-sm cl-fav" data-hex="${c.hex}" aria-label="${escapeHtml(favAria)}" style="background:rgba(0,0,0,0.16); color:${ink}; min-height:24px; padding:1px 6px;">${isFav ? '★' : '☆'}</button>
                     </div>
-                    <div style="font-size:0.78rem; font-weight:600; margin-bottom:6px;">${escapeHtml(c.shade)}</div>
-                    <button type="button" class="btn btn-sm copy-hex" data-hex="${c.hex}" style="background:rgba(0,0,0,0.16); color:${ink}; min-height:24px; padding:2px 8px; width:100%;">${isEn ? 'Copy' : 'Copiar'}</button>
+                    <div style="font-size:0.78rem; font-weight:600; margin-bottom:6px;">${escapeHtml(getShadeDisplayName(c.shade, locale))}</div>
+                    <button type="button" class="btn btn-sm copy-hex" data-hex="${c.hex}" style="background:rgba(0,0,0,0.16); color:${ink}; min-height:24px; padding:2px 8px; width:100%;">${escapeHtml(copyLbl)}</button>
                   </div>
                 `;
               }).join('')}
             </div>
           </div>
         `;
-      }).join('') || `<div class="panel text-secondary">${isEn ? 'No pastel colors found.' : 'Nenhuma cor pastel encontrada.'}</div>`;
+      }).join('') || `<div class="panel text-secondary">${escapeHtml(L('Nenhuma cor pastel encontrada.', 'No pastel colors found.', 'No se encontraron colores pastel.', locale))}</div>`;
       moreWrap.innerHTML = '';
       return;
     }
 
     grid.style.gridTemplateColumns = 'repeat(auto-fill, minmax(180px, 1fr))';
     const slice = filtered.slice(0, visibleCount);
-    countEl.textContent = isEn
-      ? `Showing ${slice.length} of ${filtered.length} colors (Main: 500 + Pastel: 90 = ${ALL_COLORS_LIBRARY.length} unique)`
-      : `Exibindo ${slice.length} de ${filtered.length} cores (Principais: 500 + Pastel: 90 = ${ALL_COLORS_LIBRARY.length} únicas)`;
+    countEl.textContent = L(
+      `Exibindo ${slice.length} de ${filtered.length} cores (Principais: 500 + Pastel: 90 = ${ALL_COLORS_LIBRARY.length} únicas)`,
+      `Showing ${slice.length} of ${filtered.length} colors (Main: 500 + Pastel: 90 = ${ALL_COLORS_LIBRARY.length} unique)`,
+      `Mostrando ${slice.length} de ${filtered.length} colores (Principales: 500 + Pastel: 90 = ${ALL_COLORS_LIBRARY.length} únicos)`,
+      locale
+    );
 
     grid.innerHTML = slice.map((c) => {
       const ink = getContrastingTextColor(c.hex);
       const isFav = favs.includes(c.hex);
       const dispFam = getFamilyDisplayName(c.family, locale);
+      const dispShade = getShadeDisplayName(c.shade, locale);
       return `
         <div class="panel cl-card" data-hex="${c.hex}" style="padding:0; overflow:hidden; cursor:pointer;">
           <div style="background:${c.hex}; color:${ink}; padding:16px 12px; font-family:var(--font-mono); font-weight:700; display:flex; justify-content:space-between; align-items:center;">
             <span>${c.hex}</span>
             <div style="display:flex; gap:4px;">
-              <button type="button" class="btn btn-sm cl-fav" data-hex="${c.hex}" aria-label="Favoritar cor" style="background:rgba(0,0,0,0.22); color:${ink}; min-height:26px; padding:2px 7px;">${isFav ? '★' : '☆'}</button>
-              <button type="button" class="btn btn-sm copy-hex" data-hex="${c.hex}" style="background:rgba(0,0,0,0.22); color:${ink}; min-height:26px; padding:2px 8px;">${isEn ? 'Copy' : 'Copiar'}</button>
+              <button type="button" class="btn btn-sm cl-fav" data-hex="${c.hex}" aria-label="${escapeHtml(favAria)}" style="background:rgba(0,0,0,0.22); color:${ink}; min-height:26px; padding:2px 7px;">${isFav ? '★' : '☆'}</button>
+              <button type="button" class="btn btn-sm copy-hex" data-hex="${c.hex}" style="background:rgba(0,0,0,0.22); color:${ink}; min-height:26px; padding:2px 8px;">${escapeHtml(copyLbl)}</button>
             </div>
           </div>
           <div style="padding:9px 11px;">
-            <div style="font-weight:600; font-size:0.86rem;">${escapeHtml(dispFam)} ${escapeHtml(c.shade)}</div>
-            <div class="text-xs text-muted">${escapeHtml(dispFam)} • ${escapeHtml(c.shade)}</div>
+            <div style="font-weight:600; font-size:0.86rem;">${escapeHtml(getColorDisplayName(c, locale))}</div>
+            <div class="text-xs text-muted">${escapeHtml(dispFam)} • ${escapeHtml(dispShade)}</div>
           </div>
         </div>
       `;
-    }).join('') || `<div class="panel text-secondary">${isEn ? 'No colors found.' : 'Nenhuma cor encontrada.'}</div>`;
+    }).join('') || `<div class="panel text-secondary">${escapeHtml(L('Nenhuma cor encontrada.', 'No colors found.', 'No se encontraron colores.', locale))}</div>`;
 
     if (filtered.length > visibleCount) {
-      moreWrap.innerHTML = `<button type="button" id="cl-load-more" class="btn btn-secondary">${isEn ? `Load more colors (${filtered.length - visibleCount} remaining)` : `Carregar mais cores (${filtered.length - visibleCount} restantes)`}</button>`;
+      const rem = filtered.length - visibleCount;
+      moreWrap.innerHTML = `<button type="button" id="cl-load-more" class="btn btn-secondary">${escapeHtml(L(`Carregar mais cores (${rem} restantes)`, `Load more colors (${rem} remaining)`, `Cargar más colores (${rem} restantes)`, locale))}</button>`;
       moreWrap.querySelector('#cl-load-more').addEventListener('click', () => {
         visibleCount += 100;
         paint();
@@ -401,7 +425,10 @@ function renderLibrary(el) {
     a.download = `meridian-colors-${data.length}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    showToast(`${data.length} cores exportadas em JSON.`, 'success');
+    showToast(
+      L(`${data.length} cores exportadas em JSON.`, `${data.length} colors exported as JSON.`, `${data.length} colores exportados en JSON.`, locale),
+      'success'
+    );
   });
 
   el.querySelector('#cl-exp-css').addEventListener('click', () => {
@@ -416,6 +443,7 @@ function renderLibrary(el) {
 }
 
 function renderGradients(el) {
+  const locale = getLocale();
   let stops = [
     { color: '#15191F', pos: 0 },
     { color: '#F5CB45', pos: 100 }
@@ -423,19 +451,19 @@ function renderGradients(el) {
 
   el.innerHTML = `
     <section class="panel">
-      <h2 style="margin-top:0;">Gerador de Gradientes CSS</h2>
+      <h2 style="margin-top:0;">${escapeHtml(L('Gerador de Gradientes CSS', 'CSS Gradient Generator', 'Generador de Degradados CSS', locale))}</h2>
       <div id="grad-preview" style="height:160px; border-radius:var(--radius-md); border:1px solid var(--border-strong); margin-bottom:16px;"></div>
       <div class="form-grid">
         <div class="form-group">
-          <label class="form-label" for="grad-type">Tipo</label>
+          <label class="form-label" for="grad-type">${escapeHtml(L('Tipo', 'Type', 'Tipo', locale))}</label>
           <select id="grad-type" class="form-select">
-            <option value="linear">Linear</option>
-            <option value="radial">Radial</option>
-            <option value="conic">Cônico</option>
+            <option value="linear">${escapeHtml(L('Linear', 'Linear', 'Lineal', locale))}</option>
+            <option value="radial">${escapeHtml(L('Radial', 'Radial', 'Radial', locale))}</option>
+            <option value="conic">${escapeHtml(L('Cônico', 'Conic', 'Cónico', locale))}</option>
           </select>
         </div>
         <div class="form-group">
-          <label class="form-label" for="grad-angle">Ângulo <span class="form-unit" id="grad-angle-val">135°</span></label>
+          <label class="form-label" for="grad-angle">${escapeHtml(L('Ângulo', 'Angle', 'Ángulo', locale))} <span class="form-unit" id="grad-angle-val">135°</span></label>
           <input id="grad-angle" class="form-input" type="range" min="0" max="360" value="135">
         </div>
       </div>
@@ -443,15 +471,15 @@ function renderGradients(el) {
       <div id="grad-stops" style="display:grid; gap:10px; margin-top:14px;"></div>
 
       <div class="form-actions">
-        <button type="button" id="grad-add" class="btn btn-secondary btn-sm">+ Adicionar Cor</button>
-        <button type="button" id="grad-expand" class="btn btn-secondary btn-sm">Ampliar Pré-visualização</button>
-        <button type="button" id="grad-reset" class="btn btn-ghost btn-sm">Reiniciar</button>
+        <button type="button" id="grad-add" class="btn btn-secondary btn-sm">${escapeHtml(L('+ Adicionar Cor', '+ Add Color', '+ Añadir Color', locale))}</button>
+        <button type="button" id="grad-expand" class="btn btn-secondary btn-sm">${escapeHtml(L('Ampliar Pré-visualização', 'Expand Preview', 'Ampliar Vista Previa', locale))}</button>
+        <button type="button" id="grad-reset" class="btn btn-ghost btn-sm">${escapeHtml(L('Reiniciar', 'Reset', 'Reiniciar', locale))}</button>
       </div>
 
       <div class="result-box success">
         <div class="result-header">
-          <span class="result-label">Código CSS</span>
-          <button type="button" id="grad-copy" class="btn btn-primary btn-sm">Copiar CSS</button>
+          <span class="result-label">${escapeHtml(L('Código CSS', 'CSS Code', 'Código CSS', locale))}</span>
+          <button type="button" id="grad-copy" class="btn btn-primary btn-sm">${escapeHtml(L('Copiar CSS', 'Copy CSS', 'Copiar CSS', locale))}</button>
         </div>
         <div id="grad-css" class="formula-bar" style="margin-top:0;"></div>
       </div>
@@ -473,14 +501,15 @@ function renderGradients(el) {
   }
 
   function renderStops() {
+    const removeLbl = L('Remover', 'Remove', 'Eliminar', locale);
     stopsWrap.innerHTML = stops.map((st, idx) => `
       <div class="history-item">
         <div style="display:flex; align-items:center; gap:10px; flex:1;">
-          <input type="color" class="st-col" data-i="${idx}" value="${st.color}" aria-label="Cor ${idx + 1}" style="width:42px; height:34px; border:none; background:none;">
-          <input type="range" class="st-pos" data-i="${idx}" min="0" max="100" value="${st.pos}" aria-label="Posição ${idx + 1}" style="flex:1;">
+          <input type="color" class="st-col" data-i="${idx}" value="${st.color}" aria-label="${escapeHtml(L(`Cor ${idx + 1}`, `Color ${idx + 1}`, `Color ${idx + 1}`, locale))}" style="width:42px; height:34px; border:none; background:none;">
+          <input type="range" class="st-pos" data-i="${idx}" min="0" max="100" value="${st.pos}" aria-label="${escapeHtml(L(`Posição ${idx + 1}`, `Position ${idx + 1}`, `Posición ${idx + 1}`, locale))}" style="flex:1;">
           <span class="mono text-sm">${st.pos}%</span>
         </div>
-        ${stops.length > 2 ? `<button type="button" class="btn btn-ghost btn-sm st-del" data-i="${idx}">Remover</button>` : ''}
+        ${stops.length > 2 ? `<button type="button" class="btn btn-ghost btn-sm st-del" data-i="${idx}">${escapeHtml(removeLbl)}</button>` : ''}
       </div>
     `).join('');
 
@@ -524,7 +553,7 @@ function togglePaletteFav(entry) {
 
 function renderHarmonies(el) {
   const locale = getLocale();
-  const L = locale === 'en-US' ? {
+  const txt = locale === 'en-US' ? {
     title: 'Harmonious Palettes',
     basePicker: 'Base Color',
     hexLabel: 'HEX',
@@ -540,12 +569,16 @@ function renderHarmonies(el) {
     fashionSub: 'Smart color combinations for outfits, looks, and occasions.',
     fashionGroups: { urban: 'Urban Style', casual: 'Casual Style', sport: 'Sport Style', formal: 'Formal & Gala' },
     favsTitle: 'Favorite Palettes',
+    favAria: 'Favorite palette',
+    removeFavAria: 'Remove favorite',
     copyPal: 'Copy Palette',
     preview: 'Preview',
     previewTitle: 'Compact UI Preview',
+    previewBrand: 'MERIDIAN UI',
     previewCardTitle: 'Sample Interface Card',
     previewCardText: 'Typography, hierarchy, and visual balance applied from your selected palette.',
     previewBtn: 'Primary Action',
+    lowContrast: 'Low',
     close: 'Close'
   } : locale === 'es-ES' ? {
     title: 'Paletas Armónicas',
@@ -563,12 +596,16 @@ function renderHarmonies(el) {
     fashionSub: 'Combinaciones cromáticas inteligentes para ropa, looks y diferentes ocasiones.',
     fashionGroups: { urban: 'Estilo urbano', casual: 'Estilo casual', sport: 'Estilo deportivo', formal: 'Estilo formal y gala' },
     favsTitle: 'Paletas Favoritas',
+    favAria: 'Marcar paleta como favorita',
+    removeFavAria: 'Eliminar favorito',
     copyPal: 'Copiar Paleta',
     preview: 'Vista previa',
     previewTitle: 'Vista Previa Compacta de UI',
+    previewBrand: 'Interfaz MERIDIAN',
     previewCardTitle: 'Tarjeta de Ejemplo',
     previewCardText: 'Tipografía, jerarquía y equilibrio visual aplicados desde la paleta seleccionada.',
     previewBtn: 'Acción Principal',
+    lowContrast: 'Bajo',
     close: 'Cerrar'
   } : {
     title: 'Paletas Harmoniosas',
@@ -586,16 +623,20 @@ function renderHarmonies(el) {
     fashionSub: 'Combinações cromáticas inteligentes para roupas, looks e diferentes ocasiões.',
     fashionGroups: { urban: 'Estilo urbano', casual: 'Estilo casual', sport: 'Estilo esportivo', formal: 'Estilo formal e gala' },
     favsTitle: 'Paletas Favoritas',
+    favAria: 'Favoritar paleta',
+    removeFavAria: 'Remover favorito',
     copyPal: 'Copiar Paleta',
     preview: 'Pré-visualizar',
     previewTitle: 'Pré-visualização Compacta de UI',
+    previewBrand: 'Interface MERIDIAN',
     previewCardTitle: 'Cartão de Exemplo',
     previewCardText: 'Tipografia, hierarquia e equilíbrio visual aplicados a partir da paleta selecionada.',
     previewBtn: 'Ação Principal',
+    lowContrast: 'Baixo',
     close: 'Fechar'
   };
 
-  const libSampleOptions = COLOR_FAMILIES.map((f) => {
+  const libSampleOptions = getSortedFamilies(COLOR_FAMILIES, locale).map((f) => {
     const origHex = f.hexes[5];
     return `<option value="${origHex}">${escapeHtml(getFamilyDisplayName(f.family, locale))} (${origHex})</option>`;
   }).join('');
@@ -603,16 +644,16 @@ function renderHarmonies(el) {
   el.innerHTML = `
     <section class="panel" style="margin-bottom:18px;">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
-        <h2 style="margin:0;">${escapeHtml(L.title)}</h2>
+        <h2 style="margin:0;">${escapeHtml(txt.title)}</h2>
         <span id="hm-base-match" class="badge badge-reference"></span>
       </div>
       <div class="form-grid">
         <div class="form-group">
-          <label class="form-label" for="hm-picker">${escapeHtml(L.basePicker)}</label>
+          <label class="form-label" for="hm-picker">${escapeHtml(txt.basePicker)}</label>
           <input id="hm-picker" class="form-input" type="color" value="#F5CB45" style="padding:4px; height:42px;">
         </div>
         <div class="form-group">
-          <label class="form-label" for="hm-hex">${escapeHtml(L.hexLabel)}</label>
+          <label class="form-label" for="hm-hex">${escapeHtml(txt.hexLabel)}</label>
           <input id="hm-hex" class="form-input mono" type="text" value="#F5CB45">
         </div>
         <div class="form-group">
@@ -620,9 +661,9 @@ function renderHarmonies(el) {
           <input id="hm-rgb" class="form-input mono" type="text" value="245, 203, 69" placeholder="245, 203, 69">
         </div>
         <div class="form-group">
-          <label class="form-label" for="hm-lib">${escapeHtml(L.libPick)}</label>
+          <label class="form-label" for="hm-lib">${escapeHtml(txt.libPick)}</label>
           <select id="hm-lib" class="form-select">
-            <option value="">${escapeHtml(L.libPlaceholder)}</option>
+            <option value="">${escapeHtml(txt.libPlaceholder)}</option>
             ${libSampleOptions}
           </select>
         </div>
@@ -638,24 +679,24 @@ function renderHarmonies(el) {
 
     <!-- Seção 1: Combinações Técnicas -->
     <div style="margin-bottom:10px;">
-      <h2 style="margin:0;">${escapeHtml(L.techTitle)}</h2>
-      <p class="text-sm text-secondary" style="margin:2px 0 0;">${escapeHtml(L.techSub)}</p>
+      <h2 style="margin:0;">${escapeHtml(txt.techTitle)}</h2>
+      <p class="text-sm text-secondary" style="margin:2px 0 0;">${escapeHtml(txt.techSub)}</p>
     </div>
     <div id="hm-tech-grid" class="card-grid" style="margin-bottom:28px;"></div>
 
     <!-- Seção 2: ✦ Inspirações Inteligentes (IA) -->
     <div style="margin-bottom:12px; display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
-      <h2 style="margin:0;">${escapeHtml(L.aiTitle)}</h2>
-      <span class="badge badge-reference" style="font-family:var(--font-mono);">${escapeHtml(L.aiBadge)}</span>
-      <p class="text-sm text-secondary" style="margin:0; width:100%;">${escapeHtml(L.aiSub)}</p>
+      <h2 style="margin:0;">${escapeHtml(txt.aiTitle)}</h2>
+      <span class="badge badge-reference" style="font-family:var(--font-mono);">${escapeHtml(txt.aiBadge)}</span>
+      <p class="text-sm text-secondary" style="margin:0; width:100%;">${escapeHtml(txt.aiSub)}</p>
     </div>
     <div id="hm-ai-wrap" style="display:grid; gap:22px; margin-bottom:28px;"></div>
 
     <!-- Seção 3: ✦ Estilo & Vestuário (IA) -->
     <div style="margin-bottom:12px; display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
-      <h2 style="margin:0;">${escapeHtml(L.fashionTitle)}</h2>
-      <span class="badge badge-reference" style="font-family:var(--font-mono);">${escapeHtml(L.aiBadge)}</span>
-      <p class="text-sm text-secondary" style="margin:0; width:100%;">${escapeHtml(L.fashionSub)}</p>
+      <h2 style="margin:0;">${escapeHtml(txt.fashionTitle)}</h2>
+      <span class="badge badge-reference" style="font-family:var(--font-mono);">${escapeHtml(txt.aiBadge)}</span>
+      <p class="text-sm text-secondary" style="margin:0; width:100%;">${escapeHtml(txt.fashionSub)}</p>
     </div>
     <div id="hm-fashion-wrap" style="display:grid; gap:22px;"></div>
   `;
@@ -678,7 +719,7 @@ function renderHarmonies(el) {
     const palKey = `${baseHex}::${pal.id}`;
     const isFav = favKeys.has(palKey);
     const wcagHtml = pal.wcag
-      ? `<div class="text-xs mono text-secondary" style="margin-top:6px;">WCAG: ${pal.wcag.bgTextContrast.ratio}:1 (${pal.wcag.bgTextContrast.aaaNormal ? 'AAA' : pal.wcag.bgTextContrast.aaNormal ? 'AA' : 'Baixo'})</div>`
+      ? `<div class="text-xs mono text-secondary" style="margin-top:6px;">WCAG: ${pal.wcag.bgTextContrast.ratio}:1 (${pal.wcag.bgTextContrast.aaaNormal ? 'AAA' : pal.wcag.bgTextContrast.aaNormal ? 'AA' : escapeHtml(txt.lowContrast)})</div>`
       : '';
 
     return `
@@ -688,7 +729,7 @@ function renderHarmonies(el) {
             <h3 style="margin:0; font-size:0.96rem;">${escapeHtml(pal.name)}</h3>
             <p class="text-xs text-secondary" style="margin:2px 0 0;">${escapeHtml(pal.description)}</p>
           </div>
-          <button type="button" class="btn btn-ghost btn-sm hm-fav-btn" data-pal-id="${pal.id}" aria-label="Favoritar paleta" style="min-height:28px; padding:2px 7px; color:${isFav ? 'var(--accent)' : 'var(--text-muted)'};">${isFav ? '★' : '☆'}</button>
+          <button type="button" class="btn btn-ghost btn-sm hm-fav-btn" data-pal-id="${pal.id}" aria-label="${escapeHtml(txt.favAria)}" style="min-height:28px; padding:2px 7px; color:${isFav ? 'var(--accent)' : 'var(--text-muted)'};">${isFav ? '★' : '☆'}</button>
         </div>
 
         <div style="display:flex; border-radius:var(--radius-sm); overflow:hidden; border:1px solid var(--border-subtle); min-height:64px;">
@@ -705,8 +746,8 @@ function renderHarmonies(el) {
         </div>
         ${wcagHtml}
         <div style="display:flex; gap:6px; justify-content:flex-end; margin-top:auto;">
-          <button type="button" class="btn btn-ghost btn-sm hm-prev-btn" data-pal-id="${pal.id}">${escapeHtml(L.preview)}</button>
-          <button type="button" class="btn btn-secondary btn-sm hm-copy-pal" data-hexes="${pal.hexes.join(', ')}">${escapeHtml(L.copyPal)}</button>
+          <button type="button" class="btn btn-ghost btn-sm hm-prev-btn" data-pal-id="${pal.id}">${escapeHtml(txt.preview)}</button>
+          <button type="button" class="btn btn-secondary btn-sm hm-copy-pal" data-hexes="${pal.hexes.join(', ')}">${escapeHtml(txt.copyPal)}</button>
         </div>
       </article>
     `;
@@ -721,7 +762,7 @@ function renderHarmonies(el) {
     favsPanel.classList.remove('hidden');
     favsPanel.innerHTML = `
       <div class="result-header" style="margin-bottom:10px;">
-        <span class="result-label">${escapeHtml(L.favsTitle)} (${favs.length})</span>
+        <span class="result-label">${escapeHtml(txt.favsTitle)} (${favs.length})</span>
       </div>
       <div style="display:grid; gap:8px;">
         ${favs.map((f) => `
@@ -734,8 +775,8 @@ function renderHarmonies(el) {
               </div>
             </div>
             <div style="display:flex; gap:6px;">
-              <button type="button" class="btn btn-secondary btn-sm fav-copy-btn" data-hexes="${f.hexes.join(', ')}">${escapeHtml(L.copyPal)}</button>
-              <button type="button" class="btn btn-ghost btn-sm fav-del-btn" data-key="${escapeHtml(f.key)}" aria-label="Remover favorito">✕</button>
+              <button type="button" class="btn btn-secondary btn-sm fav-copy-btn" data-hexes="${f.hexes.join(', ')}">${escapeHtml(txt.copyPal)}</button>
+              <button type="button" class="btn btn-ghost btn-sm fav-del-btn" data-key="${escapeHtml(f.key)}" aria-label="${escapeHtml(txt.removeFavAria)}">✕</button>
             </div>
           </div>
         `).join('')}
@@ -763,19 +804,19 @@ function renderHarmonies(el) {
     previewPanel.classList.remove('hidden');
     previewPanel.innerHTML = `
       <div class="result-header" style="margin-bottom:12px;">
-        <span class="result-label">${escapeHtml(L.previewTitle)} — ${escapeHtml(pal.name)}</span>
-        <button type="button" id="hm-prev-close" class="btn btn-ghost btn-sm">${escapeHtml(L.close)}</button>
+        <span class="result-label">${escapeHtml(txt.previewTitle)} — ${escapeHtml(pal.name)}</span>
+        <button type="button" id="hm-prev-close" class="btn btn-ghost btn-sm">${escapeHtml(txt.close)}</button>
       </div>
       <div style="background:${bg}; color:${inkBg}; padding:20px; border-radius:var(--radius-md); border:1px solid var(--border-strong);">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-          <strong style="font-size:1.05rem;">MERIDIAN UI</strong>
-          <span class="mono text-xs">WCAG ${contrast.ratio}:1 (${contrast.aaaNormal ? 'AAA' : contrast.aaNormal ? 'AA' : 'Check'})</span>
+          <strong style="font-size:1.05rem;">${escapeHtml(txt.previewBrand)}</strong>
+          <span class="mono text-xs">WCAG ${contrast.ratio}:1 (${contrast.aaaNormal ? 'AAA' : contrast.aaNormal ? 'AA' : escapeHtml(txt.lowContrast)})</span>
         </div>
         <div style="background:${surface}; color:${getContrastingTextColor(surface)}; padding:14px; border-radius:var(--radius-sm); margin-bottom:12px;">
-          <strong>${escapeHtml(L.previewCardTitle)}</strong>
-          <p class="text-sm" style="margin:4px 0 0; opacity:0.9;">${escapeHtml(L.previewCardText)}</p>
+          <strong>${escapeHtml(txt.previewCardTitle)}</strong>
+          <p class="text-sm" style="margin:4px 0 0; opacity:0.9;">${escapeHtml(txt.previewCardText)}</p>
         </div>
-        <button type="button" style="background:${accent}; color:${inkAcc}; border:none; padding:8px 16px; border-radius:6px; font-weight:700; cursor:default;">${escapeHtml(L.previewBtn)}</button>
+        <button type="button" style="background:${accent}; color:${inkAcc}; border:none; padding:8px 16px; border-radius:6px; font-weight:700; cursor:default;">${escapeHtml(txt.previewBtn)}</button>
       </div>
     `;
     previewPanel.querySelector('#hm-prev-close').addEventListener('click', () => previewPanel.classList.add('hidden'));
@@ -791,7 +832,7 @@ function renderHarmonies(el) {
       hexIn.value = data.baseHex;
       rgbIn.value = `${data.baseRgb.r}, ${data.baseRgb.g}, ${data.baseRgb.b}`;
       matchBadge.textContent = data.baseNearest
-        ? `≈ ${getFamilyDisplayName(data.baseNearest.family, locale)} (${data.baseNearest.name})`
+        ? `≈ ${data.baseNearest.family} (${data.baseNearest.name})`
         : data.baseHex;
 
       const favKeys = new Set(getPaletteFavs().map((x) => x.key));
@@ -802,7 +843,7 @@ function renderHarmonies(el) {
         const items = data.inspirations.filter((p) => p.group === gKey);
         return `
           <div>
-            <h3 style="margin:0 0 10px; font-size:0.98rem; color:var(--accent);">${escapeHtml(L.groups[gKey])} (${items.length})</h3>
+            <h3 style="margin:0 0 10px; font-size:0.98rem; color:var(--accent);">${escapeHtml(txt.groups[gKey])} (${items.length})</h3>
             <div class="card-grid">${items.map((p) => renderPaletteCard(p, data.baseHex, favKeys)).join('')}</div>
           </div>
         `;
@@ -813,7 +854,7 @@ function renderHarmonies(el) {
         const items = data.fashion.filter((p) => p.group === gKey);
         return `
           <div>
-            <h3 style="margin:0 0 10px; font-size:0.98rem; color:var(--accent);">${escapeHtml(L.fashionGroups[gKey])} (${items.length})</h3>
+            <h3 style="margin:0 0 10px; font-size:0.98rem; color:var(--accent);">${escapeHtml(txt.fashionGroups[gKey])} (${items.length})</h3>
             <div class="card-grid">${items.map((p) => renderPaletteCard(p, data.baseHex, favKeys)).join('')}</div>
           </div>
         `;
@@ -862,27 +903,38 @@ function renderHarmonies(el) {
 }
 
 function renderExtractor(el) {
+  const locale = getLocale();
   let extracted = [];
   el.innerHTML = `
     <section class="panel">
-      <h2 style="margin-top:0;">Paleta Inteligente de Imagens (Canvas Local + MERIDIAN Colors)</h2>
-      <p class="text-sm text-secondary" style="margin-top:0;">Envie uma imagem (PNG, JPG ou WebP) para extrair localmente cores representativas com deduplicação, proporção visual e correspondência automática com as 590 cores do MERIDIAN.</p>
+      <h2 style="margin-top:0;">${escapeHtml(L(
+        `Paleta Inteligente de Imagens (Canvas Local + ${t('colors.title')})`,
+        `Smart Image Palette (Local Canvas + ${t('colors.title')})`,
+        `Paleta Inteligente de Imágenes (Canvas Local + ${t('colors.title')})`,
+        locale
+      ))}</h2>
+      <p class="text-sm text-secondary" style="margin-top:0;">${escapeHtml(L(
+        'Envie uma imagem (PNG, JPG ou WebP) para extrair localmente cores representativas com deduplicação, proporção visual e correspondência automática com as 590 cores do MERIDIAN.',
+        'Upload an image (PNG, JPG, or WebP) to locally extract representative colors with deduplication, visual proportion, and automatic matching against all 590 MERIDIAN colors.',
+        'Sube una imagen (PNG, JPG o WebP) para extraer localmente colores representativos con deduplicación, proporción visual y correspondencia automática con los 590 colores de MERIDIAN.',
+        locale
+      ))}</p>
       <div class="form-grid">
         <div class="form-group">
-          <label class="form-label" for="ext-file">Imagem</label>
+          <label class="form-label" for="ext-file">${escapeHtml(L('Imagem', 'Image', 'Imagen', locale))}</label>
           <input id="ext-file" class="form-input" type="file" accept="image/png,image/jpeg,image/webp">
         </div>
         <div class="form-group">
-          <label class="form-label" for="ext-level">Nível de Extração</label>
+          <label class="form-label" for="ext-level">${escapeHtml(L('Nível de Extração', 'Extraction Level', 'Nivel de Extracción', locale))}</label>
           <select id="ext-level" class="form-select">
-            <option value="6">Essencial (até 6 cores)</option>
-            <option value="12" selected>Detalhada (até 12 cores)</option>
-            <option value="20">Avançada (até 20 cores)</option>
-            <option value="32">Máxima Diversidade (até 32 cores)</option>
+            <option value="6">${escapeHtml(L('Essencial (até 6 cores)', 'Essential (up to 6 colors)', 'Esencial (hasta 6 colores)', locale))}</option>
+            <option value="12" selected>${escapeHtml(L('Detalhada (até 12 cores)', 'Detailed (up to 12 colors)', 'Detallada (hasta 12 colores)', locale))}</option>
+            <option value="20">${escapeHtml(L('Avançada (até 20 cores)', 'Advanced (up to 20 colors)', 'Avanzada (hasta 20 colores)', locale))}</option>
+            <option value="32">${escapeHtml(L('Máxima Diversidade (até 32 cores)', 'Maximum Diversity (up to 32 colors)', 'Máxima Diversidad (hasta 32 colores)', locale))}</option>
           </select>
         </div>
         <div class="form-group">
-          <label class="form-label" for="ext-tol">Tolerância de Deduplicação <span class="form-unit" id="ext-tol-val">28</span></label>
+          <label class="form-label" for="ext-tol">${escapeHtml(L('Tolerância de Deduplicação', 'Deduplication Tolerance', 'Tolerancia de Deduplicación', locale))} <span class="form-unit" id="ext-tol-val">28</span></label>
           <input id="ext-tol" class="form-input" type="range" min="12" max="60" value="28">
         </div>
       </div>
@@ -916,11 +968,16 @@ function renderExtractor(el) {
 
     resEl.innerHTML = `
       <div class="result-header">
-        <span class="result-label">Paleta Inteligente Extraída (${extracted.length} cores representativas)</span>
+        <span class="result-label">${escapeHtml(L(
+          `Paleta Inteligente Extraída (${extracted.length} cores representativas)`,
+          `Extracted Smart Palette (${extracted.length} representative colors)`,
+          `Paleta Inteligente Extraída (${extracted.length} colores representativos)`,
+          locale
+        ))}</span>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-secondary btn-sm copy-all">Copiar HEX</button>
-          <button type="button" class="btn btn-secondary btn-sm copy-css">Copiar CSS</button>
-          <button type="button" class="btn btn-primary btn-sm export-pal">Exportar JSON</button>
+          <button type="button" class="btn btn-secondary btn-sm copy-all">${escapeHtml(L('Copiar HEX', 'Copy HEX', 'Copiar HEX', locale))}</button>
+          <button type="button" class="btn btn-secondary btn-sm copy-css">${escapeHtml(L('Copiar CSS', 'Copy CSS', 'Copiar CSS', locale))}</button>
+          <button type="button" class="btn btn-primary btn-sm export-pal">${escapeHtml(L('Exportar JSON', 'Export JSON', 'Exportar JSON', locale))}</button>
         </div>
       </div>
       <!-- Barra proporcional -->
@@ -931,7 +988,11 @@ function renderExtractor(el) {
         ${extracted.map((c) => {
           const ink = getContrastingTextColor(c.hex);
           const near = c.match?.nearest;
-          const matchTxt = near ? (c.match.exact ? `Exata: ${near.name}` : `≈ ${near.family} (${near.shade})`) : '';
+          const matchTxt = near
+            ? (c.match.exact
+                ? `${L('Exata', 'Exact', 'Exacta', locale)}: ${getColorDisplayName(near, locale)}`
+                : `≈ ${getFamilyDisplayName(near.family, locale)} (${getShadeDisplayName(near.shade, locale)})`)
+            : '';
           return `
             <div class="panel" style="padding:0; overflow:hidden;">
               <div style="background:${c.hex}; color:${ink}; padding:14px 10px; text-align:center;">
@@ -968,17 +1029,19 @@ function renderExtractor(el) {
   fileIn.addEventListener('change', () => {
     const file = fileIn.files?.[0];
     if (!file) return;
-    if (file.size > 15 * 1024 * 1024) return showToast('Arquivo muito grande (máx. 15 MB).', 'error');
+    if (file.size > 15 * 1024 * 1024) {
+      return showToast(L('Arquivo muito grande (máx. 15 MB).', 'File is too large (max 15 MB).', 'Archivo demasiado grande (máx. 15 MB).', locale), 'error');
+    }
     const reader = new FileReader();
     reader.onload = () => {
       const img = new Image();
       img.onload = () => {
         currentImg = img;
         preview.classList.remove('hidden');
-        preview.innerHTML = `<img src="${reader.result}" alt="Imagem carregada">`;
+        preview.innerHTML = `<img src="${reader.result}" alt="${escapeHtml(L('Imagem carregada', 'Uploaded image', 'Imagen cargada', locale))}">`;
         extractFromImage(img);
       };
-      img.onerror = () => showToast('Formato de imagem inválido ou corrompido.', 'error');
+      img.onerror = () => showToast(L('Formato de imagem inválido ou corrompido.', 'Invalid or corrupted image format.', 'Formato de imagen no válido o dañado.', locale), 'error');
       img.src = reader.result;
     };
     reader.readAsDataURL(file);

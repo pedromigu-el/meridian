@@ -3,15 +3,39 @@
 export default {
   app: {
     title: 'MERIDIAN — Tudo o que você precisa. Em um só lugar.',
+    metaDesc: 'MERIDIAN — Plataforma digital de ferramentas, calculadoras, conversores e recursos técnicos para engenharia elétrica, produtividade e cotidiano.',
     tagline: 'Tudo o que você precisa. Em um só lugar.',
     offlineReady: '100% Local e Offline',
+    offlineTitle: 'Executando 100% localmente no navegador',
     dataBackup: 'Dados e Backup',
     searchPlaceholder: 'Buscar ferramentas, calculadoras, tabelas... (atalho /)',
     searchAria: 'Pesquisa global de ferramentas',
+    searchResultsAria: 'Resultados da pesquisa',
     favoritesAria: 'Ver favoritos',
+    favoritesTitle: 'Favoritos',
+    favToggleAria: 'Alternar favorito',
+    favToggleTitle: 'Favoritar',
     themeAria: 'Alternar tema escuro/claro',
+    themeTitle: 'Alternar tema escuro/claro',
     languageLabel: 'Idioma',
-    navSection: 'Navegação'
+    navSection: 'Navegação',
+    navAria: 'Navegação principal',
+    homeAria: 'MERIDIAN Início',
+    openMenuAria: 'Abrir menu',
+    closeMenuAria: 'Fechar menu',
+    closeModalAria: 'Fechar janela',
+    importAria: 'Importar arquivo JSON de configurações',
+    prev: 'Anterior',
+    next: 'Próximo',
+    delHistoryAria: 'Excluir registro do histórico',
+    delHistoryTitle: 'Excluir registro',
+    loadModuleError: 'Erro ao carregar módulo:',
+    historyEnabledToast: 'Histórico global ativado.',
+    historyDisabledToast: 'Histórico global desativado.',
+    importErrorToast: 'Erro ao importar JSON.'
+  },
+  hub: {
+    breadcrumbAria: 'Navegação estrutural'
   },
   nav: {
     home: 'Início',
@@ -21,7 +45,7 @@ export default {
     colors: 'Cores',
     security: 'Segurança',
     digital: 'Ferramentas Digitais',
-    food: 'Food & Nutrição',
+    food: 'Alimentos e Nutrição',
     everyday: 'Cotidiano',
     mobility: 'Mobilidade',
     general: 'Calculadoras Gerais',
@@ -36,7 +60,7 @@ export default {
     electrical: 'Calculadoras, tabelas técnicas, dimensionamento e motores.',
     science: 'Científica, bases numéricas, geometria, resistores, ondas, pressão e energia.',
     world: 'Relógio mundial IANA, conversor de fusos, mapa interativo e aeroportos.',
-    colors: 'Biblioteca 500 cores (OKLCH), contraste WCAG, gradientes CSS, harmonias e extrator.',
+    colors: 'Biblioteca de 590 cores (OKLCH + Pastel), contraste WCAG, gradientes CSS, harmonias e extrator.',
     security: 'Senhas (1–120), frases-senha criptográficas e analisador de força.',
     digital: 'QR Code offline, formatador/validador JSON e comparador de textos.',
     food: 'Central nutricional offline (120 alimentos TACO/TBCA/USDA), comparador e refeições.',
@@ -52,12 +76,13 @@ export default {
   home: {
     eyebrow: 'PLATAFORMA MERIDIAN • 100% LOCAL E OFFLINE',
     heroTitle: 'Tudo o que você precisa. Em um só lugar.',
-    heroDesc: 'Ferramentas técnicas, calculadoras de engenharia elétrica (ABNT NBR 5410), ciência, fusos horários, 500 cores OKLCH, segurança e produtividade com precisão profissional.',
+    heroDesc: 'Ferramentas técnicas, calculadoras de engenharia elétrica (ABNT NBR 5410), ciência, fusos horários, 590 cores OKLCH, segurança e produtividade com precisão profissional.',
     btnElectrical: 'Abrir MERIDIAN Elétrica',
+    btnDiffStudio: 'Comparador de Textos',
     btnSizing: 'Dimensionar Condutores',
     btnTables: 'Tabelas Técnicas',
     yourFavorites: 'Seus Favoritos',
-    seeAll: 'Ver todos →',
+    seeAll: 'Ver todos',
     featuredTools: 'Ferramentas em Destaque',
     availableCategories: 'Categorias Disponíveis',
     exploreCategory: 'Explorar categoria',
@@ -144,9 +169,9 @@ export default {
   },
   colors: {
     title: 'MERIDIAN Cores',
-    subtitle: '50 famílias × 10 tonalidades = 500 cores únicas (OKLCH), contraste WCAG, gradientes CSS, harmonias e extrator local.',
+    subtitle: '50 famílias × 10 tonalidades + 90 pastéis = 590 cores únicas (OKLCH), contraste WCAG, gradientes CSS, harmonias e extrator local.',
     tabs: {
-      library: 'Biblioteca (500 Cores)',
+      library: 'Biblioteca (590 Cores)',
       gradients: 'Gradientes CSS',
       harmonies: 'Paletas Harmoniosas',
       extractor: 'Extrator de Imagens'
@@ -169,7 +194,7 @@ export default {
     pwdTitle: 'Gerador de Senhas Seguras (1 a 120 caracteres)',
     exactLength: 'Comprimento exato',
     generatePwd: 'Gerar Senha',
-    phraseTitle: 'Gerador de Frases-Senha (Passphrase)',
+    phraseTitle: 'Gerador de Frases-Senha',
     generatePhrase: 'Gerar Frase-Senha',
     analyzerTitle: 'Analisador de Força de Senhas',
     analyzerPlaceholder: 'Digite ou cole uma senha para avaliar...'
@@ -185,7 +210,7 @@ export default {
   },
   science: {
     title: 'MERIDIAN Ciência',
-    subtitle: 'Calculadora científica (parser seguro), bases numéricas, geometria, resistores por cores, ondas, pressão e energia.',
+    subtitle: 'Calculadora científica (analisador seguro), bases numéricas, geometria, resistores por cores, ondas, pressão e energia.',
     tabs: {
       scientific: 'Calculadora Científica',
       bases: 'Bases Numéricas',

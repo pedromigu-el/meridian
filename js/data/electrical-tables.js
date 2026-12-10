@@ -1,5 +1,6 @@
 // MERIDIAN Technical Reference Tables — Electrical Engineering
 // Cada tabela declara explicitamente: reliability, source, tableRef, conditions, units, reviewedAt, notes.
+import { L } from '../core/i18n.js';
 
 export const RELIABILITY_LABELS = {
   normative: { label: 'Dado Normativo', badgeClass: 'badge-normative' },
@@ -8,6 +9,32 @@ export const RELIABILITY_LABELS = {
   didactic: { label: 'Exemplo Didático', badgeClass: 'badge-didactic' },
   pending: { label: 'Pendente de Validação', badgeClass: 'badge-pending' }
 };
+
+export function getReliabilityLabel(key, locale = null) {
+  const map = {
+    normative: {
+      label: L('Dado Normativo', 'Normative Data', 'Dato Normativo', locale),
+      badgeClass: 'badge-normative'
+    },
+    manufacturer: {
+      label: L('Dado de Fabricante', 'Manufacturer Data', 'Dato de Fabricante', locale),
+      badgeClass: 'badge-manufacturer'
+    },
+    reference: {
+      label: L('Valor de Referência', 'Reference Value', 'Valor de Referencia', locale),
+      badgeClass: 'badge-reference'
+    },
+    didactic: {
+      label: L('Exemplo Didático', 'Educational Example', 'Ejemplo Didáctico', locale),
+      badgeClass: 'badge-didactic'
+    },
+    pending: {
+      label: L('Pendente de Validação', 'Pending Validation', 'Pendiente de Validación', locale),
+      badgeClass: 'badge-pending'
+    }
+  };
+  return map[key] || map.pending;
+}
 
 // Dados numéricos usados pelo motor de dimensionamento (ABNT NBR 5410:2004 — Tabela 36, Cobre, PVC 70°C, 30°C ambiente)
 export const AMPACITY_CU_PVC_30C = {
@@ -54,226 +81,644 @@ export const GROUPING_CORRECTION = {
 
 export const STANDARD_BREAKERS_A = [6, 10, 16, 20, 25, 32, 40, 50, 63, 70, 80, 100, 125, 150, 175, 200, 225, 250];
 
-export const TECHNICAL_TABLES = [
-  {
-    id: 'ampacity-cu-pvc',
-    title: 'Capacidade de Condução de Corrente — Cobre, PVC 70 °C',
-    reliability: 'normative',
-    source: 'ABNT NBR 5410:2004',
-    tableRef: 'Tabela 36 (extrato de consulta rápida)',
-    conditions: 'Condutores de cobre, isolação PVC (70 °C), temperatura ambiente de 30 °C, 2 ou 3 condutores carregados.',
-    units: 'Seção: mm² | Corrente: A',
-    reviewedAt: '2026-12-08',
-    notes: 'Aplicar fatores de correção por temperatura (Tabela 40) e agrupamento (Tabela 42) quando fora das condições de referência.',
-    columns: ['Seção (mm²)', 'B1 (2 cond.)', 'B1 (3 cond.)', 'B2 (2 cond.)', 'B2 (3 cond.)', 'C (2 cond.)', 'C (3 cond.)'],
-    rows: [1.5, 2.5, 4, 6, 10, 16, 25, 35, 50, 70, 95, 120].map((s) => [
-      `${s} mm²`,
-      `${AMPACITY_CU_PVC_30C.B1[2][s]} A`,
-      `${AMPACITY_CU_PVC_30C.B1[3][s]} A`,
-      `${AMPACITY_CU_PVC_30C.B2[2][s]} A`,
-      `${AMPACITY_CU_PVC_30C.B2[3][s]} A`,
-      `${AMPACITY_CU_PVC_30C.C[2][s]} A`,
-      `${AMPACITY_CU_PVC_30C.C[3][s]} A`
-    ])
-  },
-  {
-    id: 'nominal-sections',
-    title: 'Seções Nominais Padronizadas de Cabos Elétricos',
-    reliability: 'normative',
-    source: 'ABNT NBR NM 280 / IEC 60228',
-    tableRef: 'Série métrica padronizada',
-    conditions: 'Condutores de cobre e alumínio para instalações fixas e flexíveis.',
-    units: 'mm²',
-    reviewedAt: '2026-12-08',
-    notes: 'Seções comerciais mais comuns em instalações prediais e industriais de baixa tensão.',
-    columns: ['Seção Nominal', 'Aplicação Típica (Cobre)', 'Uso em Alumínio (NBR 5410)'],
-    rows: [
-      ['0,5 a 1,0 mm²', 'Sinalização, comando e controle', 'Não permitido'],
-      ['1,5 mm²', 'Iluminação (mínimo normativo)', 'Não permitido'],
-      ['2,5 mm²', 'Tomadas de uso geral / força (mínimo)', 'Não permitido'],
-      ['4,0 mm²', 'Circuitos de força, chuveiros 220V', 'Não permitido'],
-      ['6,0 mm²', 'Chuveiros 127V, ar-condicionado, alimentação', 'Não permitido'],
-      ['10,0 mm²', 'Alimentadores residenciais, subquadros', 'Não permitido'],
-      ['16,0 mm²', 'Alimentadores e ramais principais', 'Permitido apenas em instalações industriais/comerciais (item 6.2.3.8)'],
-      ['25,0 a 120,0 mm²', 'Distribuição principal, barramentos, motores', 'Permitido conforme critérios da NBR 5410']
-    ]
-  },
-  {
-    id: 'install-methods',
-    title: 'Métodos de Instalação de Referência',
-    reliability: 'normative',
-    source: 'ABNT NBR 5410:2004',
-    tableRef: 'Tabela 33 (resumo dos métodos mais utilizados)',
-    conditions: 'Instalações elétricas de baixa tensão.',
-    units: 'Código normativo',
-    reviewedAt: '2026-12-08',
-    notes: 'A escolha incorreta do método altera significativamente a dissipação térmica do cabo.',
-    columns: ['Método', 'Descrição Resumida', 'Exemplo Comum'],
-    rows: [
-      ['A1', 'Condutores isolados em eletroduto em parede termicamente isolante', 'Drywall com lã de vidro'],
-      ['B1', 'Condutores isolados em eletroduto aparente ou embutido em alvenaria', 'Eletroduto embutido em parede de alvenaria'],
-      ['B2', 'Cabo multipolar em eletroduto aparente ou embutido em alvenaria', 'Cabo PP/HEPR multipolar em eletroduto'],
-      ['C', 'Cabos unipolares ou multipolares sobre parede ou teto (sem afastamento)', 'Cabo fixado diretamente em alvenaria ou bandeja não perfurada'],
-      ['D', 'Cabos em eletroduto enterrado no solo', 'Ramal subterrâneo em duto corrugado'],
-      ['E / F', 'Cabos ao ar livre (bandeja perfurada, leito, escada)', 'Instalações industriais em eletrocalha perfurada']
-    ]
-  },
-  {
-    id: 'temp-factors',
-    title: 'Fatores de Correção por Temperatura Ambiente (Ar)',
-    reliability: 'normative',
-    source: 'ABNT NBR 5410:2004',
-    tableRef: 'Tabela 40',
-    conditions: 'Temperatura ambiente de referência: 30 °C (ar).',
-    units: '°C | Fator adimensional',
-    reviewedAt: '2026-12-08',
-    notes: 'Multiplicar a capacidade tabelada pelo fator correspondente à temperatura ambiente do local.',
-    columns: ['Temp. Ambiente (°C)', 'PVC (70 °C)', 'EPR / XLPE (90 °C)'],
-    rows: Object.keys(TEMP_CORRECTION_AIR.PVC).map((t) => [
-      `${t} °C`,
-      TEMP_CORRECTION_AIR.PVC[t].toFixed(2),
-      TEMP_CORRECTION_AIR.XLPE[t].toFixed(2)
-    ])
-  },
-  {
-    id: 'grouping-factors',
-    title: 'Fatores de Correção por Agrupamento de Circuitos',
-    reliability: 'normative',
-    source: 'ABNT NBR 5410:2004',
-    tableRef: 'Tabela 42 (Item 1 — em feixe / conduto fechado)',
-    conditions: 'Circuitos ou cabos multipolares agrupados no mesmo eletroduto, calha ou feixe.',
-    units: 'Nº de circuitos | Fator adimensional',
-    reviewedAt: '2026-12-08',
-    notes: 'Aplicável quando todos os circuitos operam simultaneamente próximos à corrente nominal.',
-    columns: ['Nº de Circuitos', 'Fator de Correção (fg)'],
-    rows: Object.entries(GROUPING_CORRECTION).map(([n, f]) => [`${n} circuito(s)`, f.toFixed(2)])
-  },
-  {
-    id: 'voltage-drop-limits',
-    title: 'Limites de Referência para Queda de Tensão',
-    reliability: 'normative',
-    source: 'ABNT NBR 5410:2004',
-    tableRef: 'Item 6.2.7.1',
-    conditions: 'Queda de tensão calculada entre a origem da instalação e qualquer ponto de utilização.',
-    units: '% da tensão nominal',
-    reviewedAt: '2026-12-08',
-    notes: 'Em nenhum caso a queda de tensão nos circuitos terminais pode ser superior a 4%.',
-    columns: ['Origem da Instalação', 'Iluminação / Outros Usos (Total)', 'Máximo em Circuitos Terminais'],
-    rows: [
-      ['Rede pública de distribuição em BT', '5% (total da origem ao ponto)', '4%'],
-      ['Subestação própria ou transformador exclusivo', '7% (total da origem ao ponto)', '4%'],
-      ['Gerador próprio', '7% (total da origem ao ponto)', '4%']
-    ]
-  },
-  {
-    id: 'breakers',
-    title: 'Disjuntores Termomagnéticos — Curvas e Correntes Usuais',
-    reliability: 'normative',
-    source: 'ABNT NBR NM 60898 / IEC 60898',
-    tableRef: 'Classificação de curvas de disparo magnético',
-    conditions: 'Minidisjuntores (DIN) para instalações residenciais, comerciais e similares.',
-    units: 'Múltiplo de In | Correntes em A',
-    reviewedAt: '2026-12-08',
-    notes: 'Correntes nominais comerciais típicas: 6, 10, 16, 20, 25, 32, 40, 50, 63 A.',
-    columns: ['Curva', 'Faixa de Disparo Magnético', 'Aplicação Típica'],
-    rows: [
-      ['Curva B', '3 × In a 5 × In', 'Cargas resistivas (chuveiros, aquecedores, iluminação incandescente/LED, tomadas)'],
-      ['Curva C', '5 × In a 10 × In', 'Cargas indutivas moderadas (ar-condicionado, micro-ondas, motores pequenos, iluminação fluorescente)'],
-      ['Curva D', '10 × In a 20 × In', 'Cargas com alta corrente de partida (motores pesados, transformadores, máquinas de solda)']
-    ]
-  },
-  {
-    id: 'conduits',
-    title: 'Eletrodutos — Taxa Máxima de Ocupação',
-    reliability: 'normative',
-    source: 'ABNT NBR 5410:2004',
-    tableRef: 'Item 6.2.11.1.6',
-    conditions: 'Relação entre a área total dos condutores (incluindo isolação) e a área interna útil do eletroduto.',
-    units: '% da área interna',
-    reviewedAt: '2026-12-08',
-    notes: 'Facilita o enfiação/desenfiação e evita superaquecimento e danos mecânicos à isolação.',
-    columns: ['Quantidade de Condutores no Eletroduto', 'Taxa Máxima de Ocupação'],
-    rows: [
-      ['1 condutor ou cabo', '53%'],
-      ['2 condutores ou cabos', '31%'],
-      ['3 ou mais condutores ou cabos', '40%']
-    ]
-  },
-  {
-    id: 'conductor-colors',
-    title: 'Identificação por Cores dos Condutores',
-    reliability: 'normative',
-    source: 'ABNT NBR 5410:2004',
-    tableRef: 'Item 6.1.5.3',
-    conditions: 'Identificação visual obrigatória quando feita pela cor da isolação.',
-    units: 'Cor padronizada',
-    reviewedAt: '2026-12-08',
-    notes: 'Nunca utilizar azul-claro ou verde/amarelo para condutor fase.',
-    columns: ['Função do Condutor', 'Cor Normativa', 'Observação'],
-    rows: [
-      ['Neutro (N)', 'Azul-claro', 'Uso exclusivo para neutro'],
-      ['Proteção / Terra (PE)', 'Verde-amarelo ou Verde', 'Uso exclusivo para aterramento de proteção'],
-      ['PEN (Neutro + Proteção)', 'Azul-claro com anilhas verde-amarelo nos pontos visíveis', 'Permitido apenas em seções >= 10 mm² (Cu)'],
-      ['Fase (L1, L2, L3)', 'Qualquer cor exceto azul-claro, verde ou verde-amarelo', 'Usualmente preto, vermelho, branco ou marrom']
-    ]
-  },
-  {
-    id: 'min-sections',
-    title: 'Seções Mínimas de Condutores em Instalações Fixas',
-    reliability: 'normative',
-    source: 'ABNT NBR 5410:2004',
-    tableRef: 'Tabela 47',
-    conditions: 'Condutores isolados e cabos em instalações fixas de baixa tensão.',
-    units: 'mm²',
-    reviewedAt: '2026-12-08',
-    notes: 'Mesmo que a corrente de projeto seja baixa, respeitar sempre a seção mínima mecânica.',
-    columns: ['Tipo de Circuito', 'Cobre (Mínimo)', 'Alumínio (Mínimo)'],
-    rows: [
-      ['Circuitos de iluminação', '1,5 mm²', '16 mm² (onde permitido)'],
-      ['Circuitos de força (incluindo tomadas)', '2,5 mm²', '16 mm² (onde permitido)'],
-      ['Circuitos de sinalização e controle', '0,5 mm²', 'Não aplicável']
-    ]
-  },
-  {
-    id: 'resistivity',
-    title: 'Resistividade Elétrica dos Materiais Condutores',
-    reliability: 'reference',
-    source: 'IEC 60028 / Literatura de Física e Engenharia Elétrica',
-    tableRef: 'Constantes físicas a 20 °C',
-    conditions: 'Temperatura de referência de 20 °C.',
-    units: 'Ω·mm²/m | Ω·m',
-    reviewedAt: '2026-12-08',
-    notes: 'A resistividade aumenta com a temperatura: ρ(T) = ρ20 · [1 + α · (T - 20)].',
-    columns: ['Material', 'Resistividade a 20 °C (Ω·mm²/m)', 'Coef. de Temperatura α (1/°C)'],
-    rows: [
-      ['Prata (Ag)', '0,0159', '0,0038'],
-      ['Cobre eletrolítico (Cu)', '0,0172', '0,00393'],
-      ['Ouro (Au)', '0,0244', '0,0034'],
-      ['Alumínio (Al)', '0,0282', '0,00403'],
-      ['Latão', '0,0700', '0,0015'],
-      ['Aço carbono (ref.)', '0,1430', '0,0050']
-    ]
-  },
-  {
-    id: 'motors-ref',
-    title: 'Características Típicas de Motores de Indução Trifásicos (4 Polos, 60 Hz)',
-    reliability: 'manufacturer',
-    source: 'Referência típica de catálogos de fabricantes (ex.: WEG W22 IR3)',
-    tableRef: 'Valores médios de referência — confirmar no catálogo do modelo exato',
-    conditions: 'Motores trifásicos 60 Hz, 4 polos (~1740 rpm), rendimento IR3, 220V / 380V.',
-    units: 'CV | kW | A',
-    reviewedAt: '2026-12-08',
-    notes: 'Valores típicos de referência. Para projeto definitivo, consultar sempre a placa do motor ou folha de dados do fabricante.',
-    columns: ['Potência (CV)', 'Potência (kW)', 'Corrente Típica 220V (A)', 'Corrente Típica 380V (A)', 'Rendimento Típico (%)'],
-    rows: [
-      ['1 CV', '0,75 kW', '3,0 A', '1,7 A', '82,5%'],
-      ['2 CV', '1,5 kW', '5,6 A', '3,2 A', '86,5%'],
-      ['3 CV', '2,2 kW', '8,0 A', '4,6 A', '87,5%'],
-      ['5 CV', '3,7 kW', '13,2 A', '7,6 A', '89,5%'],
-      ['7,5 CV', '5,5 kW', '19,4 A', '11,2 A', '91,0%'],
-      ['10 CV', '7,5 kW', '26,0 A', '15,0 A', '91,7%'],
-      ['15 CV', '11,0 kW', '38,0 A', '22,0 A', '92,4%'],
-      ['20 CV', '15,0 kW', '51,0 A', '29,5 A', '93,0%']
-    ]
-  }
-];
+export function getTechnicalTables(locale = null) {
+  const loc = (pt, en, es) => L(pt, en, es, locale);
+  const dec = (str) => (loc(',', '.', ',') === '.' ? str.replace(/,/g, '.') : str);
+
+  return [
+    {
+      id: 'ampacity-cu-pvc',
+      title: loc(
+        'Capacidade de Condução de Corrente — Cobre, PVC 70 °C',
+        'Current-Carrying Capacity (Ampacity) — Copper, PVC 70 °C',
+        'Capacidad de Conducción de Corriente — Cobre, PVC 70 °C'
+      ),
+      reliability: 'normative',
+      source: 'ABNT NBR 5410:2004',
+      tableRef: loc(
+        'Tabela 36 (extrato de consulta rápida)',
+        'Table 36 (quick reference excerpt)',
+        'Tabla 36 (extracto de consulta rápida)'
+      ),
+      conditions: loc(
+        'Condutores de cobre, isolação PVC (70 °C), temperatura ambiente de 30 °C, 2 ou 3 condutores carregados.',
+        'Copper conductors, PVC insulation (70 °C), 30 °C ambient temperature, 2 or 3 loaded conductors.',
+        'Conductores de cobre, aislamiento PVC (70 °C), temperatura ambiente de 30 °C, 2 o 3 conductores cargados.'
+      ),
+      units: loc(
+        'Seção: mm² | Corrente: A',
+        'Cross-section: mm² | Current: A',
+        'Sección: mm² | Corriente: A'
+      ),
+      reviewedAt: '2026-12-08',
+      notes: loc(
+        'Aplicar fatores de correção por temperatura (Tabela 40) e agrupamento (Tabela 42) quando fora das condições de referência.',
+        'Apply ambient temperature correction factors (Table 40) and grouping factors (Table 42) when outside reference conditions.',
+        'Aplicar factores de corrección por temperatura (Tabla 40) y agrupamiento (Tabla 42) fuera de las condiciones de referencia.'
+      ),
+      columns: [
+        loc('Seção (mm²)', 'Section (mm²)', 'Sección (mm²)'),
+        loc('B1 (2 cond.)', 'B1 (2 cond.)', 'B1 (2 cond.)'),
+        loc('B1 (3 cond.)', 'B1 (3 cond.)', 'B1 (3 cond.)'),
+        loc('B2 (2 cond.)', 'B2 (2 cond.)', 'B2 (2 cond.)'),
+        loc('B2 (3 cond.)', 'B2 (3 cond.)', 'B2 (3 cond.)'),
+        loc('C (2 cond.)', 'C (2 cond.)', 'C (2 cond.)'),
+        loc('C (3 cond.)', 'C (3 cond.)', 'C (3 cond.)')
+      ],
+      rows: [1.5, 2.5, 4, 6, 10, 16, 25, 35, 50, 70, 95, 120].map((s) => [
+        `${s} mm²`,
+        `${AMPACITY_CU_PVC_30C.B1[2][s]} A`,
+        `${AMPACITY_CU_PVC_30C.B1[3][s]} A`,
+        `${AMPACITY_CU_PVC_30C.B2[2][s]} A`,
+        `${AMPACITY_CU_PVC_30C.B2[3][s]} A`,
+        `${AMPACITY_CU_PVC_30C.C[2][s]} A`,
+        `${AMPACITY_CU_PVC_30C.C[3][s]} A`
+      ])
+    },
+    {
+      id: 'nominal-sections',
+      title: loc(
+        'Seções Nominais Padronizadas de Cabos Elétricos',
+        'Standard Nominal Cross-Sections of Electrical Cables',
+        'Secciones Nominales Normalizadas de Cables Eléctricos'
+      ),
+      reliability: 'normative',
+      source: 'ABNT NBR NM 280 / IEC 60228',
+      tableRef: loc(
+        'Série métrica padronizada',
+        'Standardized metric series',
+        'Serie métrica normalizada'
+      ),
+      conditions: loc(
+        'Condutores de cobre e alumínio para instalações fixas e flexíveis.',
+        'Copper and aluminum conductors for fixed and flexible installations.',
+        'Conductores de cobre y aluminio para instalaciones fijas y flexibles.'
+      ),
+      units: 'mm²',
+      reviewedAt: '2026-12-08',
+      notes: loc(
+        'Seções comerciais mais comuns em instalações prediais e industriais de baixa tensão.',
+        'Most common commercial cross-sections in low-voltage building and industrial installations.',
+        'Secciones comerciales más habituales en instalaciones edificatorias e industriales de baja tensión.'
+      ),
+      columns: [
+        loc('Seção Nominal', 'Nominal Section', 'Sección Nominal'),
+        loc('Aplicação Típica (Cobre)', 'Typical Application (Copper)', 'Aplicación Típica (Cobre)'),
+        loc('Uso em Alumínio (NBR 5410)', 'Aluminum Use (NBR 5410)', 'Uso en Aluminio (NBR 5410)')
+      ],
+      rows: [
+        [
+          loc('0,5 a 1,0 mm²', '0.5 to 1.0 mm²', '0,5 a 1,0 mm²'),
+          loc('Sinalização, comando e controle', 'Signaling, switching and control', 'Señalización, mando y control'),
+          loc('Não permitido', 'Not permitted', 'No permitido')
+        ],
+        [
+          dec('1,5 mm²'),
+          loc('Iluminação (mínimo normativo)', 'Lighting (normative minimum)', 'Alumbrado (mínimo normativo)'),
+          loc('Não permitido', 'Not permitted', 'No permitido')
+        ],
+        [
+          dec('2,5 mm²'),
+          loc('Tomadas de uso geral / força (mínimo)', 'General-purpose outlets / power (minimum)', 'Tomas de uso general / fuerza (mínimo)'),
+          loc('Não permitido', 'Not permitted', 'No permitido')
+        ],
+        [
+          dec('4,0 mm²'),
+          loc('Circuitos de força, chuveiros 220V', 'Power circuits, 220V electric showers', 'Circuitos de fuerza, calentadores 220 V'),
+          loc('Não permitido', 'Not permitted', 'No permitido')
+        ],
+        [
+          dec('6,0 mm²'),
+          loc('Chuveiros 127V, ar-condicionado, alimentação', '127V showers, air conditioning, feeders', 'Calentadores 127 V, climatización, acometidas'),
+          loc('Não permitido', 'Not permitted', 'No permitido')
+        ],
+        [
+          dec('10,0 mm²'),
+          loc('Alimentadores residenciais, subquadros', 'Residential feeders, subpanels', 'Derivaciones individuales, subcuadros'),
+          loc('Não permitido', 'Not permitted', 'No permitido')
+        ],
+        [
+          dec('16,0 mm²'),
+          loc('Alimentadores e ramais principais', 'Main feeders and distribution runs', 'Líneas generales y derivaciones principales'),
+          loc(
+            'Permitido apenas em instalações industriais/comerciais (item 6.2.3.8)',
+            'Permitted only in industrial/commercial installations (clause 6.2.3.8)',
+            'Permitido solo en instalaciones industriales/comerciales (punto 6.2.3.8)'
+          )
+        ],
+        [
+          loc('25,0 a 120,0 mm²', '25.0 to 120.0 mm²', '25,0 a 120,0 mm²'),
+          loc('Distribuição principal, barramentos, motores', 'Main distribution, busbars, motors', 'Distribución principal, embarrados, motores'),
+          loc(
+            'Permitido conforme critérios da NBR 5410',
+            'Permitted according to ABNT NBR 5410 criteria',
+            'Permitido según los criterios de la ABNT NBR 5410'
+          )
+        ]
+      ]
+    },
+    {
+      id: 'install-methods',
+      title: loc(
+        'Métodos de Instalação de Referência',
+        'Reference Installation Methods',
+        'Métodos de Instalación de Referencia'
+      ),
+      reliability: 'normative',
+      source: 'ABNT NBR 5410:2004',
+      tableRef: loc(
+        'Tabela 33 (resumo dos métodos mais utilizados)',
+        'Table 33 (summary of most common methods)',
+        'Tabla 33 (resumen de los métodos más utilizados)'
+      ),
+      conditions: loc(
+        'Instalações elétricas de baixa tensão.',
+        'Low-voltage electrical installations.',
+        'Instalaciones eléctricas de baja tensión.'
+      ),
+      units: loc('Código normativo', 'Normative code', 'Código normativo'),
+      reviewedAt: '2026-12-08',
+      notes: loc(
+        'A escolha incorreta do método altera significativamente a dissipação térmica do cabo.',
+        'Selecting the wrong installation method significantly affects cable heat dissipation.',
+        'Elegir un método incorrecto altera de forma significativa la disipación térmica del cable.'
+      ),
+      columns: [
+        loc('Método', 'Method', 'Método'),
+        loc('Descrição Resumida', 'Brief Description', 'Descripción Resumida'),
+        loc('Exemplo Comum', 'Common Example', 'Ejemplo Común')
+      ],
+      rows: [
+        [
+          'A1',
+          loc(
+            'Condutores isolados em eletroduto em parede termicamente isolante',
+            'Insulated conductors in conduit inside a thermally insulated wall',
+            'Conductores aislados en tubo dentro de pared térmicamente aislante'
+          ),
+          loc('Drywall com lã de vidro', 'Drywall with fiberglass insulation', 'Tabique seco con lana de vidrio')
+        ],
+        [
+          'B1',
+          loc(
+            'Condutores isolados em eletroduto aparente ou embutido em alvenaria',
+            'Insulated conductors in surface or embedded conduit in masonry',
+            'Conductores aislados en tubo visto o empotrado en obra'
+          ),
+          loc('Eletroduto embutido em parede de alvenaria', 'Conduit embedded in a masonry wall', 'Tubo empotrado en pared de ladrillo')
+        ],
+        [
+          'B2',
+          loc(
+            'Cabo multipolar em eletroduto aparente ou embutido em alvenaria',
+            'Multicore cable in surface or embedded conduit in masonry',
+            'Cable multiconductor en tubo visto o empotrado en obra'
+          ),
+          loc('Cabo PP/HEPR multipolar em eletroduto', 'Multicore sheathed/XLPE cable in conduit', 'Cable manguera/XLPE multiconductor bajo tubo')
+        ],
+        [
+          'C',
+          loc(
+            'Cabos unipolares ou multipolares sobre parede ou teto (sem afastamento)',
+            'Single-core or multicore cables clipped directly to wall or ceiling',
+            'Cables unipolares o multiconductores fijados sobre pared o techo'
+          ),
+          loc(
+            'Cabo fixado diretamente em alvenaria ou bandeja não perfurada',
+            'Cable clipped directly to masonry or unperforated cable tray',
+            'Cable fijado directamente sobre pared o bandeja no perforada'
+          )
+        ],
+        [
+          'D',
+          loc(
+            'Cabos em eletroduto enterrado no solo',
+            'Cables in conduit buried underground',
+            'Cables bajo tubo enterrado en el terreno'
+          ),
+          loc('Ramal subterrâneo em duto corrugado', 'Underground feeder in corrugated duct', 'Acometida subterránea en tubo corrugado')
+        ],
+        [
+          'E / F',
+          loc(
+            'Cabos ao ar livre (bandeja perfurada, leito, escada)',
+            'Cables in free air (perforated tray, cable ladder, cleats)',
+            'Cables al aire libre (bandeja perforada, escalera portacables)'
+          ),
+          loc(
+            'Instalações industriais em eletrocalha perfurada',
+            'Industrial runs on perforated cable trays',
+            'Instalaciones industriales en bandeja perforada'
+          )
+        ]
+      ]
+    },
+    {
+      id: 'temp-factors',
+      title: loc(
+        'Fatores de Correção por Temperatura Ambiente (Ar)',
+        'Ambient Temperature Correction Factors (Air)',
+        'Factores de Corrección por Temperatura Ambiente (Aire)'
+      ),
+      reliability: 'normative',
+      source: 'ABNT NBR 5410:2004',
+      tableRef: loc('Tabela 40', 'Table 40', 'Tabla 40'),
+      conditions: loc(
+        'Temperatura ambiente de referência: 30 °C (ar).',
+        'Reference ambient temperature: 30 °C (air).',
+        'Temperatura ambiente de referencia: 30 °C (aire).'
+      ),
+      units: loc('°C | Fator adimensional', '°C | Dimensionless factor', '°C | Factor adimensional'),
+      reviewedAt: '2026-12-08',
+      notes: loc(
+        'Multiplicar a capacidade tabelada pelo fator correspondente à temperatura ambiente do local.',
+        'Multiply the tabulated ampacity by the factor corresponding to the site ambient temperature.',
+        'Multiplicar la intensidad admisible tabulada por el factor correspondiente a la temperatura ambiente del local.'
+      ),
+      columns: [
+        loc('Temp. Ambiente (°C)', 'Ambient Temp. (°C)', 'Temp. Ambiente (°C)'),
+        'PVC (70 °C)',
+        'EPR / XLPE (90 °C)'
+      ],
+      rows: Object.keys(TEMP_CORRECTION_AIR.PVC).map((t) => [
+        `${t} °C`,
+        TEMP_CORRECTION_AIR.PVC[t].toFixed(2),
+        TEMP_CORRECTION_AIR.XLPE[t].toFixed(2)
+      ])
+    },
+    {
+      id: 'grouping-factors',
+      title: loc(
+        'Fatores de Correção por Agrupamento de Circuitos',
+        'Circuit Grouping Correction Factors',
+        'Factores de Corrección por Agrupamiento de Circuitos'
+      ),
+      reliability: 'normative',
+      source: 'ABNT NBR 5410:2004',
+      tableRef: loc(
+        'Tabela 42 (Item 1 — em feixe / conduto fechado)',
+        'Table 42 (Item 1 — bundled / enclosed conduit)',
+        'Tabla 42 (Punto 1 — en haz / conducto cerrado)'
+      ),
+      conditions: loc(
+        'Circuitos ou cabos multipolares agrupados no mesmo eletroduto, calha ou feixe.',
+        'Circuits or multicore cables grouped in the same conduit, trunking, or bundle.',
+        'Circuitos o cables multiconductores agrupados en el mismo tubo, canal o haz.'
+      ),
+      units: loc('Nº de circuitos | Fator adimensional', 'No. of circuits | Dimensionless factor', 'N.º de circuitos | Factor adimensional'),
+      reviewedAt: '2026-12-08',
+      notes: loc(
+        'Aplicável quando todos os circuitos operam simultaneamente próximos à corrente nominal.',
+        'Applicable when all grouped circuits operate simultaneously close to their rated current.',
+        'Aplicable cuando todos los circuitos funcionan simultáneamente cerca de su corriente nominal.'
+      ),
+      columns: [
+        loc('Nº de Circuitos', 'No. of Circuits', 'N.º de Circuitos'),
+        loc('Fator de Correção (fg)', 'Correction Factor (fg)', 'Factor de Corrección (fg)')
+      ],
+      rows: Object.entries(GROUPING_CORRECTION).map(([n, f]) => [
+        loc(
+          `${n} circuito(s)`,
+          `${n} ${Number(n) === 1 ? 'circuit' : 'circuits'}`,
+          `${n} ${Number(n) === 1 ? 'circuito' : 'circuitos'}`
+        ),
+        f.toFixed(2)
+      ])
+    },
+    {
+      id: 'voltage-drop-limits',
+      title: loc(
+        'Limites de Referência para Queda de Tensão',
+        'Reference Limits for Voltage Drop',
+        'Límites de Referencia para Caída de Tensión'
+      ),
+      reliability: 'normative',
+      source: 'ABNT NBR 5410:2004',
+      tableRef: loc('Item 6.2.7.1', 'Clause 6.2.7.1', 'Punto 6.2.7.1'),
+      conditions: loc(
+        'Queda de tensão calculada entre a origem da instalação e qualquer ponto de utilização.',
+        'Voltage drop calculated between the origin of the installation and any point of utilization.',
+        'Caída de tensión calculada entre el origen de la instalación y cualquier punto de utilización.'
+      ),
+      units: loc('% da tensão nominal', '% of nominal voltage', '% de la tensión nominal'),
+      reviewedAt: '2026-12-08',
+      notes: loc(
+        'Em nenhum caso a queda de tensão nos circuitos terminais pode ser superior a 4%.',
+        'In no case may the voltage drop in final branch circuits exceed 4%.',
+        'En ningún caso la caída de tensión en los circuitos terminales puede superar el 4%.'
+      ),
+      columns: [
+        loc('Origem da Instalação', 'Installation Origin', 'Origen de la Instalación'),
+        loc('Iluminação / Outros Usos (Total)', 'Lighting / Other Uses (Total)', 'Alumbrado / Otros Usos (Total)'),
+        loc('Máximo em Circuitos Terminais', 'Max. in Final Circuits', 'Máximo en Circuitos Terminales')
+      ],
+      rows: [
+        [
+          loc('Rede pública de distribuição em BT', 'Public LV distribution grid', 'Red pública de distribución en BT'),
+          loc('5% (total da origem ao ponto)', '5% (total from origin to load)', '5% (total del origen al punto)'),
+          '4%'
+        ],
+        [
+          loc('Subestação própria ou transformador exclusivo', 'Private substation or dedicated transformer', 'Centro de transformación propio o exclusivo'),
+          loc('7% (total da origem ao ponto)', '7% (total from origin to load)', '7% (total del origen al punto)'),
+          '4%'
+        ],
+        [
+          loc('Gerador próprio', 'Private generator', 'Grupo electrógeno propio'),
+          loc('7% (total da origem ao ponto)', '7% (total from origin to load)', '7% (total del origen al punto)'),
+          '4%'
+        ]
+      ]
+    },
+    {
+      id: 'breakers',
+      title: loc(
+        'Disjuntores Termomagnéticos — Curvas e Correntes Usuais',
+        'Thermal-Magnetic Circuit Breakers — Trip Curves and Ratings',
+        'Interruptores Magnetotérmicos — Curvas y Corrientes Habituales'
+      ),
+      reliability: 'normative',
+      source: 'ABNT NBR NM 60898 / IEC 60898',
+      tableRef: loc(
+        'Classificação de curvas de disparo magnético',
+        'Magnetic trip curve classification',
+        'Clasificación de curvas de disparo magnético'
+      ),
+      conditions: loc(
+        'Minidisjuntores (DIN) para instalações residenciais, comerciais e similares.',
+        'Miniature circuit breakers (DIN rail) for residential, commercial, and similar installations.',
+        'Interruptores automáticos modulares (DIN) para instalaciones residenciales, comerciales y similares.'
+      ),
+      units: loc('Múltiplo de In | Correntes em A', 'Multiple of In | Currents in A', 'Múltiplo de In | Corrientes en A'),
+      reviewedAt: '2026-12-08',
+      notes: loc(
+        'Correntes nominais comerciais típicas: 6, 10, 16, 20, 25, 32, 40, 50, 63 A.',
+        'Typical commercial rated currents: 6, 10, 16, 20, 25, 32, 40, 50, 63 A.',
+        'Corrientes nominales comerciales habituales: 6, 10, 16, 20, 25, 32, 40, 50, 63 A.'
+      ),
+      columns: [
+        loc('Curva', 'Curve', 'Curva'),
+        loc('Faixa de Disparo Magnético', 'Magnetic Trip Range', 'Rango de Disparo Magnético'),
+        loc('Aplicação Típica', 'Typical Application', 'Aplicación Típica')
+      ],
+      rows: [
+        [
+          loc('Curva B', 'Curve B', 'Curva B'),
+          loc('3 × In a 5 × In', '3 × In to 5 × In', '3 × In a 5 × In'),
+          loc(
+            'Cargas resistivas (chuveiros, aquecedores, iluminação incandescente/LED, tomadas)',
+            'Resistive loads (electric heaters, LED/incandescent lighting, general outlets)',
+            'Cargas resistivas (calentadores, alumbrado LED/incandescente, tomas generales)'
+          )
+        ],
+        [
+          loc('Curva C', 'Curve C', 'Curva C'),
+          loc('5 × In a 10 × In', '5 × In to 10 × In', '5 × In a 10 × In'),
+          loc(
+            'Cargas indutivas moderadas (ar-condicionado, micro-ondas, motores pequenos, iluminação fluorescente)',
+            'Moderate inductive loads (air conditioning, microwaves, small motors, fluorescent lighting)',
+            'Cargas inductivas moderadas (aire acondicionado, microondas, pequeños motores, fluorescencia)'
+          )
+        ],
+        [
+          loc('Curva D', 'Curve D', 'Curva D'),
+          loc('10 × In a 20 × In', '10 × In to 20 × In', '10 × In a 20 × In'),
+          loc(
+            'Cargas com alta corrente de partida (motores pesados, transformadores, máquinas de solda)',
+            'High-inrush loads (heavy motors, transformers, welding equipment)',
+            'Cargas con alta corriente de arranque (motores pesados, transformadores, equipos de soldadura)'
+          )
+        ]
+      ]
+    },
+    {
+      id: 'conduits',
+      title: loc(
+        'Eletrodutos — Taxa Máxima de Ocupação',
+        'Conduits — Maximum Fill Ratio',
+        'Tubos Protectores — Tasa Máxima de Ocupación'
+      ),
+      reliability: 'normative',
+      source: 'ABNT NBR 5410:2004',
+      tableRef: loc('Item 6.2.11.1.6', 'Clause 6.2.11.1.6', 'Punto 6.2.11.1.6'),
+      conditions: loc(
+        'Relação entre a área total dos condutores (incluindo isolação) e a área interna útil do eletroduto.',
+        'Ratio of total conductor cross-sectional area (including insulation) to internal conduit cross-sectional area.',
+        'Relación entre el área total de los conductores (incluido el aislamiento) y la sección interna útil del tubo.'
+      ),
+      units: loc('% da área interna', '% of internal area', '% del área interna'),
+      reviewedAt: '2026-12-08',
+      notes: loc(
+        'Facilita o enfiação/desenfiação e evita superaquecimento e danos mecânicos à isolação.',
+        'Facilitates wire pulling/replacement and prevents overheating and mechanical damage to insulation.',
+        'Facilita el cableado y sustitución, y evita el sobrecalentamiento y daños mecánicos en el aislamiento.'
+      ),
+      columns: [
+        loc('Quantidade de Condutores no Eletroduto', 'Number of Conductors in Conduit', 'Cantidad de Conductores en el Tubo'),
+        loc('Taxa Máxima de Ocupação', 'Maximum Fill Ratio', 'Tasa Máxima de Ocupación')
+      ],
+      rows: [
+        [loc('1 condutor ou cabo', '1 conductor or cable', '1 conductor o cable'), '53%'],
+        [loc('2 condutores ou cabos', '2 conductors or cables', '2 conductores o cables'), '31%'],
+        [loc('3 ou mais condutores ou cabos', '3 or more conductors or cables', '3 o más conductores o cables'), '40%']
+      ]
+    },
+    {
+      id: 'conductor-colors',
+      title: loc(
+        'Identificação por Cores dos Condutores',
+        'Conductor Color Identification',
+        'Identificación por Colores de los Conductores'
+      ),
+      reliability: 'normative',
+      source: 'ABNT NBR 5410:2004',
+      tableRef: loc('Item 6.1.5.3', 'Clause 6.1.5.3', 'Punto 6.1.5.3'),
+      conditions: loc(
+        'Identificação visual obrigatória quando feita pela cor da isolação.',
+        'Mandatory visual identification when performed by insulation color.',
+        'Identificación visual obligatoria cuando se realiza mediante el color del aislamiento.'
+      ),
+      units: loc('Cor padronizada', 'Standardized color', 'Color normalizado'),
+      reviewedAt: '2026-12-08',
+      notes: loc(
+        'Nunca utilizar azul-claro ou verde/amarelo para condutor fase.',
+        'Never use light blue or green/yellow for a phase (live) conductor.',
+        'Nunca utilizar azul claro ni verde-amarillo para un conductor de fase.'
+      ),
+      columns: [
+        loc('Função do Condutor', 'Conductor Function', 'Función del Conductor'),
+        loc('Cor Normativa', 'Normative Color', 'Color Normativo'),
+        loc('Observação', 'Note', 'Observación')
+      ],
+      rows: [
+        [
+          loc('Neutro (N)', 'Neutral (N)', 'Neutro (N)'),
+          loc('Azul-claro', 'Light blue', 'Azul claro'),
+          loc('Uso exclusivo para neutro', 'Exclusive for neutral conductor', 'Uso exclusivo para neutro')
+        ],
+        [
+          loc('Proteção / Terra (PE)', 'Protective Earth (PE)', 'Protección / Tierra (PE)'),
+          loc('Verde-amarelo ou Verde', 'Green-yellow or Green', 'Verde-amarillo o Verde'),
+          loc('Uso exclusivo para aterramento de proteção', 'Exclusive for protective grounding', 'Uso exclusivo para puesta a tierra de protección')
+        ],
+        [
+          loc('PEN (Neutro + Proteção)', 'PEN (Neutral + Earth)', 'PEN (Neutro + Protección)'),
+          loc(
+            'Azul-claro com anilhas verde-amarelo nos pontos visíveis',
+            'Light blue with green-yellow bands at visible terminations',
+            'Azul claro con marcas verde-amarillo en los puntos visibles'
+          ),
+          loc(
+            'Permitido apenas em seções >= 10 mm² (Cu)',
+            'Permitted only for cross-sections >= 10 mm² (Cu)',
+            'Permitido solo en secciones >= 10 mm² (Cu)'
+          )
+        ],
+        [
+          loc('Fase (L1, L2, L3)', 'Phase / Line (L1, L2, L3)', 'Fase (L1, L2, L3)'),
+          loc(
+            'Qualquer cor exceto azul-claro, verde ou verde-amarelo',
+            'Any color except light blue, green, or green-yellow',
+            'Cualquier color excepto azul claro, verde o verde-amarillo'
+          ),
+          loc(
+            'Usualmente preto, vermelho, branco ou marrom',
+            'Commonly black, red, white, or brown',
+            'Habitualmente negro, marrón, gris o rojo'
+          )
+        ]
+      ]
+    },
+    {
+      id: 'min-sections',
+      title: loc(
+        'Seções Mínimas de Condutores em Instalações Fixas',
+        'Minimum Conductor Cross-Sections in Fixed Installations',
+        'Secciones Mínimas de Conductores en Instalaciones Fijas'
+      ),
+      reliability: 'normative',
+      source: 'ABNT NBR 5410:2004',
+      tableRef: loc('Tabela 47', 'Table 47', 'Tabla 47'),
+      conditions: loc(
+        'Condutores isolados e cabos em instalações fixas de baixa tensão.',
+        'Insulated conductors and cables in fixed low-voltage installations.',
+        'Conductores aislados y cables en instalaciones fijas de baja tensión.'
+      ),
+      units: 'mm²',
+      reviewedAt: '2026-12-08',
+      notes: loc(
+        'Mesmo que a corrente de projeto seja baixa, respeitar sempre a seção mínima mecânica.',
+        'Even if the design current is low, always observe the minimum mechanical cross-section.',
+        'Aunque la corriente de diseño sea baja, respetar siempre la sección mínima mecánica.'
+      ),
+      columns: [
+        loc('Tipo de Circuito', 'Circuit Type', 'Tipo de Circuito'),
+        loc('Cobre (Mínimo)', 'Copper (Minimum)', 'Cobre (Mínimo)'),
+        loc('Alumínio (Mínimo)', 'Aluminum (Minimum)', 'Aluminio (Mínimo)')
+      ],
+      rows: [
+        [
+          loc('Circuitos de iluminação', 'Lighting circuits', 'Circuitos de alumbrado'),
+          dec('1,5 mm²'),
+          loc('16 mm² (onde permitido)', '16 mm² (where permitted)', '16 mm² (donde esté permitido)')
+        ],
+        [
+          loc('Circuitos de força (incluindo tomadas)', 'Power circuits (including outlets)', 'Circuitos de fuerza (incluidas tomas)'),
+          dec('2,5 mm²'),
+          loc('16 mm² (onde permitido)', '16 mm² (where permitted)', '16 mm² (donde esté permitido)')
+        ],
+        [
+          loc('Circuitos de sinalização e controle', 'Signaling and control circuits', 'Circuitos de señalización y control'),
+          dec('0,5 mm²'),
+          loc('Não aplicável', 'Not applicable', 'No aplicable')
+        ]
+      ]
+    },
+    {
+      id: 'resistivity',
+      title: loc(
+        'Resistividade Elétrica dos Materiais Condutores',
+        'Electrical Resistivity of Conductor Materials',
+        'Resistividad Eléctrica de los Materiales Conductores'
+      ),
+      reliability: 'reference',
+      source: loc(
+        'IEC 60028 / Literatura de Física e Engenharia Elétrica',
+        'IEC 60028 / Physics and Electrical Engineering Literature',
+        'IEC 60028 / Literatura de Física e Ingeniería Eléctrica'
+      ),
+      tableRef: loc('Constantes físicas a 20 °C', 'Physical constants at 20 °C', 'Constantes físicas a 20 °C'),
+      conditions: loc('Temperatura de referência de 20 °C.', 'Reference temperature of 20 °C.', 'Temperatura de referencia de 20 °C.'),
+      units: 'Ω·mm²/m | Ω·m',
+      reviewedAt: '2026-12-08',
+      notes: loc(
+        'A resistividade aumenta com a temperatura: ρ(T) = ρ20 · [1 + α · (T - 20)].',
+        'Resistivity increases with temperature: ρ(T) = ρ20 · [1 + α · (T - 20)].',
+        'La resistividad aumenta con la temperatura: ρ(T) = ρ20 · [1 + α · (T - 20)].'
+      ),
+      columns: [
+        loc('Material', 'Material', 'Material'),
+        loc('Resistividade a 20 °C (Ω·mm²/m)', 'Resistivity at 20 °C (Ω·mm²/m)', 'Resistividad a 20 °C (Ω·mm²/m)'),
+        loc('Coef. de Temperatura α (1/°C)', 'Temp. Coeff. α (1/°C)', 'Coef. de Temperatura α (1/°C)')
+      ],
+      rows: [
+        [loc('Prata (Ag)', 'Silver (Ag)', 'Plata (Ag)'), dec('0,0159'), dec('0,0038')],
+        [loc('Cobre eletrolítico (Cu)', 'Electrolytic copper (Cu)', 'Cobre electrolítico (Cu)'), dec('0,0172'), dec('0,00393')],
+        [loc('Ouro (Au)', 'Gold (Au)', 'Oro (Au)'), dec('0,0244'), dec('0,0034')],
+        [loc('Alumínio (Al)', 'Aluminum (Al)', 'Aluminio (Al)'), dec('0,0282'), dec('0,00403')],
+        [loc('Latão', 'Brass', 'Latón'), dec('0,0700'), dec('0,0015')],
+        [loc('Aço carbono (ref.)', 'Carbon steel (ref.)', 'Acero al carbono (ref.)'), dec('0,1430'), dec('0,0050')]
+      ]
+    },
+    {
+      id: 'motors-ref',
+      title: loc(
+        'Características Típicas de Motores de Indução Trifásicos (4 Polos, 60 Hz)',
+        'Typical Characteristics of 3-Phase Induction Motors (4 Poles, 60 Hz)',
+        'Características Típicas de Motores de Inducción Trifásicos (4 Polos, 60 Hz)'
+      ),
+      reliability: 'manufacturer',
+      source: loc(
+        'Referência típica de catálogos de fabricantes (ex.: WEG W22 IR3)',
+        'Typical manufacturer catalog reference (e.g., WEG W22 IE3/IR3)',
+        'Referencia típica de catálogos de fabricantes (p. ej., WEG W22 IE3/IR3)'
+      ),
+      tableRef: loc(
+        'Valores médios de referência — confirmar no catálogo do modelo exato',
+        'Typical reference values — verify in the exact model datasheet',
+        'Valores medios de referencia — confirmar en la ficha del modelo exacto'
+      ),
+      conditions: loc(
+        'Motores trifásicos 60 Hz, 4 polos (~1740 rpm), rendimento IR3, 220V / 380V.',
+        'Three-phase motors 60 Hz, 4 poles (~1740 rpm), IE3/IR3 efficiency, 220 V / 380 V.',
+        'Motores trifásicos 60 Hz, 4 polos (~1740 rpm), rendimiento IE3/IR3, 220 V / 380 V.'
+      ),
+      units: 'CV | kW | A',
+      reviewedAt: '2026-12-08',
+      notes: loc(
+        'Valores típicos de referência. Para projeto definitivo, consultar sempre a placa do motor ou folha de dados do fabricante.',
+        'Typical reference values. For final design, always consult the motor nameplate or manufacturer datasheet.',
+        'Valores típicos de referencia. Para el proyecto definitivo, consultar siempre la placa del motor o la ficha técnica del fabricante.'
+      ),
+      columns: [
+        loc('Potência (CV)', 'Power (CV)', 'Potencia (CV)'),
+        loc('Potência (kW)', 'Power (kW)', 'Potencia (kW)'),
+        loc('Corrente Típica 220V (A)', 'Typical Current 220V (A)', 'Corriente Típica 220 V (A)'),
+        loc('Corrente Típica 380V (A)', 'Typical Current 380V (A)', 'Corriente Típica 380 V (A)'),
+        loc('Rendimento Típico (%)', 'Typical Efficiency (%)', 'Rendimiento Típico (%)')
+      ],
+      rows: [
+        ['1 CV', dec('0,75 kW'), dec('3,0 A'), dec('1,7 A'), dec('82,5%')],
+        ['2 CV', dec('1,5 kW'), dec('5,6 A'), dec('3,2 A'), dec('86,5%')],
+        ['3 CV', dec('2,2 kW'), dec('8,0 A'), dec('4,6 A'), dec('87,5%')],
+        ['5 CV', dec('3,7 kW'), dec('13,2 A'), dec('7,6 A'), dec('89,5%')],
+        [dec('7,5 CV'), dec('5,5 kW'), dec('19,4 A'), dec('11,2 A'), dec('91,0%')],
+        ['10 CV', dec('7,5 kW'), dec('26,0 A'), dec('15,0 A'), dec('91,7%')],
+        ['15 CV', dec('11,0 kW'), dec('38,0 A'), dec('22,0 A'), dec('92,4%')],
+        ['20 CV', dec('15,0 kW'), dec('51,0 A'), dec('29,5 A'), dec('93,0%')]
+      ]
+    }
+  ];
+}
+
+export const TECHNICAL_TABLES = getTechnicalTables('pt-BR');

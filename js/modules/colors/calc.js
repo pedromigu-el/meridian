@@ -1,5 +1,6 @@
 // MERIDIAN Colors — Pure Color Math (sRGB, HSL, OKLCH, WCAG Contrast, Harmonies, CSS Gradients)
 import { hexToRgb, rgbToHex } from '../image/ui.js';
+import { L } from '../../core/i18n.js';
 
 export function rgbToHsl(r, g, b) {
   const rn = r / 255;
@@ -135,18 +136,22 @@ export function generateHarmonyPalette(baseHex, type = 'complementary') {
   if (type === 'complementary') return [normBase, hslToHex(h + 180, s, l)];
   if (type === 'analogous') return [hslToHex(h - 30, s, l), normBase, hslToHex(h + 30, s, l)];
   if (type === 'triadic') return [normBase, hslToHex(h + 120, s, l), hslToHex(h + 240, s, l)];
-  throw new Error('Tipo de harmonia inválido.');
+  throw new Error(L('Tipo de harmonia inválido.', 'Invalid harmony type.', 'Tipo de armonía no válido.'));
 }
 
 export function buildGradientCSS({ type = 'linear', angle = 135, stops = [] }) {
   if (!Array.isArray(stops) || stops.length < 2) {
-    throw new Error('Informe pelo menos 2 cores para o gradiente.');
+    throw new Error(L(
+      'Informe pelo menos 2 cores para o gradiente.',
+      'Provide at least 2 colors for the gradient.',
+      'Indica al menos 2 colores para el degradado.'
+    ));
   }
   const stopStr = stops.map((st) => `${st.color} ${st.pos}%`).join(', ');
   if (type === 'linear') return `linear-gradient(${angle}deg, ${stopStr})`;
   if (type === 'radial') return `radial-gradient(circle, ${stopStr})`;
   if (type === 'conic') return `conic-gradient(from ${angle}deg, ${stopStr})`;
-  throw new Error('Tipo de gradiente inválido.');
+  throw new Error(L('Tipo de gradiente inválido.', 'Invalid gradient type.', 'Tipo de degradado no válido.'));
 }
 
 // Paleta Inteligente de Imagens — Quantização, Deduplicação e Correspondência com MERIDIAN Colors

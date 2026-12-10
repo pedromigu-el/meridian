@@ -79,16 +79,9 @@ import { evaluateScientificExpression } from '../js/modules/science/parser.js';
 import { convertBase, calcGeometry, decodeResistor, calcWave, convertPressure, convertEnergy } from '../js/modules/science/calc.js';
 
 let passed = 0;
+const testQueue = [];
 function test(name, fn) {
-  try {
-    fn();
-    passed++;
-    console.log(`  PASS  ${name}`);
-  } catch (err) {
-    console.error(`  FAIL  ${name}`);
-    console.error('       ', err.message);
-    process.exitCode = 1;
-  }
+  testQueue.push({ name, fn });
 }
 
 console.log('=== MERIDIAN Test Suite ===');
@@ -831,13 +824,17 @@ test('Operação 5: Diff Profissional — Myers/LCS, intra-linha, opções, XSS,
   assert.ok(ctxRows.some((r) => r.type === 'separator'));
   assert.ok(ctxRows.some((r) => r.type === 'modified'));
 
-  // 5. Caracteres especiais / XSS / Unicode / Exportadores TXT e HTML
+  // 5. Caracteres especiais / XSS / Unicode / Exportadores TXT e HTML (3 idiomas)
   const xss = computeAdvancedDiff('<script>alert(1)</script> 🚀', '<b>safe</b> 🚀');
   const html = formatDiffAsHtml(xss);
   assert.equal(html.includes('<script>alert(1)</script>'), false);
   assert.ok(html.includes('&lt;script&gt;'));
-  const txt = formatDiffAsText(xss, true);
-  assert.ok(txt.includes('MERIDIAN Text Diff Report'));
+  const txtPt = formatDiffAsText(xss, true, 'pt-BR');
+  assert.ok(txtPt.includes('Relatório de Diferenças MERIDIAN'));
+  const txtEn = formatDiffAsText(xss, true, 'en-US');
+  assert.ok(txtEn.includes('MERIDIAN Text Diff Report'));
+  const txtEs = formatDiffAsText(xss, true, 'es-ES');
+  assert.ok(txtEs.includes('Informe de Diferencias MERIDIAN'));
 
   // 6. Texto grande (500 linhas) sem travamento
   const bigA = Array.from({ length: 500 }, (_, i) => `line ${i}`).join('\n');
@@ -985,17 +982,25 @@ test('Refinamento Visual Unificado & Direção de Arte SVG: cards unificados com
     }
   }
 
-  // 3. Food & Nutrição: foodcompare, meal editorial e anel food refinado
+  // 3. Food & Nutrição: foodcompare, meal editorial e anel food refinado nos 3 idiomas
   const foodCompare = TOOLS.find((tl) => tl.route === 'food/comparator');
   assert.equal(foodCompare?.illustration, 'foodcompare', 'food/comparator deve usar ilustração dedicada foodcompare');
-  const foodCompareSvg = getToolIllustration('foodcompare');
-  assert.ok(foodCompareSvg.includes('ITEM A') && foodCompareSvg.includes('ITEM B'), 'foodcompare deve exibir duas fichas comparativas');
+  const foodComparePt = getToolIllustration('foodcompare', 'pt-BR');
+  const foodCompareEn = getToolIllustration('foodcompare', 'en-US');
+  const foodCompareEs = getToolIllustration('foodcompare', 'es-ES');
+  assert.ok(foodComparePt.includes('ALIM. A') && foodComparePt.includes('ALIM. B'), 'foodcompare pt-BR deve exibir ALIM. A / ALIM. B');
+  assert.ok(foodCompareEn.includes('FOOD A') && foodCompareEn.includes('FOOD B'), 'foodcompare en-US deve exibir FOOD A / FOOD B');
+  assert.ok(foodCompareEs.includes('ALIM. A') && foodCompareEs.includes('ALIM. B'), 'foodcompare es-ES deve exibir ALIM. A / ALIM. B');
 
-  const mealSvg = getToolIllustration('meal');
-  assert.ok(mealSvg.includes('PROT') && mealSvg.includes('CARB') && mealSvg.includes('GORD') && mealSvg.includes('kcal'), 'meal deve exibir ficha nutricional rotulada');
+  const mealPt = getToolIllustration('meal', 'pt-BR');
+  const mealEn = getToolIllustration('meal', 'en-US');
+  const mealEs = getToolIllustration('meal', 'es-ES');
+  assert.ok(mealPt.includes('REFEIÇÃO') && mealPt.includes('PROT') && mealPt.includes('CARB') && mealPt.includes('GORD') && mealPt.includes('kcal'));
+  assert.ok(mealEn.includes('MEAL') && mealEn.includes('PROT') && mealEn.includes('CARB') && mealEn.includes('FAT') && mealEn.includes('kcal'));
+  assert.ok(mealEs.includes('COMIDA') && mealEs.includes('PROT') && mealEs.includes('CARB') && mealEs.includes('GRAS') && mealEs.includes('kcal'));
 
-  const foodHeroSvg = getHeroIllustration('food');
-  const foodToolSvg = getToolIllustration('food');
+  const foodHeroSvg = getHeroIllustration('food', 'pt-BR');
+  const foodToolSvg = getToolIllustration('food', 'pt-BR');
   assert.ok(foodHeroSvg.includes('PROT') && foodHeroSvg.includes('CARB') && foodHeroSvg.includes('GORD') && foodHeroSvg.includes('kcal'));
   assert.ok(foodToolSvg.includes('PROT') && foodToolSvg.includes('CARB') && foodToolSvg.includes('GORD') && foodToolSvg.includes('kcal'));
 
@@ -1025,5 +1030,139 @@ test('Refinamento Visual Unificado & Direção de Arte SVG: cards unificados com
     }
   }
 });
+
+test('Operação IAS de Pureza Linguística Total (100% pt-BR, 100% en-US, 100% es-ES): SVGs, badges, diagramas e datasets sem vazamentos', async () => {
+  const { TOOLS } = await import('../js/core/registry.js');
+  const { getModuleBadges } = await import('../js/core/hub.js');
+  const { getHeroIllustration, getToolIllustration } = await import('../js/core/illustrations.js');
+  const { getMotorClosures, getMotorStarters } = await import('../js/modules/electrical/motors-diagrams.js');
+  const { getTechnicalTables, getReliabilityLabel } = await import('../js/data/electrical-tables.js');
+  const { getPassphraseWordlist } = await import('../js/data/wordlist.js');
+  const { getFoodCategoryName, getFoodDisplay, getFoodReferenceDisplay } = await import('../js/data/food-database.js');
+  const { getShadeDisplayName, getColorDisplayName } = await import('../js/data/color-library.js');
+  const { getRegionDisplayName, getCountryDisplayName, getCityDisplayName } = await import('../js/data/world-timezones.js');
+  const { getAirportsMetadata, getAirportClassification } = await import('../js/data/world-airports.js');
+
+  // 1. Paridade 100% nos 3 dicionários e ausência de mistura linguística nos nomes de navegação
+  const audit = auditTranslations();
+  assert.equal(audit.ptCount, audit.enCount);
+  assert.equal(audit.ptCount, audit.esCount);
+  assert.deepEqual(audit.missingInEn, []);
+  assert.deepEqual(audit.missingInEs, []);
+  assert.deepEqual(audit.missingInPt, []);
+  assert.equal(PT_BR_DICT.nav.food.includes('Food'), false, 'pt-BR nav.food não deve conter "Food"');
+  assert.equal(PT_BR_DICT.security.phraseTitle.includes('Passphrase'), false, 'pt-BR phraseTitle não deve conter "Passphrase"');
+  assert.equal(ES_ES_DICT.security.phraseTitle.includes('Passphrase'), false, 'es-ES phraseTitle não deve conter "Passphrase"');
+
+  const moduleIds = CATEGORIES.filter((c) => c.id !== 'home' && c.id !== 'favorites').map((c) => c.id);
+  assert.equal(moduleIds.length, 14);
+  assert.equal(TOOLS.length, 64);
+
+  const extractSvgText = (svg) => [...svg.matchAll(/<text[^>]*>([^<]+)<\/text>/g)].map((m) => m[1].trim()).join(' | ');
+
+  // 2. Pureza dos badges dos 14 módulos nos 3 idiomas
+  const ptLeakInNonPt = /\b(SVG Técnico|Países|Cores|Custo\/km|Alta Precisão|Instantâneo|Tempo Real|Cronômetros|Datas Exatas|Sem Armazenamento|Analisador Seguro)\b/;
+  const enLeakInPtOrEs = /\b(Safe Parser|Zero Storage|0–100 Score|Technical SVG|Countries|Colors|Cost\/km|High Precision|Real-Time|Stopwatches|Exact Dates|Myers Diff|ISO QR|A vs B|Offline)\b/;
+  const ptLeakInEs = /\b(Cores|Custo\/km|Precisão|Cronômetros|Datas Exatas|Sem Armazenamento|Analisador Seguro|Tempo Real|100% Local)\b/;
+
+  for (const modId of moduleIds) {
+    const bPt = getModuleBadges(modId, 'pt-BR').join(' | ');
+    const bEn = getModuleBadges(modId, 'en-US').join(' | ');
+    const bEs = getModuleBadges(modId, 'es-ES').join(' | ');
+    assert.equal(enLeakInPtOrEs.test(bPt), false, `Vazamento EN em badge pt-BR (${modId}): ${bPt}`);
+    assert.equal(ptLeakInNonPt.test(bEn), false, `Vazamento PT em badge en-US (${modId}): ${bEn}`);
+    assert.equal(enLeakInPtOrEs.test(bEs), false, `Vazamento EN em badge es-ES (${modId}): ${bEs}`);
+    assert.equal(ptLeakInEs.test(bEs), false, `Vazamento PT em badge es-ES (${modId}): ${bEs}`);
+  }
+
+  // 3. Pureza de todos os 14 Heroes SVG e 64 Tool SVGs nos 3 idiomas (automático via getLocale() e explícito)
+  const forbiddenEnInPtEsSvg = /\b(SCENARIO|ITEM A|ITEM B|Studio 590|ZERO STORAGE|ENTROPY|LOCAL CRYPTO|0 ERRORS|OFFER DELTA|-25% OFF|CULINARY SCALE|CSPRNG DRAW|EV EFF|FLEX AVG|RANGE|COMPOUND|METRIC|WORDS|CHARS|CHRONOGRAPH|LAP 03|SPLIT|DEADLINE|ON TRACK|EXPORT|POWER TRIANGLE|ENERGY METER|LIMIT 4\.0|TERMINALS|DIVIDER|CIRCUIT EQUATIONS|4-BAND|5-BAND|ENERGY SI|TRIAD|LOOK|SAMPLE|SYMBOLS|PASSPHRASE|LOCAL WORDLIST|STRONG|JSON VALIDATOR|MYERS DIFF|PRICE DELTA|ROUTE SPLIT|FUEL|TOLL|DRAW|TEAMS|RATIO &amp; DELTA|A% of B|MASS &amp; WEIGHT|THERMAL SCALE|DURATION|EXACT DATE|LEAP YEAR|14 DAYS|DEADLINE SHIFT|ADD \/ SUBTRACT|STOPWATCH|DAYS|FOOD A|FOOD B|MEAL|FAT)\b/;
+  const forbiddenPtInEnSvg = /\b(REFEIÇÃO|GORD|Estúdio 590|SEM GRAVAÇÃO|ENTROPIA|DESCONTO|SORTEIO|CRONÔMETRO|AUTONOMIA|PALAVRAS|CENÁRIO|ALIM\.|FRASE-SENHA|EQUIPES|DIAS|XÍC\.|MASSA|DURAÇÃO|LIMITE|MEDIDOR|VÁLIDO|ERROS|VOLTA|PRAZO|SOMAR|SUBTRAIR|BISSEXTO|TRÍADE|PEDÁGIO|EQUAÇÕES|AMOSTRA|FORTE|TERMINAIS|DIVISOR|ESCALA|FAIXAS|ENERGIA|COMPOSTOS|MÉTRICO|EXPORTAR|PARCIAL)\b/;
+  const forbiddenPtInEsSvg = /\b(REFEIÇÃO|GORD|Estúdio 590|SEM GRAVAÇÃO|DESCONTO|SORTEIO|CRONÔMETRO|CENÁRIO|FRASE-SENHA|EQUIPES|XÍC\.|MASSA|DURAÇÃO|VOLTA|PRAZO|PALAVRAS|SOMAR|SUBTRAIR|BISSEXTO|TRÍADE|PEDÁGIO|EQUAÇÕES|AMOSTRA|FORTE|TERMINAIS|FAIXAS|COMPOSTOS|08 DEZ)\b/;
+
+  for (const loc of ['pt-BR', 'en-US', 'es-ES']) {
+    setLocale(loc);
+    for (const modId of moduleIds) {
+      const heroTxt = extractSvgText(getHeroIllustration(modId));
+      if (loc === 'pt-BR') assert.equal(forbiddenEnInPtEsSvg.test(heroTxt), false, `Hero ${modId} pt-BR vazou EN: ${heroTxt}`);
+      if (loc === 'en-US') assert.equal(forbiddenPtInEnSvg.test(heroTxt), false, `Hero ${modId} en-US vazou PT: ${heroTxt}`);
+      if (loc === 'es-ES') {
+        assert.equal(forbiddenEnInPtEsSvg.test(heroTxt), false, `Hero ${modId} es-ES vazou EN: ${heroTxt}`);
+        assert.equal(forbiddenPtInEsSvg.test(heroTxt), false, `Hero ${modId} es-ES vazou PT: ${heroTxt}`);
+      }
+    }
+    for (const tl of TOOLS) {
+      const toolTxt = extractSvgText(getToolIllustration(tl.illustration));
+      if (loc === 'pt-BR') assert.equal(forbiddenEnInPtEsSvg.test(toolTxt), false, `Tool ${tl.id} pt-BR vazou EN: ${toolTxt}`);
+      if (loc === 'en-US') assert.equal(forbiddenPtInEnSvg.test(toolTxt), false, `Tool ${tl.id} en-US vazou PT: ${toolTxt}`);
+      if (loc === 'es-ES') {
+        assert.equal(forbiddenEnInPtEsSvg.test(toolTxt), false, `Tool ${tl.id} es-ES vazou EN: ${toolTxt}`);
+        assert.equal(forbiddenPtInEsSvg.test(toolTxt), false, `Tool ${tl.id} es-ES vazou PT: ${toolTxt}`);
+      }
+    }
+  }
+
+  // 4. Diagramas técnicos de motores (5 fechamentos + 6 partidas) nos 3 idiomas
+  for (const loc of ['pt-BR', 'en-US', 'es-ES']) {
+    const closures = getMotorClosures(loc);
+    const starters = getMotorStarters(loc);
+    assert.equal(closures.length, 5);
+    assert.equal(starters.length, 6);
+    if (loc === 'en-US') {
+      assert.equal(closures.some((c) => /Fechamento|Baixa Rotação|Alimentação/.test(c.svg)), false, 'Closures en-US vazou PT no SVG');
+      assert.equal(starters.some((s) => /CIRCUITO DE POTÊNCIA|Disjuntor Motor|Sentido Horário/.test(s.svg)), false, 'Starters en-US vazou PT no SVG');
+    }
+    if (loc === 'es-ES') {
+      assert.equal(closures.some((c) => /Fechamento|Baixa Rotação|Alimentação/.test(c.svg)), false, 'Closures es-ES vazou PT no SVG');
+      assert.equal(starters.some((s) => /CIRCUITO DE POTÊNCIA|Disjuntor Motor|Sentido Horário/.test(s.svg)), false, 'Starters es-ES vazou PT no SVG');
+    }
+  }
+
+  // 5. Datasets localizados: Electrical tables, Wordlist, Food, Colors, World
+  assert.equal(getTechnicalTables('en-US').length, 12);
+  assert.equal(getTechnicalTables('es-ES').length, 12);
+  assert.notEqual(getReliabilityLabel('normative', 'en-US'), getReliabilityLabel('normative', 'pt-BR'));
+  assert.equal(getPassphraseWordlist('pt-BR').length, 256);
+  assert.equal(getPassphraseWordlist('en-US').length, 256);
+  assert.equal(getPassphraseWordlist('es-ES').length, 256);
+  assert.notEqual(getPassphraseWordlist('en-US')[0], getPassphraseWordlist('pt-BR')[0]);
+
+  for (const cat of FOOD_CATEGORIES) {
+    assert.ok(getFoodCategoryName(cat, 'en-US') && getFoodCategoryName(cat, 'es-ES'));
+  }
+  for (const ref of FOOD_REFERENCES) {
+    assert.ok(getFoodReferenceDisplay(ref, 'en-US').name && getFoodReferenceDisplay(ref, 'es-ES').name);
+  }
+  const sampleFood = FOOD_DATABASE[0];
+  assert.notEqual(getFoodDisplay(sampleFood, 'en-US').name, sampleFood.name);
+  assert.ok(getFoodDisplay(sampleFood, 'es-ES').name);
+
+  assert.equal(getFamilyDisplayName('Vermelho', 'es-ES'), 'Rojo');
+  assert.equal(getShadeDisplayName('Muito clara', 'en-US'), 'Very Light');
+  assert.equal(getShadeDisplayName('Muito clara', 'es-ES'), 'Muy claro');
+  assert.ok(getColorDisplayName(COLOR_LIBRARY[0], 'en-US').includes('Light') || getColorDisplayName(COLOR_LIBRARY[0], 'en-US').length > 3);
+
+  assert.equal(getRegionDisplayName('América do Sul', 'en-US'), 'South America');
+  assert.equal(getRegionDisplayName('América do Sul', 'es-ES'), 'América del Sur');
+  assert.equal(getCountryDisplayName('Brasil', 'en-US'), 'Brazil');
+  assert.equal(getCityDisplayName('Tóquio', 'en-US'), 'Tokyo');
+  assert.equal(getCityDisplayName('Tóquio', 'es-ES'), 'Tokio');
+  assert.equal(getAirportClassification('internacional', 'en-US').toLowerCase(), 'international');
+  assert.notEqual(getAirportsMetadata('en-US').policy, getAirportsMetadata('pt-BR').policy);
+
+  setLocale('pt-BR');
+});
+
+for (const { name, fn } of testQueue) {
+  try {
+    await fn();
+    passed++;
+    console.log(`  PASS  ${name}`);
+  } catch (err) {
+    console.error(`  FAIL  ${name}`);
+    console.error('       ', err.message);
+    process.exitCode = 1;
+  }
+}
 
 console.log(`\nTotal passed: ${passed}`);

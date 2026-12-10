@@ -148,9 +148,79 @@ export const FAMILY_NAMES_EN = {
   'Verde-água pastel': 'Pastel Aqua', 'Areia pastel': 'Pastel Sand', 'Malva pastel': 'Pastel Mauve'
 };
 
+export const FAMILY_NAMES_ES = {
+  'Vermelho': 'Rojo', 'Carmim': 'Carmesí', 'Escarlate': 'Escarlata', 'Coral': 'Coral', 'Salmão': 'Salmón',
+  'Rosa': 'Rosa', 'Rosa antigo': 'Rosa antiguo', 'Pink': 'Rosa intenso', 'Magenta': 'Magenta', 'Fúcsia': 'Fucsia',
+  'Roxo': 'Morado', 'Violeta': 'Violeta', 'Lavanda': 'Lavanda', 'Lilás': 'Lila', 'Índigo': 'Índigo',
+  'Azul-marinho': 'Azul marino', 'Azul royal': 'Azul real', 'Azul': 'Azul', 'Azul céu': 'Azul cielo', 'Azul aço': 'Azul acero',
+  'Ciano': 'Cian', 'Turquesa': 'Turquesa', 'Azul petróleo': 'Azul petróleo', 'Verde-água': 'Verde agua', 'Menta': 'Menta',
+  'Verde': 'Verde', 'Esmeralda': 'Esmeralda', 'Verde floresta': 'Verde bosque', 'Oliva': 'Oliva', 'Lima': 'Lima',
+  'Amarelo': 'Amarillo', 'Dourado': 'Dorado', 'Mostarda': 'Mostaza', 'Âmbar': 'Ámbar', 'Laranja': 'Naranja',
+  'Tangerina': 'Mandarina', 'Pêssego': 'Melocotón', 'Terracota': 'Terracota', 'Ferrugem': 'Óxido', 'Marrom': 'Marrón',
+  'Chocolate': 'Chocolate', 'Café': 'Café', 'Caramelo': 'Caramelo', 'Bege': 'Beige', 'Areia': 'Arena',
+  'Creme': 'Crema', 'Cinza': 'Gris', 'Grafite': 'Grafito', 'Preto': 'Negro', 'Branco': 'Blanco',
+  // Pastel families
+  'Rosa pastel': 'Rosa pastel', 'Azul pastel': 'Azul pastel', 'Verde pastel': 'Verde pastel',
+  'Amarelo pastel': 'Amarillo pastel', 'Lilás pastel': 'Lila pastel', 'Lavanda pastel': 'Lavanda pastel',
+  'Pêssego pastel': 'Melocotón pastel', 'Menta pastel': 'Menta pastel', 'Coral pastel': 'Coral pastel',
+  'Turquesa pastel': 'Turquesa pastel', 'Bege pastel': 'Beige pastel', 'Cinza pastel': 'Gris pastel',
+  'Salmão pastel': 'Salmón pastel', 'Violeta pastel': 'Violeta pastel', 'Azul-céu pastel': 'Azul cielo pastel',
+  'Verde-água pastel': 'Verde agua pastel', 'Areia pastel': 'Arena pastel', 'Malva pastel': 'Malva pastel'
+};
+
+export const SHADE_NAMES_EN = {
+  'Muito clara': 'Very Light',
+  'Extra clara': 'Extra Light',
+  'Clara': 'Light',
+  'Suave': 'Soft',
+  'Média clara': 'Medium Light',
+  'Original': 'Original',
+  'Média escura': 'Medium Dark',
+  'Escura': 'Dark',
+  'Extra escura': 'Extra Dark',
+  'Muito escura': 'Very Dark',
+  // Pastel shades
+  'Brisa': 'Breeze',
+  'Névoa': 'Mist',
+  'Doce': 'Sweet',
+  'Profundo': 'Deep'
+};
+
+export const SHADE_NAMES_ES = {
+  'Muito clara': 'Muy claro',
+  'Extra clara': 'Extra claro',
+  'Clara': 'Claro',
+  'Suave': 'Suave',
+  'Média clara': 'Medio claro',
+  'Original': 'Original',
+  'Média escura': 'Medio oscuro',
+  'Escura': 'Oscuro',
+  'Extra escura': 'Extra oscuro',
+  'Muito escura': 'Muy oscuro',
+  // Pastel shades
+  'Brisa': 'Brisa',
+  'Névoa': 'Niebla',
+  'Doce': 'Dulce',
+  'Profundo': 'Profundo'
+};
+
 export function getFamilyDisplayName(familyPt, locale = 'pt-BR') {
   if (locale === 'en-US') return FAMILY_NAMES_EN[familyPt] || familyPt;
+  if (locale === 'es-ES') return FAMILY_NAMES_ES[familyPt] || familyPt;
   return familyPt;
+}
+
+export function getShadeDisplayName(shadePt, locale = 'pt-BR') {
+  if (locale === 'en-US') return SHADE_NAMES_EN[shadePt] || shadePt;
+  if (locale === 'es-ES') return SHADE_NAMES_ES[shadePt] || shadePt;
+  return shadePt;
+}
+
+export function getColorDisplayName(color, locale = 'pt-BR') {
+  if (!color) return '';
+  const fam = getFamilyDisplayName(color.family, locale);
+  const sh = getShadeDisplayName(color.shade, locale);
+  return color.collection === 'pastel' ? `${fam} — ${sh}` : `${fam} ${sh}`;
 }
 
 export function getSortedFamilies(families, locale = 'pt-BR') {

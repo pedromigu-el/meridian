@@ -1,6 +1,12 @@
 // MERIDIAN World — Pure Timezone & 12h/24h Logic (Intl.DateTimeFormat + IANA + Conventional Names)
-import { WORLD_REGIONS, WORLD_LOCATIONS } from '../../data/world-timezones.js';
-import { getLocale } from '../../core/i18n.js';
+import {
+  WORLD_REGIONS,
+  WORLD_LOCATIONS,
+  getRegionDisplayName,
+  getCountryDisplayName,
+  getCityDisplayName
+} from '../../data/world-timezones.js';
+import { getLocale, L } from '../../core/i18n.js';
 
 // Abreviações convencionais conhecidas (padrão / verão quando aplicável)
 const KNOWN_ABBREVIATIONS = {
@@ -157,34 +163,53 @@ export function getZoneSnapshot(timeZone, refDate = new Date(), refTz = Intl.Dat
 }
 
 // Organiza: Região -> País (alfabético) -> Fusos (UTC crescente) -> Cidades
-export function buildWorldHierarchy(date = new Date(), refTz = Intl.DateTimeFormat().resolvedOptions().timeZone) {
+export function buildWorldHierarchy(date = new Date(), refTz = Intl.DateTimeFormat().resolvedOptions().timeZone, locale = getLocale()) {
   return WORLD_REGIONS.map((region) => {
+    const regionDisplay = getRegionDisplayName(region, locale);
     const inRegion = WORLD_LOCATIONS.filter((loc) => loc.region === region);
     const byCountry = new Map();
     for (const loc of inRegion) {
       if (!byCountry.has(loc.country)) byCountry.set(loc.country, []);
-      const snap = getZoneSnapshot(loc.tz, date, refTz);
-      byCountry.get(loc.country).push({ ...loc, ...snap });
+      const snap = getZoneSnapshot(loc.tz, date, refTz, locale);
+      byCountry.get(loc.country).push({
+        ...loc,
+        ...snap,
+        regionDisplay,
+        countryDisplay: getCountryDisplayName(loc.country, locale),
+        capitalDisplay: getCityDisplayName(loc.capital, locale),
+        cityDisplay: getCityDisplayName(loc.city, locale)
+      });
     }
 
     const countries = [...byCountry.entries()]
-      .sort((a, b) => a[0].localeCompare(b[0], 'pt-BR'))
       .map(([country, items]) => {
-        items.sort((a, b) => a.offsetMin - b.offsetMin || a.city.localeCompare(b.city, 'pt-BR'));
-        return { country, items };
-      });
+        const countryDisplay = getCountryDisplayName(country, locale);
+        items.sort((a, b) => a.offsetMin - b.offsetMin || a.cityDisplay.localeCompare(b.cityDisplay, locale));
+        return { country, countryDisplay, items };
+      })
+      .sort((a, b) =>
+        locale === 'pt-BR'
+          ? a.country.localeCompare(b.country, 'pt-BR')
+          : a.countryDisplay.localeCompare(b.countryDisplay, locale)
+      );
 
-    return { region, countries };
+    return { region, regionDisplay, countries };
   });
 }
 
 // Conversão de data/hora de uma cidade de origem para múltiplas cidades de destino
 export function convertTimeBetweenZones({ dateISO, timeHM, fromTz, toTzs }) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateISO)) throw new Error('Data inválida (use AAAA-MM-DD).');
-  if (!/^\d{2}:\d{2}$/.test(timeHM)) throw new Error('Horário inválido (use HH:MM).');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateISO)) {
+    throw new Error(L('Data inválida (use AAAA-MM-DD).', 'Invalid date (use YYYY-MM-DD).', 'Fecha no válida (usa AAAA-MM-DD).'));
+  }
+  if (!/^\d{2}:\d{2}$/.test(timeHM)) {
+    throw new Error(L('Horário inválido (use HH:MM).', 'Invalid time (use HH:MM).', 'Hora no válida (usa HH:MM).'));
+  }
   const [y, m, d] = dateISO.split('-').map(Number);
   const [hh, mm] = timeHM.split(':').map(Number);
-  if (hh < 0 || hh > 23 || mm < 0 || mm > 59) throw new Error('Horário fora do intervalo 00:00–23:59.');
+  if (hh < 0 || hh > 23 || mm < 0 || mm > 59) {
+    throw new Error(L('Horário fora do intervalo 00:00–23:59.', 'Time out of range (00:00–23:59).', 'Hora fuera del intervalo 00:00–23:59.'));
+  }
 
   // Aproximação iterativa (2 passos) para lidar corretamente com transições de horário de verão
   const naiveUtc = Date.UTC(y, m - 1, d, hh, mm, 0);
@@ -198,10 +223,16 @@ export function convertTimeBetweenZones({ dateISO, timeHM, fromTz, toTzs }) {
 export function convert12To24(hour12, minute, period) {
   const h = Number(hour12);
   const m = Number(minute);
-  if (!Number.isInteger(h) || h < 1 || h > 12) throw new Error('Hora (12h) deve ser um inteiro entre 1 e 12.');
-  if (!Number.isInteger(m) || m < 0 || m > 59) throw new Error('Minutos devem ser um inteiro entre 0 e 59.');
+  if (!Number.isInteger(h) || h < 1 || h > 12) {
+    throw new Error(L('Hora (12h) deve ser um inteiro entre 1 e 12.', 'Hour (12h) must be an integer between 1 and 12.', 'La hora (12h) debe ser un número entero entre 1 y 12.'));
+  }
+  if (!Number.isInteger(m) || m < 0 || m > 59) {
+    throw new Error(L('Minutos devem ser um inteiro entre 0 e 59.', 'Minutes must be an integer between 0 and 59.', 'Los minutos deben ser un número entero entre 0 y 59.'));
+  }
   const p = String(period).toUpperCase();
-  if (p !== 'AM' && p !== 'PM') throw new Error('Período deve ser AM ou PM.');
+  if (p !== 'AM' && p !== 'PM') {
+    throw new Error(L('Período deve ser AM ou PM.', 'Period must be AM or PM.', 'El periodo debe ser AM o PM.'));
+  }
 
   let h24 = h % 12;
   if (p === 'PM') h24 += 12;
@@ -211,8 +242,12 @@ export function convert12To24(hour12, minute, period) {
 export function convert24To12(hour24, minute) {
   const h = Number(hour24);
   const m = Number(minute);
-  if (!Number.isInteger(h) || h < 0 || h > 23) throw new Error('Hora (24h) deve ser um inteiro entre 0 e 23.');
-  if (!Number.isInteger(m) || m < 0 || m > 59) throw new Error('Minutos devem ser um inteiro entre 0 e 59.');
+  if (!Number.isInteger(h) || h < 0 || h > 23) {
+    throw new Error(L('Hora (24h) deve ser um inteiro entre 0 e 23.', 'Hour (24h) must be an integer between 0 and 23.', 'La hora (24h) debe ser un número entero entre 0 y 23.'));
+  }
+  if (!Number.isInteger(m) || m < 0 || m > 59) {
+    throw new Error(L('Minutos devem ser um inteiro entre 0 e 59.', 'Minutes must be an integer between 0 and 59.', 'Los minutos deben ser un número entero entre 0 y 59.'));
+  }
 
   const period = h >= 12 ? 'PM' : 'AM';
   const h12 = h % 12 === 0 ? 12 : h % 12;

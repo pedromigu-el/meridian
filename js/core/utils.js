@@ -1,5 +1,5 @@
 // MERIDIAN Core Utilities (pure + browser helpers)
-import { getLocale, t } from './i18n.js';
+import { getLocale, t, L } from './i18n.js';
 
 export function roundSmart(value, decimals = 4) {
   if (!Number.isFinite(value)) return NaN;
@@ -20,7 +20,11 @@ export function formatNumber(value, maxDecimals = 4) {
 export function parsePositive(raw, fieldName) {
   const num = Number(String(raw ?? '').replace(',', '.'));
   if (!Number.isFinite(num) || num <= 0) {
-    throw new Error(`${fieldName} deve ser um número maior que zero.`);
+    throw new Error(L(
+      `${fieldName} deve ser um número maior que zero.`,
+      `${fieldName} must be a number greater than zero.`,
+      `${fieldName} debe ser un número mayor que cero.`
+    ));
   }
   return num;
 }
@@ -28,7 +32,11 @@ export function parsePositive(raw, fieldName) {
 export function parseNonNegative(raw, fieldName) {
   const num = Number(String(raw ?? '').replace(',', '.'));
   if (!Number.isFinite(num) || num < 0) {
-    throw new Error(`${fieldName} deve ser um número maior ou igual a zero.`);
+    throw new Error(L(
+      `${fieldName} deve ser um número maior ou igual a zero.`,
+      `${fieldName} must be a number greater than or equal to zero.`,
+      `${fieldName} debe ser un número mayor o igual que cero.`
+    ));
   }
   return num;
 }
@@ -36,7 +44,11 @@ export function parseNonNegative(raw, fieldName) {
 export function parseNumber(raw, fieldName) {
   const num = Number(String(raw ?? '').replace(',', '.'));
   if (!Number.isFinite(num)) {
-    throw new Error(`${fieldName} deve ser um número válido.`);
+    throw new Error(L(
+      `${fieldName} deve ser um número válido.`,
+      `${fieldName} must be a valid number.`,
+      `${fieldName} debe ser un número válido.`
+    ));
   }
   return num;
 }

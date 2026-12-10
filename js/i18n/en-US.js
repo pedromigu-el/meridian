@@ -3,15 +3,39 @@
 export default {
   app: {
     title: 'MERIDIAN — Everything you need. One place.',
+    metaDesc: 'MERIDIAN — Local, offline-first digital suite of tools, calculators, converters and technical resources for electrical engineering, productivity and everyday use.',
     tagline: 'Everything you need. One place.',
     offlineReady: '100% Local & Offline',
+    offlineTitle: 'Running 100% locally in your browser',
     dataBackup: 'Data & Backup',
     searchPlaceholder: 'Search tools, calculators, tables... (shortcut /)',
     searchAria: 'Global tool search',
+    searchResultsAria: 'Search results',
     favoritesAria: 'View favorites',
+    favoritesTitle: 'Favorites',
+    favToggleAria: 'Toggle favorite',
+    favToggleTitle: 'Favorite',
     themeAria: 'Toggle dark/light theme',
+    themeTitle: 'Toggle dark/light theme',
     languageLabel: 'Language',
-    navSection: 'Navigation'
+    navSection: 'Navigation',
+    navAria: 'Main navigation',
+    homeAria: 'MERIDIAN Home',
+    openMenuAria: 'Open menu',
+    closeMenuAria: 'Close menu',
+    closeModalAria: 'Close modal',
+    importAria: 'Import settings JSON file',
+    prev: 'Previous',
+    next: 'Next',
+    delHistoryAria: 'Delete history entry',
+    delHistoryTitle: 'Delete entry',
+    loadModuleError: 'Error loading module:',
+    historyEnabledToast: 'Global history enabled.',
+    historyDisabledToast: 'Global history disabled.',
+    importErrorToast: 'Error importing JSON.'
+  },
+  hub: {
+    breadcrumbAria: 'Breadcrumb'
   },
   nav: {
     home: 'Home',
@@ -36,7 +60,7 @@ export default {
     electrical: 'Calculators, technical tables, conductor sizing, and motors.',
     science: 'Scientific calculator, number bases, geometry, resistors, waves, pressure, and energy.',
     world: 'IANA world clock, time zone converter, interactive offline map, and airports.',
-    colors: '500-color OKLCH library, WCAG contrast, CSS gradients, harmonies, and image extractor.',
+    colors: '590-color OKLCH + Pastel library, WCAG contrast, CSS gradients, harmonies, and image extractor.',
     security: 'Passwords (1–120), cryptographic passphrases, and strength analyzer.',
     digital: 'Offline QR Code generator, JSON formatter/validator, and text diff.',
     food: 'Offline nutrition hub (120 TACO/TBCA/USDA foods), comparator, and meal builder.',
@@ -52,12 +76,13 @@ export default {
   home: {
     eyebrow: 'MERIDIAN PLATFORM • 100% LOCAL & OFFLINE',
     heroTitle: 'Everything you need. One place.',
-    heroDesc: 'Professional technical tools, electrical engineering calculators (ABNT NBR 5410), science, world time zones, 500 OKLCH colors, security, and productivity.',
+    heroDesc: 'Professional technical tools, electrical engineering calculators (ABNT NBR 5410), science, world time zones, 590 OKLCH colors, security, and productivity.',
     btnElectrical: 'Open MERIDIAN Electrical',
+    btnDiffStudio: 'Diff Studio',
     btnSizing: 'Conductor Sizing',
     btnTables: 'Technical Tables',
     yourFavorites: 'Your Favorites',
-    seeAll: 'View all →',
+    seeAll: 'View all',
     featuredTools: 'Featured Tools',
     availableCategories: 'Available Categories',
     exploreCategory: 'Explore category',
@@ -144,9 +169,9 @@ export default {
   },
   colors: {
     title: 'MERIDIAN Colors',
-    subtitle: '50 families × 10 shades = 500 unique colors (OKLCH), WCAG contrast, CSS gradients, harmonies, and local image extractor.',
+    subtitle: '50 families × 10 shades + 90 pastels = 590 unique colors (OKLCH), WCAG contrast, CSS gradients, harmonies, and local image extractor.',
     tabs: {
-      library: 'Library (500 Colors)',
+      library: 'Library (590 Colors)',
       gradients: 'CSS Gradients',
       harmonies: 'Color Harmonies',
       extractor: 'Image Extractor'

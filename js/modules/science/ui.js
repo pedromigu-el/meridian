@@ -4,6 +4,7 @@ import {
   convertBase,
   calcGeometry,
   RESISTOR_COLORS,
+  getResistorColorName,
   decodeResistor,
   calcWave,
   PRESSURE_UNITS,
@@ -12,20 +13,20 @@ import {
   convertEnergy
 } from './calc.js';
 import { formatNumber, escapeHtml, copyToClipboard } from '../../core/utils.js';
-import { t } from '../../core/i18n.js';
+import { t, L } from '../../core/i18n.js';
 
 const SUBTABS = [
-  { id: 'scientific', label: 'Calculadora Científica' },
-  { id: 'bases', label: 'Bases Numéricas' },
-  { id: 'geometry', label: 'Geometria 2D / 3D' },
-  { id: 'resistor', label: 'Resistores (Cores)' },
-  { id: 'waves', label: 'Ondas (f / T / λ)' },
-  { id: 'pressure', label: 'Pressão' },
-  { id: 'energy', label: 'Energia' }
+  { id: 'scientific' },
+  { id: 'bases' },
+  { id: 'geometry' },
+  { id: 'resistor' },
+  { id: 'waves' },
+  { id: 'pressure' },
+  { id: 'energy' }
 ];
 
 export function renderScienceModule(container, initialSub = 'scientific', opts = {}) {
-  let activeSub = SUBTABS.some((t) => t.id === initialSub) ? initialSub : 'scientific';
+  let activeSub = SUBTABS.some((tb) => tb.id === initialSub) ? initialSub : 'scientific';
   const standalone = Boolean(opts.standalone);
 
   container.innerHTML = `
@@ -75,7 +76,7 @@ function renderScientific(el) {
     <div class="sci-calc-body" id="sci-calc-body">
       <div class="sci-calc-brand">
         <span>MERIDIAN FX-SCIENTIFIC</span>
-        <span>SAFE PARSER</span>
+        <span>${escapeHtml(L('ANALISADOR SEGURO', 'SAFE PARSER', 'ANALIZADOR SEGURO'))}</span>
       </div>
 
       <div class="sci-calc-screen">
@@ -85,7 +86,7 @@ function renderScientific(el) {
           <span id="sci-flag-shift">SHIFT</span>
           <span id="sci-flag-mem">M</span>
         </div>
-        <input id="sci-expr" class="sci-screen-expr" type="text" value="sin(30) + sqrt(16) * 2^3" aria-label="Expressão científica" spellcheck="false" autocomplete="off">
+        <input id="sci-expr" class="sci-screen-expr" type="text" value="sin(30) + sqrt(16) * 2^3" aria-label="${escapeHtml(L('Expressão científica', 'Scientific expression', 'Expresión científica'))}" spellcheck="false" autocomplete="off">
         <div id="sci-res" class="sci-screen-res">0</div>
         <div id="sci-sci" class="sci-screen-sci"></div>
       </div>
@@ -140,7 +141,7 @@ function renderScientific(el) {
         <button type="button" class="sci-btn op" data-tok="+">+</button>
 
         <button type="button" class="sci-btn danger" data-act="ac" style="grid-column:span 2;">ON / AC</button>
-        <button type="button" class="sci-btn ctrl" data-act="copy" style="height:40px;">Copiar</button>
+        <button type="button" class="sci-btn ctrl" data-act="copy" style="height:40px;">${escapeHtml(L('Copiar', 'Copy', 'Copiar'))}</button>
         <button type="button" class="sci-btn eq" data-act="eval">=</button>
       </div>
     </div>
@@ -174,7 +175,7 @@ function renderScientific(el) {
       resEl.style.color = 'var(--accent)';
       sciEl.textContent = `${val.toExponential(4)} (${angleMode})`;
     } catch (err) {
-      resEl.textContent = 'Erro';
+      resEl.textContent = L('Erro', 'Error', 'Error');
       resEl.style.color = 'var(--danger)';
       sciEl.textContent = err.message;
     }
@@ -258,19 +259,19 @@ function renderScientific(el) {
 function renderBases(el) {
   el.innerHTML = `
     <section class="panel">
-      <h2 style="margin-top:0;">Conversor de Bases Numéricas (BigInt)</h2>
+      <h2 style="margin-top:0;">${escapeHtml(L('Conversor de Bases Numéricas (BigInt)', 'Number Base Converter (BigInt)', 'Conversor de Bases Numéricas (BigInt)'))}</h2>
       <div class="form-grid">
         <div class="form-group">
-          <label class="form-label" for="base-val">Valor</label>
+          <label class="form-label" for="base-val">${escapeHtml(L('Valor', 'Value', 'Valor'))}</label>
           <input id="base-val" class="form-input mono" type="text" value="255">
         </div>
         <div class="form-group">
-          <label class="form-label" for="base-from">Base de Origem</label>
+          <label class="form-label" for="base-from">${escapeHtml(L('Base de Origem', 'Source Base', 'Base de Origen'))}</label>
           <select id="base-from" class="form-select">
-            <option value="10" selected>Decimal (Base 10)</option>
-            <option value="2">Binário (Base 2)</option>
-            <option value="8">Octal (Base 8)</option>
-            <option value="16">Hexadecimal (Base 16)</option>
+            <option value="10" selected>${escapeHtml(L('Decimal (Base 10)', 'Decimal (Base 10)', 'Decimal (Base 10)'))}</option>
+            <option value="2">${escapeHtml(L('Binário (Base 2)', 'Binary (Base 2)', 'Binario (Base 2)'))}</option>
+            <option value="8">${escapeHtml(L('Octal (Base 8)', 'Octal (Base 8)', 'Octal (Base 8)'))}</option>
+            <option value="16">${escapeHtml(L('Hexadecimal (Base 16)', 'Hexadecimal (Base 16)', 'Hexadecimal (Base 16)'))}</option>
           </select>
         </div>
       </div>
@@ -288,10 +289,10 @@ function renderBases(el) {
       resEl.innerHTML = `
         <div class="result-box success">
           <div class="result-grid">
-            <div class="result-metric"><div class="result-metric-label">Binário (2)</div><div class="result-metric-value" style="word-break:break-all;">${r.bin}</div></div>
-            <div class="result-metric"><div class="result-metric-label">Octal (8)</div><div class="result-metric-value" style="word-break:break-all;">${r.oct}</div></div>
-            <div class="result-metric"><div class="result-metric-label">Decimal (10)</div><div class="result-metric-value" style="word-break:break-all;">${r.dec}</div></div>
-            <div class="result-metric"><div class="result-metric-label">Hexadecimal (16)</div><div class="result-metric-value" style="word-break:break-all;">${r.hex}</div></div>
+            <div class="result-metric"><div class="result-metric-label">${escapeHtml(L('Binário (2)', 'Binary (2)', 'Binario (2)'))}</div><div class="result-metric-value" style="word-break:break-all;">${r.bin}</div></div>
+            <div class="result-metric"><div class="result-metric-label">${escapeHtml(L('Octal (8)', 'Octal (8)', 'Octal (8)'))}</div><div class="result-metric-value" style="word-break:break-all;">${r.oct}</div></div>
+            <div class="result-metric"><div class="result-metric-label">${escapeHtml(L('Decimal (10)', 'Decimal (10)', 'Decimal (10)'))}</div><div class="result-metric-value" style="word-break:break-all;">${r.dec}</div></div>
+            <div class="result-metric"><div class="result-metric-label">${escapeHtml(L('Hexadecimal (16)', 'Hexadecimal (16)', 'Hexadecimal (16)'))}</div><div class="result-metric-value" style="word-break:break-all;">${r.hex}</div></div>
           </div>
         </div>
       `;
@@ -305,22 +306,111 @@ function renderBases(el) {
   update();
 }
 
-const GEO_SHAPES = [
-  { id: 'square', dim: '2D', name: 'Quadrado', fields: [{ key: 'a', label: 'Lado (a)', def: 5 }], svg: '<rect x="26" y="26" width="68" height="68" rx="3" fill="rgba(56,189,248,.16)" stroke="#38BDF8" stroke-width="2.5"/><text x="60" y="109" text-anchor="middle" fill="#F5CB45" font-size="11" font-family="monospace">a</text>' },
-  { id: 'rectangle', dim: '2D', name: 'Retângulo', fields: [{ key: 'a', label: 'Base (b)', def: 8 }, { key: 'b', label: 'Altura (h)', def: 4 }], svg: '<rect x="18" y="34" width="84" height="52" rx="3" fill="rgba(56,189,248,.16)" stroke="#38BDF8" stroke-width="2.5"/><text x="60" y="101" text-anchor="middle" fill="#F5CB45" font-size="11" font-family="monospace">b</text><text x="110" y="64" text-anchor="middle" fill="#F5CB45" font-size="11" font-family="monospace">h</text>' },
-  { id: 'triangle', dim: '2D', name: 'Triângulo', fields: [{ key: 'a', label: 'Base (b)', def: 6 }, { key: 'b', label: 'Altura (h)', def: 5 }], svg: '<polygon points="60,22 102,94 18,94" fill="rgba(56,189,248,.16)" stroke="#38BDF8" stroke-width="2.5"/><line x1="60" y1="22" x2="60" y2="94" stroke="#F5CB45" stroke-dasharray="4 3" stroke-width="1.6"/><text x="68" y="64" fill="#F5CB45" font-size="11" font-family="monospace">h</text><text x="60" y="110" text-anchor="middle" fill="#F5CB45" font-size="11" font-family="monospace">b</text>' },
-  { id: 'circle', dim: '2D', name: 'Círculo', fields: [{ key: 'a', label: 'Raio (r)', def: 5 }], svg: '<circle cx="60" cy="60" r="38" fill="rgba(56,189,248,.16)" stroke="#38BDF8" stroke-width="2.5"/><line x1="60" y1="60" x2="98" y2="60" stroke="#F5CB45" stroke-width="2"/><circle cx="60" cy="60" r="3" fill="#F5CB45"/><text x="79" y="53" text-anchor="middle" fill="#F5CB45" font-size="11" font-family="monospace">r</text>' },
-  { id: 'trapezoid', dim: '2D', name: 'Trapézio', fields: [{ key: 'a', label: 'Base Maior (B)', def: 10 }, { key: 'b', label: 'Base Menor (b)', def: 6 }, { key: 'c', label: 'Altura (h)', def: 4 }], svg: '<polygon points="34,32 86,32 104,88 16,88" fill="rgba(56,189,248,.16)" stroke="#38BDF8" stroke-width="2.5"/><text x="60" y="25" text-anchor="middle" fill="#F5CB45" font-size="11" font-family="monospace">b</text><text x="60" y="104" text-anchor="middle" fill="#F5CB45" font-size="11" font-family="monospace">B</text>' },
-  { id: 'rhombus', dim: '2D', name: 'Losango', fields: [{ key: 'a', label: 'Diagonal Maior (D)', def: 10 }, { key: 'b', label: 'Diagonal Menor (d)', def: 6 }], svg: '<polygon points="60,18 98,60 60,102 22,60" fill="rgba(56,189,248,.16)" stroke="#38BDF8" stroke-width="2.5"/><line x1="60" y1="18" x2="60" y2="102" stroke="#F5CB45" stroke-dasharray="3 3"/><line x1="22" y1="60" x2="98" y2="60" stroke="#F5CB45" stroke-dasharray="3 3"/>' },
-  { id: 'cube', dim: '3D', name: 'Cubo', fields: [{ key: 'a', label: 'Aresta (a)', def: 4 }], svg: '<rect x="28" y="42" width="48" height="48" fill="rgba(245,203,69,.14)" stroke="#F5CB45" stroke-width="2.2"/><polygon points="28,42 46,26 94,26 76,42" fill="rgba(56,189,248,.18)" stroke="#38BDF8" stroke-width="2"/><polygon points="76,42 94,26 94,74 76,90" fill="rgba(56,189,248,.1)" stroke="#38BDF8" stroke-width="2"/><text x="52" y="105" text-anchor="middle" fill="#F5CB45" font-size="11" font-family="monospace">a</text>' },
-  { id: 'box', dim: '3D', name: 'Paralelepípedo', fields: [{ key: 'a', label: 'Comprimento (a)', def: 6 }, { key: 'b', label: 'Largura (b)', def: 4 }, { key: 'c', label: 'Altura (c)', def: 3 }], svg: '<rect x="20" y="46" width="60" height="40" fill="rgba(245,203,69,.14)" stroke="#F5CB45" stroke-width="2.2"/><polygon points="20,46 38,30 98,30 80,46" fill="rgba(56,189,248,.18)" stroke="#38BDF8" stroke-width="2"/><polygon points="80,46 98,30 98,70 80,86" fill="rgba(56,189,248,.1)" stroke="#38BDF8" stroke-width="2"/>' },
-  { id: 'cylinder', dim: '3D', name: 'Cilindro', fields: [{ key: 'a', label: 'Raio (r)', def: 3 }, { key: 'b', label: 'Altura (h)', def: 8 }], svg: '<ellipse cx="60" cy="30" rx="28" ry="11" fill="rgba(56,189,248,.22)" stroke="#38BDF8" stroke-width="2.2"/><path d="M32 30 V88 A28 11 0 0 0 88 88 V30" fill="rgba(56,189,248,.12)" stroke="#38BDF8" stroke-width="2.2"/><text x="98" y="64" fill="#F5CB45" font-size="11" font-family="monospace">h</text>' },
-  { id: 'cone', dim: '3D', name: 'Cone', fields: [{ key: 'a', label: 'Raio (r)', def: 3 }, { key: 'b', label: 'Altura (h)', def: 7 }], svg: '<path d="M60 20 L30 86 A30 10 0 0 0 90 86 Z" fill="rgba(56,189,248,.16)" stroke="#38BDF8" stroke-width="2.2"/><ellipse cx="60" cy="86" rx="30" ry="10" fill="rgba(245,203,69,.14)" stroke="#F5CB45" stroke-width="2"/>' },
-  { id: 'sphere', dim: '3D', name: 'Esfera', fields: [{ key: 'a', label: 'Raio (r)', def: 5 }], svg: '<circle cx="60" cy="60" r="38" fill="rgba(56,189,248,.16)" stroke="#38BDF8" stroke-width="2.4"/><ellipse cx="60" cy="60" rx="38" ry="13" fill="none" stroke="#F5CB45" stroke-dasharray="4 3" stroke-width="1.8"/><line x1="60" y1="60" x2="98" y2="60" stroke="#F5CB45" stroke-width="2"/>' },
-  { id: 'pyramid', dim: '3D', name: 'Pirâmide', fields: [{ key: 'a', label: 'Lado da Base (b)', def: 5 }, { key: 'b', label: 'Altura (h)', def: 7 }], svg: '<polygon points="60,18 98,84 60,98 22,84" fill="rgba(56,189,248,.16)" stroke="#38BDF8" stroke-width="2.2"/><line x1="60" y1="18" x2="60" y2="98" stroke="#F5CB45" stroke-width="2"/>' }
-];
+function getGeoShapes() {
+  return [
+    {
+      id: 'square', dim: '2D',
+      name: L('Quadrado', 'Square', 'Cuadrado'),
+      fields: [{ key: 'a', label: L('Lado (a)', 'Side (a)', 'Lado (a)'), def: 5 }],
+      svg: '<rect x="26" y="26" width="68" height="68" rx="3" fill="rgba(56,189,248,.16)" stroke="#38BDF8" stroke-width="2.5"/><text x="60" y="109" text-anchor="middle" fill="#F5CB45" font-size="11" font-family="monospace">a</text>'
+    },
+    {
+      id: 'rectangle', dim: '2D',
+      name: L('Retângulo', 'Rectangle', 'Rectángulo'),
+      fields: [
+        { key: 'a', label: L('Base (b)', 'Base (b)', 'Base (b)'), def: 8 },
+        { key: 'b', label: L('Altura (h)', 'Height (h)', 'Altura (h)'), def: 4 }
+      ],
+      svg: '<rect x="18" y="34" width="84" height="52" rx="3" fill="rgba(56,189,248,.16)" stroke="#38BDF8" stroke-width="2.5"/><text x="60" y="101" text-anchor="middle" fill="#F5CB45" font-size="11" font-family="monospace">b</text><text x="110" y="64" text-anchor="middle" fill="#F5CB45" font-size="11" font-family="monospace">h</text>'
+    },
+    {
+      id: 'triangle', dim: '2D',
+      name: L('Triângulo', 'Triangle', 'Triángulo'),
+      fields: [
+        { key: 'a', label: L('Base (b)', 'Base (b)', 'Base (b)'), def: 6 },
+        { key: 'b', label: L('Altura (h)', 'Height (h)', 'Altura (h)'), def: 5 }
+      ],
+      svg: '<polygon points="60,22 102,94 18,94" fill="rgba(56,189,248,.16)" stroke="#38BDF8" stroke-width="2.5"/><line x1="60" y1="22" x2="60" y2="94" stroke="#F5CB45" stroke-dasharray="4 3" stroke-width="1.6"/><text x="68" y="64" fill="#F5CB45" font-size="11" font-family="monospace">h</text><text x="60" y="110" text-anchor="middle" fill="#F5CB45" font-size="11" font-family="monospace">b</text>'
+    },
+    {
+      id: 'circle', dim: '2D',
+      name: L('Círculo', 'Circle', 'Círculo'),
+      fields: [{ key: 'a', label: L('Raio (r)', 'Radius (r)', 'Radio (r)'), def: 5 }],
+      svg: '<circle cx="60" cy="60" r="38" fill="rgba(56,189,248,.16)" stroke="#38BDF8" stroke-width="2.5"/><line x1="60" y1="60" x2="98" y2="60" stroke="#F5CB45" stroke-width="2"/><circle cx="60" cy="60" r="3" fill="#F5CB45"/><text x="79" y="53" text-anchor="middle" fill="#F5CB45" font-size="11" font-family="monospace">r</text>'
+    },
+    {
+      id: 'trapezoid', dim: '2D',
+      name: L('Trapézio', 'Trapezoid', 'Trapecio'),
+      fields: [
+        { key: 'a', label: L('Base Maior (B)', 'Major Base (B)', 'Base Mayor (B)'), def: 10 },
+        { key: 'b', label: L('Base Menor (b)', 'Minor Base (b)', 'Base Menor (b)'), def: 6 },
+        { key: 'c', label: L('Altura (h)', 'Height (h)', 'Altura (h)'), def: 4 }
+      ],
+      svg: '<polygon points="34,32 86,32 104,88 16,88" fill="rgba(56,189,248,.16)" stroke="#38BDF8" stroke-width="2.5"/><text x="60" y="25" text-anchor="middle" fill="#F5CB45" font-size="11" font-family="monospace">b</text><text x="60" y="104" text-anchor="middle" fill="#F5CB45" font-size="11" font-family="monospace">B</text>'
+    },
+    {
+      id: 'rhombus', dim: '2D',
+      name: L('Losango', 'Rhombus', 'Rombo'),
+      fields: [
+        { key: 'a', label: L('Diagonal Maior (D)', 'Major Diagonal (D)', 'Diagonal Mayor (D)'), def: 10 },
+        { key: 'b', label: L('Diagonal Menor (d)', 'Minor Diagonal (d)', 'Diagonal Menor (d)'), def: 6 }
+      ],
+      svg: '<polygon points="60,18 98,60 60,102 22,60" fill="rgba(56,189,248,.16)" stroke="#38BDF8" stroke-width="2.5"/><line x1="60" y1="18" x2="60" y2="102" stroke="#F5CB45" stroke-dasharray="3 3"/><line x1="22" y1="60" x2="98" y2="60" stroke="#F5CB45" stroke-dasharray="3 3"/>'
+    },
+    {
+      id: 'cube', dim: '3D',
+      name: L('Cubo', 'Cube', 'Cubo'),
+      fields: [{ key: 'a', label: L('Aresta (a)', 'Edge (a)', 'Arista (a)'), def: 4 }],
+      svg: '<rect x="28" y="42" width="48" height="48" fill="rgba(245,203,69,.14)" stroke="#F5CB45" stroke-width="2.2"/><polygon points="28,42 46,26 94,26 76,42" fill="rgba(56,189,248,.18)" stroke="#38BDF8" stroke-width="2"/><polygon points="76,42 94,26 94,74 76,90" fill="rgba(56,189,248,.1)" stroke="#38BDF8" stroke-width="2"/><text x="52" y="105" text-anchor="middle" fill="#F5CB45" font-size="11" font-family="monospace">a</text>'
+    },
+    {
+      id: 'box', dim: '3D',
+      name: L('Paralelepípedo', 'Rectangular Prism', 'Ortoedro'),
+      fields: [
+        { key: 'a', label: L('Comprimento (a)', 'Length (a)', 'Longitud (a)'), def: 6 },
+        { key: 'b', label: L('Largura (b)', 'Width (b)', 'Anchura (b)'), def: 4 },
+        { key: 'c', label: L('Altura (c)', 'Height (c)', 'Altura (c)'), def: 3 }
+      ],
+      svg: '<rect x="20" y="46" width="60" height="40" fill="rgba(245,203,69,.14)" stroke="#F5CB45" stroke-width="2.2"/><polygon points="20,46 38,30 98,30 80,46" fill="rgba(56,189,248,.18)" stroke="#38BDF8" stroke-width="2"/><polygon points="80,46 98,30 98,70 80,86" fill="rgba(56,189,248,.1)" stroke="#38BDF8" stroke-width="2"/>'
+    },
+    {
+      id: 'cylinder', dim: '3D',
+      name: L('Cilindro', 'Cylinder', 'Cilindro'),
+      fields: [
+        { key: 'a', label: L('Raio (r)', 'Radius (r)', 'Radio (r)'), def: 3 },
+        { key: 'b', label: L('Altura (h)', 'Height (h)', 'Altura (h)'), def: 8 }
+      ],
+      svg: '<ellipse cx="60" cy="30" rx="28" ry="11" fill="rgba(56,189,248,.22)" stroke="#38BDF8" stroke-width="2.2"/><path d="M32 30 V88 A28 11 0 0 0 88 88 V30" fill="rgba(56,189,248,.12)" stroke="#38BDF8" stroke-width="2.2"/><text x="98" y="64" fill="#F5CB45" font-size="11" font-family="monospace">h</text>'
+    },
+    {
+      id: 'cone', dim: '3D',
+      name: L('Cone', 'Cone', 'Cono'),
+      fields: [
+        { key: 'a', label: L('Raio (r)', 'Radius (r)', 'Radio (r)'), def: 3 },
+        { key: 'b', label: L('Altura (h)', 'Height (h)', 'Altura (h)'), def: 7 }
+      ],
+      svg: '<path d="M60 20 L30 86 A30 10 0 0 0 90 86 Z" fill="rgba(56,189,248,.16)" stroke="#38BDF8" stroke-width="2.2"/><ellipse cx="60" cy="86" rx="30" ry="10" fill="rgba(245,203,69,.14)" stroke="#F5CB45" stroke-width="2"/>'
+    },
+    {
+      id: 'sphere', dim: '3D',
+      name: L('Esfera', 'Sphere', 'Esfera'),
+      fields: [{ key: 'a', label: L('Raio (r)', 'Radius (r)', 'Radio (r)'), def: 5 }],
+      svg: '<circle cx="60" cy="60" r="38" fill="rgba(56,189,248,.16)" stroke="#38BDF8" stroke-width="2.4"/><ellipse cx="60" cy="60" rx="38" ry="13" fill="none" stroke="#F5CB45" stroke-dasharray="4 3" stroke-width="1.8"/><line x1="60" y1="60" x2="98" y2="60" stroke="#F5CB45" stroke-width="2"/>'
+    },
+    {
+      id: 'pyramid', dim: '3D',
+      name: L('Pirâmide', 'Pyramid', 'Pirámide'),
+      fields: [
+        { key: 'a', label: L('Lado da Base (b)', 'Base Side (b)', 'Lado de la Base (b)'), def: 5 },
+        { key: 'b', label: L('Altura (h)', 'Height (h)', 'Altura (h)'), def: 7 }
+      ],
+      svg: '<polygon points="60,18 98,84 60,98 22,84" fill="rgba(56,189,248,.16)" stroke="#38BDF8" stroke-width="2.2"/><line x1="60" y1="18" x2="60" y2="98" stroke="#F5CB45" stroke-width="2"/>'
+    }
+  ];
+}
 
 function renderGeometry(el) {
+  const shapes = getGeoShapes();
   let activeId = 'circle';
   let unit = 'cm';
 
@@ -328,11 +418,11 @@ function renderGeometry(el) {
     <section class="panel geo-studio">
       <div class="geo-studio-head">
         <div>
-          <h2 style="margin:0;">Calculadora Geométrica Visual (2D &amp; 3D)</h2>
-          <p class="text-sm text-secondary" style="margin:4px 0 0;">Selecione uma figura plana ou sólido geométrico para adaptar automaticamente os campos e o diagrama.</p>
+          <h2 style="margin:0;">${escapeHtml(L('Calculadora Geométrica Visual (2D & 3D)', 'Visual Geometry Calculator (2D & 3D)', 'Calculadora Geométrica Visual (2D y 3D)'))}</h2>
+          <p class="text-sm text-secondary" style="margin:4px 0 0;">${escapeHtml(L('Selecione uma figura plana ou sólido geométrico para adaptar automaticamente os campos e o diagrama.', 'Select a plane figure or 3D solid to automatically adapt the fields and diagram.', 'Selecciona una figura plana o cuerpo geométrico para adaptar automáticamente los campos y el diagrama.'))}</p>
         </div>
         <div class="form-group" style="min-width:110px; margin:0;">
-          <label class="form-label" for="geo-unit">Unidade</label>
+          <label class="form-label" for="geo-unit">${escapeHtml(L('Unidade', 'Unit', 'Unidad'))}</label>
           <select id="geo-unit" class="form-select">
             <option value="mm">mm</option>
             <option value="cm" selected>cm</option>
@@ -342,12 +432,12 @@ function renderGeometry(el) {
         </div>
       </div>
 
-      <div class="geo-shape-grid" id="geo-shape-grid" role="radiogroup" aria-label="Selecionar forma geométrica">
-        ${GEO_SHAPES.map((sh) => `
+      <div class="geo-shape-grid" id="geo-shape-grid" role="radiogroup" aria-label="${escapeHtml(L('Selecionar forma geométrica', 'Select geometric shape', 'Seleccionar forma geométrica'))}">
+        ${shapes.map((sh) => `
           <button type="button" class="geo-shape-card ${sh.id === activeId ? 'active' : ''}" data-shape="${sh.id}">
             <span class="geo-dim-tag">${sh.dim}</span>
             <svg viewBox="0 0 120 120" class="geo-mini-svg" aria-hidden="true">${sh.svg}</svg>
-            <span class="geo-shape-name">${sh.name}</span>
+            <span class="geo-shape-name">${escapeHtml(sh.name)}</span>
           </button>
         `).join('')}
       </div>
@@ -357,7 +447,7 @@ function renderGeometry(el) {
         <form id="form-geo" class="geo-form-col">
           <div id="geo-dynamic-fields" class="form-grid"></div>
           <div class="form-actions">
-            <button type="submit" class="btn btn-primary">Calcular Geometria</button>
+            <button type="submit" class="btn btn-primary">${escapeHtml(L('Calcular Geometria', 'Calculate Geometry', 'Calcular Geometría'))}</button>
           </div>
           <div id="res-geo" style="margin-top:14px;"></div>
         </form>
@@ -372,7 +462,7 @@ function renderGeometry(el) {
   const unitSel = el.querySelector('#geo-unit');
 
   function calculate() {
-    const shape = GEO_SHAPES.find((s) => s.id === activeId);
+    const shape = shapes.find((s) => s.id === activeId);
     const params = { a: 0, b: 0, c: 0 };
     shape.fields.forEach((f) => {
       const inp = fieldsEl.querySelector(`#geo-in-${f.key}`);
@@ -381,13 +471,30 @@ function renderGeometry(el) {
     try {
       const r = calcGeometry(activeId, params);
       const metrics = [];
-      if (r.area !== undefined) metrics.push({ label: shape.dim === '3D' ? 'Área Superficial' : 'Área', value: `${formatNumber(r.area, 4)} ${unit}²` });
-      if (r.perimeter !== undefined) metrics.push({ label: 'Perímetro / Circunf.', value: `${formatNumber(r.perimeter, 4)} ${unit}` });
-      if (r.volume !== undefined) metrics.push({ label: 'Volume', value: `${formatNumber(r.volume, 4)} ${unit}³` });
+      if (r.area !== undefined) {
+        metrics.push({
+          label: shape.dim === '3D'
+            ? L('Área Superficial', 'Surface Area', 'Área Superficial')
+            : L('Área', 'Area', 'Área'),
+          value: `${formatNumber(r.area, 4)} ${unit}²`
+        });
+      }
+      if (r.perimeter !== undefined) {
+        metrics.push({
+          label: L('Perímetro / Circunf.', 'Perimeter / Circumf.', 'Perímetro / Circunf.'),
+          value: `${formatNumber(r.perimeter, 4)} ${unit}`
+        });
+      }
+      if (r.volume !== undefined) {
+        metrics.push({
+          label: L('Volume', 'Volume', 'Volumen'),
+          value: `${formatNumber(r.volume, 4)} ${unit}³`
+        });
+      }
 
       resEl.innerHTML = `
         <div class="result-box success">
-          <div class="result-grid">${metrics.map((m) => `<div class="result-metric"><div class="result-metric-label">${m.label}</div><div class="result-metric-value">${m.value}</div></div>`).join('')}</div>
+          <div class="result-grid">${metrics.map((m) => `<div class="result-metric"><div class="result-metric-label">${escapeHtml(m.label)}</div><div class="result-metric-value">${escapeHtml(m.value)}</div></div>`).join('')}</div>
           <div class="formula-bar">${escapeHtml(r.formula)}</div>
         </div>
       `;
@@ -398,17 +505,17 @@ function renderGeometry(el) {
 
   function mountShape(id) {
     activeId = id;
-    const shape = GEO_SHAPES.find((s) => s.id === id) || GEO_SHAPES[0];
+    const shape = shapes.find((s) => s.id === id) || shapes[0];
     gridEl.querySelectorAll('.geo-shape-card').forEach((b) => b.classList.toggle('active', b.dataset.shape === id));
 
     stageEl.innerHTML = `
-      <span class="badge badge-didactic">${shape.dim} · ${shape.name}</span>
+      <span class="badge badge-didactic">${shape.dim} · ${escapeHtml(shape.name)}</span>
       <svg viewBox="0 0 120 120" class="geo-stage-svg" aria-hidden="true">${shape.svg}</svg>
     `;
 
     fieldsEl.innerHTML = shape.fields.map((f) => `
       <div class="form-group">
-        <label class="form-label" for="geo-in-${f.key}">${f.label} <span class="form-unit">${unit}</span></label>
+        <label class="form-label" for="geo-in-${f.key}">${escapeHtml(f.label)} <span class="form-unit">${unit}</span></label>
         <input id="geo-in-${f.key}" class="form-input mono" type="number" step="any" value="${f.def}">
       </div>
     `).join('');
@@ -436,30 +543,30 @@ function renderGeometry(el) {
 }
 
 function renderResistor(el) {
-  const digitOpts = Object.entries(RESISTOR_COLORS).filter(([, c]) => c.digit !== null).map(([k, c]) => `<option value="${k}">${c.name} (${c.digit})</option>`).join('');
-  const multOpts = Object.entries(RESISTOR_COLORS).filter(([, c]) => c.mult !== null).map(([k, c]) => `<option value="${k}">${c.name} (×${c.mult})</option>`).join('');
-  const tolOpts = Object.entries(RESISTOR_COLORS).filter(([, c]) => c.tol !== null).map(([k, c]) => `<option value="${k}">${c.name} (±${c.tol}%)</option>`).join('');
-  const tcrOpts = Object.entries(RESISTOR_COLORS).filter(([, c]) => c.tcr !== null).map(([k, c]) => `<option value="${k}">${c.name} (${c.tcr} ppm/K)</option>`).join('');
+  const digitOpts = Object.entries(RESISTOR_COLORS).filter(([, c]) => c.digit !== null).map(([k, c]) => `<option value="${k}">${escapeHtml(getResistorColorName(c))} (${c.digit})</option>`).join('');
+  const multOpts = Object.entries(RESISTOR_COLORS).filter(([, c]) => c.mult !== null).map(([k, c]) => `<option value="${k}">${escapeHtml(getResistorColorName(c))} (×${c.mult})</option>`).join('');
+  const tolOpts = Object.entries(RESISTOR_COLORS).filter(([, c]) => c.tol !== null).map(([k, c]) => `<option value="${k}">${escapeHtml(getResistorColorName(c))} (±${c.tol}%)</option>`).join('');
+  const tcrOpts = Object.entries(RESISTOR_COLORS).filter(([, c]) => c.tcr !== null).map(([k, c]) => `<option value="${k}">${escapeHtml(getResistorColorName(c))} (${c.tcr} ppm/K)</option>`).join('');
 
   el.innerHTML = `
     <section class="panel">
-      <h2 style="margin-top:0;">Calculadora de Resistores por Código de Cores</h2>
+      <h2 style="margin-top:0;">${escapeHtml(L('Calculadora de Resistores por Código de Cores', 'Resistor Color Code Calculator', 'Calculadora de Resistencias por Código de Colores'))}</h2>
       <div id="resistor-svg-wrap" style="text-align:center; margin-bottom:14px;"></div>
       <div class="form-grid">
         <div class="form-group">
-          <label class="form-label" for="rc-bands">Nº de Faixas</label>
+          <label class="form-label" for="rc-bands">${escapeHtml(L('Nº de Faixas', 'Number of Bands', 'N.º de Bandas'))}</label>
           <select id="rc-bands" class="form-select">
-            <option value="4" selected>4 faixas</option>
-            <option value="5">5 faixas</option>
-            <option value="6">6 faixas</option>
+            <option value="4" selected>${escapeHtml(L('4 faixas', '4 bands', '4 bandas'))}</option>
+            <option value="5">${escapeHtml(L('5 faixas', '5 bands', '5 bandas'))}</option>
+            <option value="6">${escapeHtml(L('6 faixas', '6 bands', '6 bandas'))}</option>
           </select>
         </div>
-        <div class="form-group"><label class="form-label" for="rc-d1">1ª Faixa</label><select id="rc-d1" class="form-select">${digitOpts}</select></div>
-        <div class="form-group"><label class="form-label" for="rc-d2">2ª Faixa</label><select id="rc-d2" class="form-select">${digitOpts}</select></div>
-        <div class="form-group hidden" id="rc-d3-wrap"><label class="form-label" for="rc-d3">3ª Faixa</label><select id="rc-d3" class="form-select">${digitOpts}</select></div>
-        <div class="form-group"><label class="form-label" for="rc-mult">Multiplicador</label><select id="rc-mult" class="form-select">${multOpts}</select></div>
-        <div class="form-group"><label class="form-label" for="rc-tol">Tolerância</label><select id="rc-tol" class="form-select">${tolOpts}</select></div>
-        <div class="form-group hidden" id="rc-tcr-wrap"><label class="form-label" for="rc-tcr">Coef. Temp. (6ª faixa)</label><select id="rc-tcr" class="form-select">${tcrOpts}</select></div>
+        <div class="form-group"><label class="form-label" for="rc-d1">${escapeHtml(L('1ª Faixa', '1st Band', '1.ª Banda'))}</label><select id="rc-d1" class="form-select">${digitOpts}</select></div>
+        <div class="form-group"><label class="form-label" for="rc-d2">${escapeHtml(L('2ª Faixa', '2nd Band', '2.ª Banda'))}</label><select id="rc-d2" class="form-select">${digitOpts}</select></div>
+        <div class="form-group hidden" id="rc-d3-wrap"><label class="form-label" for="rc-d3">${escapeHtml(L('3ª Faixa', '3rd Band', '3.ª Banda'))}</label><select id="rc-d3" class="form-select">${digitOpts}</select></div>
+        <div class="form-group"><label class="form-label" for="rc-mult">${escapeHtml(L('Multiplicador', 'Multiplier', 'Multiplicador'))}</label><select id="rc-mult" class="form-select">${multOpts}</select></div>
+        <div class="form-group"><label class="form-label" for="rc-tol">${escapeHtml(L('Tolerância', 'Tolerance', 'Tolerancia'))}</label><select id="rc-tol" class="form-select">${tolOpts}</select></div>
+        <div class="form-group hidden" id="rc-tcr-wrap"><label class="form-label" for="rc-tcr">${escapeHtml(L('Coef. Temp. (6ª faixa)', 'Temp. Coeff. (6th band)', 'Coef. Temp. (6.ª banda)'))}</label><select id="rc-tcr" class="form-select">${tcrOpts}</select></div>
       </div>
       <div id="res-rc"></div>
     </section>
@@ -486,7 +593,7 @@ function renderResistor(el) {
     const xs = bands === 4 ? [95, 130, 165, 225] : bands === 5 ? [88, 118, 148, 178, 228] : [84, 110, 136, 162, 200, 232];
 
     el.querySelector('#resistor-svg-wrap').innerHTML = `
-      <svg viewBox="0 0 320 80" width="320" height="80" role="img" aria-label="Representação visual do resistor">
+      <svg viewBox="0 0 320 80" width="320" height="80" role="img" aria-label="${escapeHtml(L('Representação visual do resistor', 'Visual representation of the resistor', 'Representación visual de la resistencia'))}">
         <line x1="10" y1="40" x2="310" y2="40" stroke="#A0A7B2" stroke-width="5"/>
         <rect x="65" y="16" width="190" height="48" rx="14" fill="#D6C09A" stroke="#8B5A2B" stroke-width="2"/>
         ${bandKeys.map((k, idx) => `<rect x="${xs[idx]}" y="17" width="14" height="46" fill="${RESISTOR_COLORS[k].hex}"/>`).join('')}
@@ -497,7 +604,7 @@ function renderResistor(el) {
     try {
       const r = decodeResistor({ bands, d1, d2, d3, mult, tol, tcr });
       const text = `${r.formatted} ±${r.tolerancePct}%${r.tcrPpm ? ` (${r.tcrPpm} ppm/K)` : ''}`;
-      resEl.innerHTML = `<div class="result-box success"><div class="result-header"><span class="result-label">Resistência Decodificada</span><button type="button" class="btn btn-secondary btn-sm copy-btn">Copiar</button></div><div class="result-value">${escapeHtml(text)}</div></div>`;
+      resEl.innerHTML = `<div class="result-box success"><div class="result-header"><span class="result-label">${escapeHtml(L('Resistência Decodificada', 'Decoded Resistance', 'Resistencia Decodificada'))}</span><button type="button" class="btn btn-secondary btn-sm copy-btn">${escapeHtml(L('Copiar', 'Copy', 'Copiar'))}</button></div><div class="result-value">${escapeHtml(text)}</div></div>`;
       resEl.querySelector('.copy-btn').addEventListener('click', () => copyToClipboard(text));
     } catch (err) {
       resEl.innerHTML = `<div class="result-box error">${escapeHtml(err.message)}</div>`;
@@ -511,23 +618,23 @@ function renderResistor(el) {
 function renderWaves(el) {
   el.innerHTML = `
     <section class="panel">
-      <h2 style="margin-top:0;">Frequência, Período e Comprimento de Onda</h2>
+      <h2 style="margin-top:0;">${escapeHtml(L('Frequência, Período e Comprimento de Onda', 'Frequency, Period & Wavelength', 'Frecuencia, Período y Longitud de Onda'))}</h2>
       <form id="form-wave">
         <div class="form-grid">
           <div class="form-group">
-            <label class="form-label" for="wv-mode">Grandeza Informada</label>
+            <label class="form-label" for="wv-mode">${escapeHtml(L('Grandeza Informada', 'Known Quantity', 'Magnitud Introducida'))}</label>
             <select id="wv-mode" class="form-select">
-              <option value="freq">Frequência (f)</option>
-              <option value="period">Período (T)</option>
-              <option value="wavelength">Comprimento de Onda (λ)</option>
+              <option value="freq">${escapeHtml(L('Frequência (f)', 'Frequency (f)', 'Frecuencia (f)'))}</option>
+              <option value="period">${escapeHtml(L('Período (T)', 'Period (T)', 'Período (T)'))}</option>
+              <option value="wavelength">${escapeHtml(L('Comprimento de Onda (λ)', 'Wavelength (λ)', 'Longitud de Onda (λ)'))}</option>
             </select>
           </div>
           <div class="form-group">
-            <label class="form-label" for="wv-val">Valor</label>
+            <label class="form-label" for="wv-val">${escapeHtml(L('Valor', 'Value', 'Valor'))}</label>
             <input id="wv-val" class="form-input" type="number" step="any" value="100">
           </div>
           <div class="form-group">
-            <label class="form-label" for="wv-unit">Unidade</label>
+            <label class="form-label" for="wv-unit">${escapeHtml(L('Unidade', 'Unit', 'Unidad'))}</label>
             <select id="wv-unit" class="form-select">
               <option value="Hz">Hz</option>
               <option value="kHz">kHz</option>
@@ -536,14 +643,14 @@ function renderWaves(el) {
             </select>
           </div>
           <div class="form-group">
-            <label class="form-label" for="wv-vel">Velocidade de Propagação <span class="form-unit">m/s</span></label>
+            <label class="form-label" for="wv-vel">${escapeHtml(L('Velocidade de Propagação', 'Propagation Velocity', 'Velocidad de Propagación'))} <span class="form-unit">m/s</span></label>
             <input id="wv-vel" class="form-input mono" type="number" step="any" value="299792458">
           </div>
         </div>
         <div class="form-actions">
-          <button type="submit" class="btn btn-primary">Calcular</button>
-          <button type="button" class="btn btn-secondary btn-sm wv-preset" data-v="299792458">Luz no vácuo</button>
-          <button type="button" class="btn btn-secondary btn-sm wv-preset" data-v="343">Som no ar (20°C)</button>
+          <button type="submit" class="btn btn-primary">${escapeHtml(L('Calcular', 'Calculate', 'Calcular'))}</button>
+          <button type="button" class="btn btn-secondary btn-sm wv-preset" data-v="299792458">${escapeHtml(L('Luz no vácuo', 'Light in vacuum', 'Luz en el vacío'))}</button>
+          <button type="button" class="btn btn-secondary btn-sm wv-preset" data-v="343">${escapeHtml(L('Som no ar (20°C)', 'Sound in air (20 °C)', 'Sonido en el aire (20 °C)'))}</button>
         </div>
       </form>
       <div id="res-wave"></div>
@@ -577,9 +684,9 @@ function renderWaves(el) {
       resEl.innerHTML = `
         <div class="result-box success">
           <div class="result-grid">
-            <div class="result-metric"><div class="result-metric-label">Frequência (f)</div><div class="result-metric-value">${formatNumber(r.freqHz, 4)} Hz</div></div>
-            <div class="result-metric"><div class="result-metric-label">Período (T)</div><div class="result-metric-value">${r.periodS} s</div></div>
-            <div class="result-metric"><div class="result-metric-label">Comprimento de Onda (λ)</div><div class="result-metric-value">${r.wavelengthM} m</div></div>
+            <div class="result-metric"><div class="result-metric-label">${escapeHtml(L('Frequência (f)', 'Frequency (f)', 'Frecuencia (f)'))}</div><div class="result-metric-value">${formatNumber(r.freqHz, 4)} Hz</div></div>
+            <div class="result-metric"><div class="result-metric-label">${escapeHtml(L('Período (T)', 'Period (T)', 'Período (T)'))}</div><div class="result-metric-value">${r.periodS} s</div></div>
+            <div class="result-metric"><div class="result-metric-label">${escapeHtml(L('Comprimento de Onda (λ)', 'Wavelength (λ)', 'Longitud de Onda (λ)'))}</div><div class="result-metric-value">${r.wavelengthM} m</div></div>
           </div>
           <div class="formula-bar">${escapeHtml(r.formula)} | v = ${r.velocityMs} m/s</div>
         </div>
@@ -594,11 +701,11 @@ function renderPressure(el) {
   const opts = Object.keys(PRESSURE_UNITS).map((u) => `<option value="${u}">${u}</option>`).join('');
   el.innerHTML = `
     <section class="panel">
-      <h2 style="margin-top:0;">Conversor de Pressão</h2>
+      <h2 style="margin-top:0;">${escapeHtml(L('Conversor de Pressão', 'Pressure Converter', 'Conversor de Presión'))}</h2>
       <div class="form-grid">
-        <div class="form-group"><label class="form-label" for="pr-v">Valor</label><input id="pr-v" class="form-input" type="number" step="any" value="1"></div>
-        <div class="form-group"><label class="form-label" for="pr-f">De</label><select id="pr-f" class="form-select">${opts}</select></div>
-        <div class="form-group"><label class="form-label" for="pr-t">Para</label><select id="pr-t" class="form-select">${opts}</select></div>
+        <div class="form-group"><label class="form-label" for="pr-v">${escapeHtml(L('Valor', 'Value', 'Valor'))}</label><input id="pr-v" class="form-input" type="number" step="any" value="1"></div>
+        <div class="form-group"><label class="form-label" for="pr-f">${escapeHtml(L('De', 'From', 'De'))}</label><select id="pr-f" class="form-select">${opts}</select></div>
+        <div class="form-group"><label class="form-label" for="pr-t">${escapeHtml(L('Para', 'To', 'A'))}</label><select id="pr-t" class="form-select">${opts}</select></div>
       </div>
       <div id="res-pr"></div>
     </section>
@@ -611,7 +718,7 @@ function renderPressure(el) {
       const to = el.querySelector('#pr-t').value;
       const val = convertPressure(el.querySelector('#pr-v').value, el.querySelector('#pr-f').value, to);
       const txt = `${formatNumber(val, 6)} ${to}`;
-      out.innerHTML = `<div class="result-box success"><div class="result-header"><span class="result-label">Resultado</span><button type="button" class="btn btn-secondary btn-sm copy-btn">Copiar</button></div><div class="result-value">${txt}</div></div>`;
+      out.innerHTML = `<div class="result-box success"><div class="result-header"><span class="result-label">${escapeHtml(L('Resultado', 'Result', 'Resultado'))}</span><button type="button" class="btn btn-secondary btn-sm copy-btn">${escapeHtml(L('Copiar', 'Copy', 'Copiar'))}</button></div><div class="result-value">${txt}</div></div>`;
       out.querySelector('.copy-btn').addEventListener('click', () => copyToClipboard(txt));
     } catch (err) {
       out.innerHTML = `<div class="result-box error">${escapeHtml(err.message)}</div>`;
@@ -625,11 +732,11 @@ function renderEnergy(el) {
   const opts = Object.keys(ENERGY_UNITS).map((u) => `<option value="${u}">${u}</option>`).join('');
   el.innerHTML = `
     <section class="panel">
-      <h2 style="margin-top:0;">Conversor de Energia</h2>
+      <h2 style="margin-top:0;">${escapeHtml(L('Conversor de Energia', 'Energy Converter', 'Conversor de Energía'))}</h2>
       <div class="form-grid">
-        <div class="form-group"><label class="form-label" for="eg-v">Valor</label><input id="eg-v" class="form-input" type="number" step="any" value="1"></div>
-        <div class="form-group"><label class="form-label" for="eg-f">De</label><select id="eg-f" class="form-select">${opts}</select></div>
-        <div class="form-group"><label class="form-label" for="eg-t">Para</label><select id="eg-t" class="form-select">${opts}</select></div>
+        <div class="form-group"><label class="form-label" for="eg-v">${escapeHtml(L('Valor', 'Value', 'Valor'))}</label><input id="eg-v" class="form-input" type="number" step="any" value="1"></div>
+        <div class="form-group"><label class="form-label" for="eg-f">${escapeHtml(L('De', 'From', 'De'))}</label><select id="eg-f" class="form-select">${opts}</select></div>
+        <div class="form-group"><label class="form-label" for="eg-t">${escapeHtml(L('Para', 'To', 'A'))}</label><select id="eg-t" class="form-select">${opts}</select></div>
       </div>
       <div id="res-eg"></div>
     </section>
@@ -642,7 +749,7 @@ function renderEnergy(el) {
       const to = el.querySelector('#eg-t').value;
       const val = convertEnergy(el.querySelector('#eg-v').value, el.querySelector('#eg-f').value, to);
       const txt = `${formatNumber(val, 6)} ${to}`;
-      out.innerHTML = `<div class="result-box success"><div class="result-header"><span class="result-label">Resultado</span><button type="button" class="btn btn-secondary btn-sm copy-btn">Copiar</button></div><div class="result-value">${txt}</div></div>`;
+      out.innerHTML = `<div class="result-box success"><div class="result-header"><span class="result-label">${escapeHtml(L('Resultado', 'Result', 'Resultado'))}</span><button type="button" class="btn btn-secondary btn-sm copy-btn">${escapeHtml(L('Copiar', 'Copy', 'Copiar'))}</button></div><div class="result-value">${txt}</div></div>`;
       out.querySelector('.copy-btn').addEventListener('click', () => copyToClipboard(txt));
     } catch (err) {
       out.innerHTML = `<div class="result-box error">${escapeHtml(err.message)}</div>`;

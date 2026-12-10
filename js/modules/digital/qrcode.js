@@ -1,5 +1,6 @@
 // MERIDIAN Offline QR Code Encoder (ISO/IEC 18004, Byte Mode, EC Level M, Versions 1..6)
 // 100% local, zero external dependencies.
+import { L } from '../../core/i18n.js';
 
 const VERSION_SPECS = {
   // [size, dataCodewords, ecCodewordsPerBlock, numBlocks, alignPositions]
@@ -62,12 +63,22 @@ function selectVersion(byteLen) {
     const maxBytes = VERSION_SPECS[v][1] - 2; // 4-bit mode + 8-bit len + 4-bit terminator = 2 bytes overhead
     if (byteLen <= maxBytes) return v;
   }
-  throw new Error('Conteúdo excede o limite de 106 bytes do gerador QR offline (versões 1–6). Reduza o texto.');
+  throw new Error(L(
+    'Conteúdo excede o limite de 106 bytes do gerador QR offline (versões 1–6). Reduza o texto.',
+    'Content exceeds the 106-byte limit of the offline QR generator (versions 1–6). Shorten the text.',
+    'El contenido supera el límite de 106 bytes del generador QR sin conexión (versiones 1–6). Reduzca el texto.'
+  ));
 }
 
 export function encodeQRMatrix(text) {
   const bytes = new TextEncoder().encode(String(text ?? ''));
-  if (!bytes.length) throw new Error('Informe um conteúdo para gerar o QR Code.');
+  if (!bytes.length) {
+    throw new Error(L(
+      'Informe um conteúdo para gerar o QR Code.',
+      'Enter content to generate the QR Code.',
+      'Introduzca contenido para generar el código QR.'
+    ));
+  }
 
   const version = selectVersion(bytes.length);
   const [size, dataCap, ecPerBlock, numBlocks, alignPos] = VERSION_SPECS[version];
@@ -202,7 +213,13 @@ export function encodeQRMatrix(text) {
 }
 
 export function buildWifiPayload({ ssid, security = 'WPA', password = '', hidden = false }) {
-  if (!String(ssid ?? '').trim()) throw new Error('Informe o nome da rede Wi-Fi (SSID).');
+  if (!String(ssid ?? '').trim()) {
+    throw new Error(L(
+      'Informe o nome da rede Wi-Fi (SSID).',
+      'Enter the Wi-Fi network name (SSID).',
+      'Introduzca el nombre de la red Wi-Fi (SSID).'
+    ));
+  }
   const esc = (s) => String(s ?? '').replace(/([\\;,:"])/g, '\\$1');
   const sec = security === 'nopass' ? 'nopass' : security;
   return `WIFI:T:${sec};S:${esc(ssid)};P:${sec === 'nopass' ? '' : esc(password)};H:${hidden ? 'true' : 'false'};;`;

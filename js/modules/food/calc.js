@@ -1,4 +1,6 @@
 // MERIDIAN Food — Nutritional Calculation, Filtering & Meal Builder Engine
+import { L, getLocale } from '../../core/i18n.js';
+import { getFoodDisplay } from '../../data/food-database.js';
 
 function roundClean(num, decimals = 2) {
   const f = 10 ** decimals;
@@ -13,8 +15,16 @@ function norm(s) {
 }
 
 export function scaleFoodNutrients(food, grams) {
-  if (!food || !food.per100g) throw new Error('Alimento inválido.');
-  if (!Number.isFinite(grams) || grams <= 0) throw new Error('Informe uma quantidade em gramas maior que zero.');
+  if (!food || !food.per100g) {
+    throw new Error(L('Alimento inválido.', 'Invalid food item.', 'Alimento no válido.'));
+  }
+  if (!Number.isFinite(grams) || grams <= 0) {
+    throw new Error(L(
+      'Informe uma quantidade em gramas maior que zero.',
+      'Enter an amount in grams greater than zero.',
+      'Introduzca una cantidad en gramos mayor que cero.'
+    ));
+  }
   const factor = grams / 100;
   const scaleObj = (obj) => {
     const out = {};
@@ -37,13 +47,16 @@ export function scaleFoodNutrients(food, grams) {
   };
 }
 
-export function filterAndSortFoods(foods, { category = 'all', query = '', sortBy = 'name', favoritesSet = null, onlyFavorites = false } = {}) {
+export function filterAndSortFoods(foods, { category = 'all', query = '', sortBy = 'name', favoritesSet = null, onlyFavorites = false, locale = null } = {}) {
+  const loc = locale || getLocale();
   const q = norm(query).trim();
   let list = foods.filter((item) => {
     if (onlyFavorites && favoritesSet && !favoritesSet.has(item.id)) return false;
     if (category && category !== 'all' && item.category !== category) return false;
     if (q) {
-      const hay = norm(`${item.name} ${item.prep} ${item.source} ${item.portionLabel}`);
+      const en = getFoodDisplay(item, 'en-US');
+      const es = getFoodDisplay(item, 'es-ES');
+      const hay = norm(`${item.name} ${item.prep} ${item.source} ${item.portionLabel} ${en.name} ${en.prep} ${es.name} ${es.prep}`);
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -53,7 +66,7 @@ export function filterAndSortFoods(foods, { category = 'all', query = '', sortBy
   if (sortBy === 'kcal-asc') list.sort((a, b) => a.per100g.kcal - b.per100g.kcal);
   else if (sortBy === 'kcal-desc') list.sort((a, b) => b.per100g.kcal - a.per100g.kcal);
   else if (sortBy === 'protein-desc') list.sort((a, b) => b.per100g.protein - a.per100g.protein);
-  else list.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+  else list.sort((a, b) => getFoodDisplay(a, loc).name.localeCompare(getFoodDisplay(b, loc).name, loc));
 
   return list;
 }
@@ -100,11 +113,18 @@ export function sumMealNutrients(mealItems) {
   return totals;
 }
 
-export function mealToCSV(mealItems, totals) {
-  const header = 'Alimento,Preparo,Quantidade (g),Calorias (kcal),Proteinas (g),Carboidratos (g),Fibras (g),Gorduras (g),Fonte';
+export function mealToCSV(mealItems, totals, locale = null) {
+  const loc = locale || getLocale();
+  const header = L(
+    'Alimento,Preparo,Quantidade (g),Calorias (kcal),Proteinas (g),Carboidratos (g),Fibras (g),Gorduras (g),Fonte',
+    'Food,Preparation,Quantity (g),Calories (kcal),Protein (g),Carbohydrates (g),Fiber (g),Fat (g),Source',
+    'Alimento,Preparación,Cantidad (g),Calorías (kcal),Proteínas (g),Carbohidratos (g),Fibras (g),Grasas (g),Fuente',
+    loc
+  );
   const rows = mealItems.map((it) => {
     const s = scaleFoodNutrients(it.food, it.grams);
-    return `"${it.food.name}","${it.food.prep}",${it.grams},${s.macros.kcal},${s.macros.protein},${s.macros.carbs},${s.macros.fiber},${s.macros.fat},"${it.food.source}"`;
+    const d = getFoodDisplay(it.food, loc);
+    return `"${d.name}","${d.prep}",${it.grams},${s.macros.kcal},${s.macros.protein},${s.macros.carbs},${s.macros.fiber},${s.macros.fat},"${d.source}"`;
   });
   rows.push(`"TOTAL","",${totals.totalGrams},${totals.kcal},${totals.protein},${totals.carbs},${totals.fiber},${totals.fat},""`);
   return [header, ...rows].join('\n');

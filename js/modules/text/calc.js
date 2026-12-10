@@ -1,4 +1,5 @@
 // MERIDIAN Text Tools — Pure Logic (Node-testable)
+import { L } from '../../core/i18n.js';
 
 export function analyzeText(text) {
   const str = String(text ?? '');
@@ -36,18 +37,32 @@ export function removeEmptyLines(text) {
 export function generateSecurePassword({ length = 16, upper = true, lower = true, numbers = true, symbols = true } = {}) {
   const len = Number(length);
   if (!Number.isInteger(len) || len < 4 || len > 128) {
-    throw new Error('O comprimento da senha deve ser um inteiro entre 4 e 128.');
+    throw new Error(L(
+      'O comprimento da senha deve ser um inteiro entre 4 e 128.',
+      'Password length must be an integer between 4 and 128.',
+      'La longitud de la contraseña debe ser un número entero entre 4 y 128.'
+    ));
   }
   let charset = '';
   if (upper) charset += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
   if (lower) charset += 'abcdefghijklmnopqrstuvwxyz';
   if (numbers) charset += '0123456789';
   if (symbols) charset += '!@#$%^&*()-_=+[]{}|;:,.<>?';
-  if (!charset) throw new Error('Selecione ao menos um conjunto de caracteres.');
+  if (!charset) {
+    throw new Error(L(
+      'Selecione ao menos um conjunto de caracteres.',
+      'Select at least one character set.',
+      'Selecciona al menos un conjunto de caracteres.'
+    ));
+  }
 
   const cryptoObj = globalThis.crypto;
   if (!cryptoObj || !cryptoObj.getRandomValues) {
-    throw new Error('Web Crypto API não disponível neste ambiente.');
+    throw new Error(L(
+      'Web Crypto API não disponível neste ambiente.',
+      'Web Crypto API is not available in this environment.',
+      'La API Web Crypto no está disponible en este entorno.'
+    ));
   }
 
   const maxValid = Math.floor(256 / charset.length) * charset.length;

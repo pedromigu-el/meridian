@@ -1,5 +1,6 @@
 // MERIDIAN Security 2.0 — Pure Logic (CSPRNG Passwords, Universal ASCII Profiles, Batch, Passphrases, Analyzer)
-import { PASSPHRASE_WORDS } from '../../data/wordlist.js';
+import { PASSPHRASE_WORDS, getPassphraseWordlist } from '../../data/wordlist.js';
+import { L } from '../../core/i18n.js';
 
 const CHARSETS = {
   upper: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
@@ -52,14 +53,79 @@ export const PASSWORD_PROFILES = {
   }
 };
 
+export function getPasswordProfiles(locale = null) {
+  return {
+    universal: {
+      ...PASSWORD_PROFILES.universal,
+      name: L('Compatibilidade Universal', 'Universal Compatibility', 'Compatibilidad Universal', locale),
+      desc: L(
+        'ASCII imprimível amplamente disponível em Android, iOS, Windows, macOS e Linux.',
+        'Printable ASCII widely supported on Android, iOS, Windows, macOS, and Linux.',
+        'ASCII imprimible ampliamente compatible con Android, iOS, Windows, macOS y Linux.',
+        locale
+      )
+    },
+    alphanumeric: {
+      ...PASSWORD_PROFILES.alphanumeric,
+      name: L('Alfanumérico', 'Alphanumeric', 'Alfanumérico', locale),
+      desc: L(
+        'Apenas letras (A-Z, a-z) e números (0-9).',
+        'Letters (A-Z, a-z) and numbers (0-9) only.',
+        'Solo letras (A-Z, a-z) y números (0-9).',
+        locale
+      )
+    },
+    easy: {
+      ...PASSWORD_PROFILES.easy,
+      name: L('Fácil Digitação', 'Easy Typing', 'Fácil Escritura', locale),
+      desc: L(
+        'Remove caracteres ambíguos (O, 0, I, l, 1, |) mantendo boa legibilidade.',
+        'Removes ambiguous characters (O, 0, I, l, 1, |) for clear readability.',
+        'Elimina caracteres ambiguos (O, 0, I, l, 1, |) manteniendo buena legibilidad.',
+        locale
+      )
+    },
+    max: {
+      ...PASSWORD_PROFILES.max,
+      name: L('Máxima Complexidade', 'Maximum Complexity', 'Máxima Complejidad', locale),
+      desc: L(
+        'Conjunto ASCII imprimível mais amplo para máxima entropia.',
+        'Broadest printable ASCII set for maximum entropy.',
+        'Conjunto ASCII imprimible más amplio para máxima entropía.',
+        locale
+      )
+    },
+    custom: {
+      ...PASSWORD_PROFILES.custom,
+      name: L('Personalizado', 'Custom', 'Personalizado', locale),
+      desc: L(
+        'Define exatamente os caracteres permitidos.',
+        'Defines the exact allowed character set.',
+        'Define exactamente los caracteres permitidos.',
+        locale
+      )
+    }
+  };
+}
+
 const AMBIGUOUS_RE = /[O0Il1|]/g;
 
 function secureRandomInt(maxExclusive) {
   const cryptoObj = globalThis.crypto;
   if (!cryptoObj || !cryptoObj.getRandomValues) {
-    throw new Error('crypto.getRandomValues() não disponível neste ambiente.');
+    throw new Error(L(
+      'crypto.getRandomValues() não disponível neste ambiente.',
+      'crypto.getRandomValues() is not available in this environment.',
+      'crypto.getRandomValues() no está disponible en este entorno.'
+    ));
   }
-  if (maxExclusive <= 0) throw new Error('Limite inválido para aleatoriedade.');
+  if (maxExclusive <= 0) {
+    throw new Error(L(
+      'Limite inválido para aleatoriedade.',
+      'Invalid upper bound for randomness.',
+      'Límite no válido para la aleatoriedad.'
+    ));
+  }
   const range = 0x100000000;
   const maxValid = Math.floor(range / maxExclusive) * maxExclusive;
   const buf = new Uint32Array(1);
@@ -129,7 +195,11 @@ export function generatePassword({
 } = {}) {
   const len = Number(length);
   if (!Number.isInteger(len) || len < 1 || len > 120) {
-    throw new Error('O comprimento da senha deve ser um número inteiro entre 1 e 120.');
+    throw new Error(L(
+      'O comprimento da senha deve ser um número inteiro entre 1 e 120.',
+      'Password length must be an integer between 1 and 120.',
+      'La longitud de la contraseña debe ser un número entero entre 1 y 120.'
+    ));
   }
 
   const { pools, combined } = getEffectiveCharset({
@@ -137,7 +207,11 @@ export function generatePassword({
   });
 
   if (!combined.length) {
-    throw new Error('Selecione ao menos uma categoria de caracteres válida.');
+    throw new Error(L(
+      'Selecione ao menos uma categoria de caracteres válida.',
+      'Select at least one valid character category.',
+      'Seleccione al menos una categoría de caracteres válida.'
+    ));
   }
 
   const chars = [];
@@ -175,7 +249,11 @@ export function generatePassword({
 export function generatePasswordBatch(options = {}, count = 5) {
   const n = Number(count);
   if (!Number.isInteger(n) || n < 1 || n > 20) {
-    throw new Error('A quantidade de senhas em lote deve ser entre 1 e 20.');
+    throw new Error(L(
+      'A quantidade de senhas em lote deve ser entre 1 e 20.',
+      'Batch password count must be between 1 and 20.',
+      'La cantidad de contraseñas por lote debe estar entre 1 y 20.'
+    ));
   }
   const { combined } = getEffectiveCharset(options);
   const entropyBits = calcEntropyBits(Number(options.length ?? 16), combined.length);
@@ -191,16 +269,23 @@ export function generatePassphrase({
   separator = '-',
   includeNumber = true,
   includeSymbol = false,
-  capitalize = false
+  capitalize = false,
+  locale = null
 } = {}) {
   const count = Number(wordCount);
   if (!Number.isInteger(count) || count < 3 || count > 12) {
-    throw new Error('A quantidade de palavras deve estar entre 3 e 12.');
+    throw new Error(L(
+      'A quantidade de palavras deve estar entre 3 e 12.',
+      'Word count must be between 3 and 12.',
+      'La cantidad de palabras debe estar entre 3 y 12.',
+      locale
+    ));
   }
+  const wordlist = getPassphraseWordlist(locale);
   const sep = String(separator ?? '-');
   const words = [];
   for (let i = 0; i < count; i++) {
-    let w = PASSPHRASE_WORDS[secureRandomInt(PASSPHRASE_WORDS.length)];
+    let w = wordlist[secureRandomInt(wordlist.length)];
     if (capitalize) w = w[0].toUpperCase() + w.slice(1);
     words.push(w);
   }
@@ -215,8 +300,10 @@ export function generatePassphrase({
   return words.join(sep);
 }
 
-export function estimatePassphraseEntropy({ wordCount = 4, includeNumber = true, includeSymbol = false } = {}) {
-  let bits = Number(wordCount) * Math.log2(PASSPHRASE_WORDS.length);
+export function estimatePassphraseEntropy({ wordCount = 4, includeNumber = true, includeSymbol = false, locale = null } = {}) {
+  const wordlist = getPassphraseWordlist(locale);
+  const size = wordlist.length || PASSPHRASE_WORDS.length;
+  let bits = Number(wordCount) * Math.log2(size);
   if (includeNumber) bits += Math.log2(90);
   if (includeSymbol) bits += Math.log2(8);
   return Math.round(bits * 10) / 10;
@@ -226,7 +313,7 @@ const COMMON_PATTERNS = [
   '123456', 'password', 'senha', 'qwerty', 'admin', 'abc123', 'letmein', 'welcome', '111111', '000000'
 ];
 
-export function analyzePasswordStrength(password) {
+export function analyzePasswordStrength(password, locale = null) {
   const pwd = String(password ?? '');
   const length = pwd.length;
   const hasLower = /[a-z]/.test(pwd);
@@ -245,23 +332,73 @@ export function analyzePasswordStrength(password) {
   const lower = pwd.toLowerCase();
 
   const hasRepeated = /(.)\1{2,}/.test(pwd);
-  if (hasRepeated) warnings.push('Contém caracteres repetidos em sequência (ex.: aaa, 111).');
+  if (hasRepeated) {
+    warnings.push(L(
+      'Contém caracteres repetidos em sequência (ex.: aaa, 111).',
+      'Contains repeated consecutive characters (e.g., aaa, 111).',
+      'Contiene caracteres repetidos en secuencia (p. ej., aaa, 111).',
+      locale
+    ));
+  }
 
   const hasSeq = /(0123|1234|2345|3456|4567|5678|6789|abcd|bcde|cdef|qwer|asdf|zxcv)/i.test(pwd);
-  if (hasSeq) warnings.push('Contém sequência comum de teclado ou numérica.');
+  if (hasSeq) {
+    warnings.push(L(
+      'Contém sequência comum de teclado ou numérica.',
+      'Contains a common keyboard or numeric sequence.',
+      'Contiene una secuencia común de teclado o numérica.',
+      locale
+    ));
+  }
 
   const hasCommon = COMMON_PATTERNS.some((p) => lower.includes(p));
-  if (hasCommon) warnings.push('Contém termo ou padrão muito frequente em listas de senhas vazadas.');
+  if (hasCommon) {
+    warnings.push(L(
+      'Contém termo ou padrão muito frequente em listas de senhas vazadas.',
+      'Contains a term or pattern frequently found in leaked password lists.',
+      'Contiene un término o patrón muy frecuente en listas de contraseñas filtradas.',
+      locale
+    ));
+  }
 
   const hasYear = /(19[5-9]\d|20[0-2]\d)/.test(pwd);
-  if (hasYear) warnings.push('Contém padrão semelhante a um ano (ex.: 1995, 2024).');
+  if (hasYear) {
+    warnings.push(L(
+      'Contém padrão semelhante a um ano (ex.: 1995, 2024).',
+      'Contains a year-like pattern (e.g., 1995, 2024).',
+      'Contiene un patrón similar a un año (p. ej., 1995, 2024).',
+      locale
+    ));
+  }
 
-  if (length < 12) recommendations.push('Aumente o comprimento para pelo menos 12 a 16 caracteres.');
-  if (!hasUpper) recommendations.push('Adicione letras maiúsculas.');
-  if (!hasLower) recommendations.push('Adicione letras minúsculas.');
-  if (!hasDigits) recommendations.push('Adicione números.');
-  if (!hasSymbols) recommendations.push('Adicione símbolos especiais.');
-  if (hasRepeated || hasSeq || hasCommon) recommendations.push('Evite sequências previsíveis, repetições e palavras comuns.');
+  if (length < 12) {
+    recommendations.push(L(
+      'Aumente o comprimento para pelo menos 12 a 16 caracteres.',
+      'Increase the length to at least 12 to 16 characters.',
+      'Aumente la longitud al menos a entre 12 y 16 caracteres.',
+      locale
+    ));
+  }
+  if (!hasUpper) {
+    recommendations.push(L('Adicione letras maiúsculas.', 'Add uppercase letters.', 'Añada letras mayúsculas.', locale));
+  }
+  if (!hasLower) {
+    recommendations.push(L('Adicione letras minúsculas.', 'Add lowercase letters.', 'Añada letras minúsculas.', locale));
+  }
+  if (!hasDigits) {
+    recommendations.push(L('Adicione números.', 'Add numbers.', 'Añada números.', locale));
+  }
+  if (!hasSymbols) {
+    recommendations.push(L('Adicione símbolos especiais.', 'Add special symbols.', 'Añada símbolos especiales.', locale));
+  }
+  if (hasRepeated || hasSeq || hasCommon) {
+    recommendations.push(L(
+      'Evite sequências previsíveis, repetições e palavras comuns.',
+      'Avoid predictable sequences, repetitions, and common words.',
+      'Evite secuencias previsibles, repeticiones y palabras comunes.',
+      locale
+    ));
+  }
 
   let entropyBits = length > 0 && poolSize > 0 ? length * Math.log2(poolSize) : 0;
   if (hasCommon) entropyBits *= 0.45;
@@ -286,34 +423,39 @@ export function analyzePasswordStrength(password) {
   }
 
   let levelKey = 'extremelyWeak';
-  let level = 'Extremamente fraca';
+  let level = L('Extremamente fraca', 'Extremely Weak', 'Extremadamente débil', locale);
   let status = 'fail';
-  let crackEstimate = 'Instantes a poucos minutos';
+  let crackEstimate = L('Instantes a poucos minutos', 'Instants to a few minutes', 'Instantes a pocos minutos', locale);
   if (score >= 90) {
     levelKey = 'excellent';
-    level = 'Excelente';
+    level = L('Excelente', 'Excellent', 'Excelente', locale);
     status = 'ok';
-    crackEstimate = 'Séculos (em ataques offline convencionais)';
+    crackEstimate = L(
+      'Séculos (em ataques offline convencionais)',
+      'Centuries (under conventional offline attacks)',
+      'Siglos (ante ataques sin conexión convencionales)',
+      locale
+    );
   } else if (score >= 80) {
     levelKey = 'veryStrong';
-    level = 'Muito forte';
+    level = L('Muito forte', 'Very Strong', 'Muy fuerte', locale);
     status = 'ok';
-    crackEstimate = 'Décadas a séculos';
+    crackEstimate = L('Décadas a séculos', 'Decades to centuries', 'Décadas a siglos', locale);
   } else if (score >= 60) {
     levelKey = 'strong';
-    level = 'Forte';
+    level = L('Forte', 'Strong', 'Fuerte', locale);
     status = 'ok';
-    crackEstimate = 'Anos a décadas';
+    crackEstimate = L('Anos a décadas', 'Years to decades', 'Años a décadas', locale);
   } else if (score >= 40) {
     levelKey = 'moderate';
-    level = 'Moderada';
+    level = L('Moderada', 'Moderate', 'Moderada', locale);
     status = 'warn';
-    crackEstimate = 'Horas a semanas';
+    crackEstimate = L('Horas a semanas', 'Hours to weeks', 'Horas a semanas', locale);
   } else if (score >= 20) {
     levelKey = 'weak';
-    level = 'Fraca';
+    level = L('Fraca', 'Weak', 'Débil', locale);
     status = 'fail';
-    crackEstimate = 'Segundos a horas';
+    crackEstimate = L('Segundos a horas', 'Seconds to hours', 'Segundos a horas', locale);
   }
 
   return {

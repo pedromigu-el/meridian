@@ -1,8 +1,23 @@
 // MERIDIAN World 2.1 — Professional Offline Interactive Map (Natural Earth 1:110m, Public Domain)
-import { WORLD_REGIONS, WORLD_LOCATIONS } from '../../data/world-timezones.js';
-import { WORLD_AIRPORTS } from '../../data/world-airports.js';
+import {
+  WORLD_REGIONS,
+  WORLD_LOCATIONS,
+  getRegionDisplayName,
+  getCountryDisplayName,
+  getCityDisplayName,
+  getContinentDisplayName,
+  getGeoCountryDisplayName,
+  getLocationSearchText
+} from '../../data/world-timezones.js';
+import {
+  WORLD_AIRPORTS,
+  getAirportClassification,
+  getAirportPopularDisplay,
+  getAirportSearchText
+} from '../../data/world-airports.js';
 import { getZoneSnapshot } from './calc.js';
 import { escapeHtml, normalizeText } from '../../core/utils.js';
+import { t, getLocale, L } from '../../core/i18n.js';
 
 const MAP_W = 1000;
 const MAP_H = 500;
@@ -74,7 +89,13 @@ async function loadWorldGeo() {
   if (cachedGeo) return cachedGeo;
   const geoUrl = new URL('../../data/world-geo.json', import.meta.url);
   const res = await fetch(geoUrl);
-  if (!res.ok) throw new Error('Não foi possível carregar os dados geográficos locais (world-geo.json).');
+  if (!res.ok) {
+    throw new Error(L(
+      'Não foi possível carregar os dados geográficos locais (world-geo.json).',
+      'Could not load local geographic data (world-geo.json).',
+      'No se pudieron cargar los datos geográficos locales (world-geo.json).'
+    ));
+  }
   cachedGeo = await res.json();
   return cachedGeo;
 }
@@ -82,45 +103,48 @@ async function loadWorldGeo() {
 function findLocationsForCountry(feature) {
   const nPt = normalizeText(feature.name);
   const nEn = normalizeText(feature.nameEn);
+  const nIntlPt = normalizeText(getGeoCountryDisplayName(feature, 'pt-BR'));
   return WORLD_LOCATIONS.filter((l) => {
     const lc = normalizeText(l.country);
-    return lc === nPt || lc === nEn || nPt.includes(lc) || lc.includes(nPt);
+    const lcEn = normalizeText(getCountryDisplayName(l.country, 'en-US'));
+    return lc === nPt || lc === nIntlPt || lcEn === nEn || lc === nEn || nPt.includes(lc) || lc.includes(nPt);
   });
 }
 
 export async function mountInteractiveMap(el, { onOpenClockForCountry, registerInterval }) {
+  const locale = getLocale();
   el.innerHTML = `
     <div class="panel" style="margin-bottom:14px;">
       <div class="form-grid">
         <div class="form-group">
-          <label class="form-label" for="map-search">Pesquisar país, capital ou aeroporto (IATA/ICAO)</label>
-          <input id="map-search" class="form-input" type="search" placeholder="Ex: Brasil, GRU, SBGR, JFK, Tóquio, Lisboa...">
+          <label class="form-label" for="map-search">${escapeHtml(t('world.mapSearch'))}</label>
+          <input id="map-search" class="form-input" type="search" placeholder="${escapeHtml(L('Ex: Brasil, GRU, SBGR, JFK, Tóquio, Lisboa...', 'e.g., Brazil, GRU, SBGR, JFK, Tokyo, Lisbon...', 'Ej.: Brasil, GRU, SBGR, JFK, Tokio, Lisboa...', locale))}">
         </div>
         <div class="form-group">
-          <label class="form-label" for="map-region">Filtrar por região</label>
+          <label class="form-label" for="map-region">${escapeHtml(t('world.filterRegion'))}</label>
           <select id="map-region" class="form-select">
-            <option value="all">Todas as regiões</option>
-            ${WORLD_REGIONS.map((r) => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('')}
+            <option value="all">${escapeHtml(L('Todas as regiões', 'All regions', 'Todas las regiones', locale))}</option>
+            ${WORLD_REGIONS.map((r) => `<option value="${escapeHtml(r)}">${escapeHtml(getRegionDisplayName(r, locale))}</option>`).join('')}
           </select>
         </div>
         <div class="form-group">
-          <label class="form-label" for="map-mode">Modo de visualização</label>
+          <label class="form-label" for="map-mode">${escapeHtml(t('world.mapMode'))}</label>
           <select id="map-mode" class="form-select">
-            <option value="political">Visão Política</option>
-            <option value="timezones">Faixas de Fusos (15°)</option>
+            <option value="political">${escapeHtml(t('world.modePolitical'))}</option>
+            <option value="timezones">${escapeHtml(t('world.modeTimezones'))}</option>
           </select>
         </div>
       </div>
       <div class="form-actions" style="justify-content:space-between; align-items:center; margin-top:12px;">
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button type="button" id="map-zoom-in" class="btn btn-secondary btn-sm" aria-label="Aproximar mapa">Zoom +</button>
-          <button type="button" id="map-zoom-out" class="btn btn-secondary btn-sm" aria-label="Afastar mapa">Zoom −</button>
-          <button type="button" id="map-reset" class="btn btn-secondary btn-sm">Visão Mundial</button>
+          <button type="button" id="map-zoom-in" class="btn btn-secondary btn-sm" aria-label="${escapeHtml(L('Aproximar mapa', 'Zoom in map', 'Acercar mapa', locale))}">Zoom +</button>
+          <button type="button" id="map-zoom-out" class="btn btn-secondary btn-sm" aria-label="${escapeHtml(L('Afastar mapa', 'Zoom out map', 'Alejar mapa', locale))}">Zoom −</button>
+          <button type="button" id="map-reset" class="btn btn-secondary btn-sm">${escapeHtml(t('world.worldView'))}</button>
           <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.84rem; margin-left:8px; cursor:pointer;">
-            <input type="checkbox" id="map-night-toggle" checked> Dia/Noite
+            <input type="checkbox" id="map-night-toggle" checked> ${escapeHtml(t('world.dayNight'))}
           </label>
           <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.84rem; margin-left:8px; cursor:pointer;">
-            <input type="checkbox" id="map-airports-toggle" checked> Aeroportos (${WORLD_AIRPORTS.length})
+            <input type="checkbox" id="map-airports-toggle" checked> ${escapeHtml(t('world.airports'))} (${WORLD_AIRPORTS.length})
           </label>
         </div>
         <span id="map-zoom-badge" class="text-xs mono text-muted">1.0×</span>
@@ -130,24 +154,34 @@ export async function mountInteractiveMap(el, { onOpenClockForCountry, registerI
     <div class="world-map-layout">
       <div class="world-map-stage" id="map-stage">
         <div id="map-tooltip" class="map-tooltip hidden"></div>
-        <div id="map-loading" class="text-secondary" style="padding:40px; text-align:center;">Carregando geometrias Natural Earth 1:110m...</div>
-        <svg id="world-svg-map" class="hidden" viewBox="0 0 1000 500" role="img" aria-label="Mapa-múndi interativo com fronteiras nacionais e capitais"></svg>
+        <div id="map-loading" class="text-secondary" style="padding:40px; text-align:center;">${escapeHtml(L('Carregando geometrias Natural Earth 1:110m...', 'Loading Natural Earth 1:110m geometries...', 'Cargando geometrías Natural Earth 1:110m...', locale))}</div>
+        <svg id="world-svg-map" class="hidden" viewBox="0 0 1000 500" role="img" aria-label="${escapeHtml(L('Mapa-múndi interativo com fronteiras nacionais e capitais', 'Interactive world map with national borders and capitals', 'Mapamundi interactivo con fronteras nacionales y capitales', locale))}"></svg>
       </div>
 
       <aside id="map-side-panel" class="panel world-map-panel">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <strong style="font-size:0.9rem; color:var(--accent);">Informações Geográficas</strong>
-          <button type="button" id="map-panel-close" class="btn btn-ghost btn-sm" aria-label="Recolher painel">✕</button>
+          <strong style="font-size:0.9rem; color:var(--accent);">${escapeHtml(t('world.geoInfo'))}</strong>
+          <button type="button" id="map-panel-close" class="btn btn-ghost btn-sm" aria-label="${escapeHtml(L('Recolher painel', 'Collapse panel', 'Ocultar panel', locale))}">✕</button>
         </div>
         <div id="map-detail-body" class="text-sm text-secondary">
-          Clique em qualquer país ou marcador amarelo de capital no mapa para consultar fusos horários e horário local ao vivo.
+          ${escapeHtml(t('world.mapHint'))}
         </div>
       </aside>
     </div>
 
     <div class="text-xs text-muted" style="margin-top:10px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px;">
-      <span>Legenda: <span style="color:var(--accent);">●</span> Capitais/Fusos • <span style="color:#38BDF8;">◆</span> Aeroportos (IATA/ICAO) • País selecionado em amarelo.</span>
-      <span id="map-attribution">Fontes: Natural Earth 1:110m &amp; OurAirports/ICAO (Public Domain / CC0) — 100% offline.</span>
+      <span>${L(
+        'Legenda: <span style="color:var(--accent);">●</span> Capitais/Fusos • <span style="color:#38BDF8;">◆</span> Aeroportos (IATA/ICAO) • País selecionado em amarelo.',
+        'Legend: <span style="color:var(--accent);">●</span> Capitals/Time Zones • <span style="color:#38BDF8;">◆</span> Airports (IATA/ICAO) • Selected country in yellow.',
+        'Leyenda: <span style="color:var(--accent);">●</span> Capitales/Husos • <span style="color:#38BDF8;">◆</span> Aeropuertos (IATA/ICAO) • País seleccionado en amarillo.',
+        locale
+      )}</span>
+      <span id="map-attribution">${escapeHtml(L(
+        'Fontes: Natural Earth 1:110m & OurAirports/ICAO (Domínio Público / CC0) — 100% offline.',
+        'Sources: Natural Earth 1:110m & OurAirports/ICAO (Public Domain / CC0) — 100% offline.',
+        'Fuentes: Natural Earth 1:110m y OurAirports/OACI (Dominio Público / CC0) — 100% sin conexión.',
+        locale
+      ))}</span>
     </div>
   `;
 
@@ -208,7 +242,7 @@ export async function mountInteractiveMap(el, { onOpenClockForCountry, registerI
     return `
       <g class="geo-pin" data-loc-idx="${idx}" data-major="${isMajor ? '1' : '0'}" transform="translate(${cx.toFixed(1)},${cy.toFixed(1)})">
         <circle class="geo-pin-dot" r="3.4"/>
-        <text class="geo-pin-label" x="5" y="2.5">${escapeHtml(loc.city)}</text>
+        <text class="geo-pin-label" x="5" y="2.5">${escapeHtml(getCityDisplayName(loc.city, locale))}</text>
       </g>
     `;
   }).join('');
@@ -272,15 +306,20 @@ export async function mountInteractiveMap(el, { onOpenClockForCountry, registerI
   }
 
   function renderPanelContent() {
+    const locCode = getLocale();
     if (selectedAirport) {
-      const s = getZoneSnapshot(selectedAirport.tz, new Date());
+      const s = getZoneSnapshot(selectedAirport.tz, new Date(), undefined, locCode);
+      const clsDisp = getAirportClassification(selectedAirport.classification, locCode).toUpperCase();
+      const popDisp = getAirportPopularDisplay(selectedAirport, locCode);
+      const cityDisp = getCityDisplayName(selectedAirport.city, locCode);
+      const countryDisp = getCountryDisplayName(selectedAirport.country, locCode);
       detailBody.innerHTML = `
         <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
-          <span class="badge badge-manufacturer">AEROPORTO • ${escapeHtml(selectedAirport.classification.toUpperCase())}</span>
+          <span class="badge badge-manufacturer">${escapeHtml(L('AEROPORTO', 'AIRPORT', 'AEROPUERTO', locCode))} • ${escapeHtml(clsDisp)}</span>
           <span class="badge badge-reference mono">${escapeHtml(selectedAirport.iata)} / ${escapeHtml(selectedAirport.icao)}</span>
         </div>
         <h3 style="margin:0 0 4px; font-size:1rem;">${escapeHtml(selectedAirport.officialName)}</h3>
-        <div class="text-xs text-muted" style="margin-bottom:10px;">Popular: ${escapeHtml(selectedAirport.popularName)} • ${escapeHtml(selectedAirport.city)}, ${escapeHtml(selectedAirport.country)}</div>
+        <div class="text-xs text-muted" style="margin-bottom:10px;">${escapeHtml(L('Popular', 'Common name', 'Nombre común', locCode))}: ${escapeHtml(popDisp)} • ${escapeHtml(cityDisp)}, ${escapeHtml(countryDisp)}</div>
         <div class="mono" style="font-size:1.7rem; font-weight:800; color:var(--accent);">${s.timeStr}</div>
         <div class="text-xs text-secondary" style="margin-bottom:10px;">
           ${s.timeZoneName ? `<strong>${escapeHtml(s.timeZoneName)}</strong>${s.abbreviation ? ` (${escapeHtml(s.abbreviation)})` : ''} • ` : ''}
@@ -288,17 +327,21 @@ export async function mountInteractiveMap(el, { onOpenClockForCountry, registerI
         </div>
         <div class="text-xs text-muted mono">IANA: ${escapeHtml(selectedAirport.tz)}</div>
         <div class="text-xs text-muted mono">Lat: ${selectedAirport.lat.toFixed(4)}° | Lon: ${selectedAirport.lon.toFixed(4)}°</div>
-        <div class="text-xs text-muted" style="margin-top:8px;">Fonte: ${escapeHtml(selectedAirport.source)} (Rev. ${escapeHtml(selectedAirport.reviewedAt)})</div>
+        <div class="text-xs text-muted" style="margin-top:8px;">${escapeHtml(L('Fonte', 'Source', 'Fuente', locCode))}: ${escapeHtml(selectedAirport.source)} (Rev. ${escapeHtml(selectedAirport.reviewedAt)})</div>
       `;
       return;
     }
 
     if (selectedLoc) {
-      const s = getZoneSnapshot(selectedLoc.tz, new Date());
+      const s = getZoneSnapshot(selectedLoc.tz, new Date(), undefined, locCode);
+      const regDisp = getRegionDisplayName(selectedLoc.region, locCode);
+      const cityDisp = getCityDisplayName(selectedLoc.city, locCode);
+      const countryDisp = getCountryDisplayName(selectedLoc.country, locCode);
+      const capitalDisp = getCityDisplayName(selectedLoc.capital, locCode);
       detailBody.innerHTML = `
-        <div class="badge badge-reference" style="margin-bottom:8px;">${escapeHtml(selectedLoc.region)}</div>
-        <h3 style="margin:0 0 2px;">${escapeHtml(selectedLoc.city)}</h3>
-        <div class="text-xs text-muted" style="margin-bottom:10px;">${escapeHtml(selectedLoc.country)} • Capital: ${escapeHtml(selectedLoc.capital)}</div>
+        <div class="badge badge-reference" style="margin-bottom:8px;">${escapeHtml(regDisp)}</div>
+        <h3 style="margin:0 0 2px;">${escapeHtml(cityDisp)}</h3>
+        <div class="text-xs text-muted" style="margin-bottom:10px;">${escapeHtml(countryDisp)} • ${escapeHtml(L('Capital', 'Capital', 'Capital', locCode))}: ${escapeHtml(capitalDisp)}</div>
         <div class="mono" style="font-size:1.7rem; font-weight:800; color:var(--accent);">${s.timeStr}</div>
         <div class="text-xs text-secondary" style="margin-bottom:8px;">
           ${s.timeZoneName ? `<strong>${escapeHtml(s.timeZoneName)}</strong>${s.abbreviation ? ` (${escapeHtml(s.abbreviation)})` : ''}<br>` : ''}
@@ -307,11 +350,11 @@ export async function mountInteractiveMap(el, { onOpenClockForCountry, registerI
         <div class="text-xs text-muted mono">IANA: ${escapeHtml(selectedLoc.tz)}</div>
         <div class="text-xs text-muted mono">Lat: ${selectedLoc.lat.toFixed(2)}° | Lon: ${selectedLoc.lon.toFixed(2)}°</div>
         <div class="form-actions" style="margin-top:12px;">
-          <button type="button" id="map-open-clock" class="btn btn-primary btn-sm btn-block">Ver no Relógio Mundial</button>
+          <button type="button" id="map-open-clock" class="btn btn-primary btn-sm btn-block">${escapeHtml(t('world.viewInClock'))}</button>
         </div>
       `;
       detailBody.querySelector('#map-open-clock')?.addEventListener('click', () => {
-        onOpenClockForCountry?.(selectedLoc.country);
+        onOpenClockForCountry?.(countryDisp);
       });
       return;
     }
@@ -321,16 +364,18 @@ export async function mountInteractiveMap(el, { onOpenClockForCountry, registerI
       if (!feat) return;
       const locs = findLocationsForCountry(feat);
       const now = new Date();
+      const countryDisp = getGeoCountryDisplayName(feat, locCode);
+      const contDisp = getContinentDisplayName(feat.continent, locCode);
       detailBody.innerHTML = `
-        <div class="badge badge-didactic" style="margin-bottom:8px;">${escapeHtml(feat.continent)} • ${escapeHtml(feat.iso)}</div>
-        <h3 style="margin:0 0 8px;">${escapeHtml(feat.name)}</h3>
+        <div class="badge badge-didactic" style="margin-bottom:8px;">${escapeHtml(contDisp)} • ${escapeHtml(feat.iso)}</div>
+        <h3 style="margin:0 0 8px;">${escapeHtml(countryDisp)}</h3>
         ${locs.length ? `
           <div style="display:grid; gap:8px;">
             ${locs.map((l) => {
-              const s = getZoneSnapshot(l.tz, now);
+              const s = getZoneSnapshot(l.tz, now, undefined, locCode);
               return `
                 <div class="result-metric">
-                  <div class="result-metric-label">${escapeHtml(l.city)} (${escapeHtml(s.utcLabel)})</div>
+                  <div class="result-metric-label">${escapeHtml(getCityDisplayName(l.city, locCode))} (${escapeHtml(s.utcLabel)})</div>
                   <div class="result-metric-value">${s.timeStr}</div>
                   <div class="text-xs text-muted">${s.dateStr} • ${escapeHtml(l.tz)}</div>
                 </div>
@@ -338,12 +383,17 @@ export async function mountInteractiveMap(el, { onOpenClockForCountry, registerI
             }).join('')}
           </div>
           <div class="form-actions" style="margin-top:12px;">
-            <button type="button" id="map-open-clock" class="btn btn-primary btn-sm btn-block">Ver no Relógio Mundial</button>
+            <button type="button" id="map-open-clock" class="btn btn-primary btn-sm btn-block">${escapeHtml(t('world.viewInClock'))}</button>
           </div>
-        ` : `<p class="text-xs text-muted">País representado geograficamente (Natural Earth). Fusos horários detalhados ainda não cadastrados na base local do Relógio Mundial.</p>`}
+        ` : `<p class="text-xs text-muted">${escapeHtml(L(
+          'País representado geograficamente (Natural Earth). Fusos horários detalhados ainda não cadastrados na base local do Relógio Mundial.',
+          'Country represented geographically (Natural Earth). Detailed time zones are not yet listed in the local World Clock database.',
+          'País representado geográficamente (Natural Earth). Los husos horarios detallados aún no figuran en la base local del Reloj Mundial.',
+          locCode
+        ))}</p>`}
       `;
       detailBody.querySelector('#map-open-clock')?.addEventListener('click', () => {
-        onOpenClockForCountry?.(feat.name);
+        onOpenClockForCountry?.(countryDisp);
       });
     }
   }
@@ -426,15 +476,15 @@ export async function mountInteractiveMap(el, { onOpenClockForCountry, registerI
     const country = e.target.closest('.geo-country');
     if (apEl) {
       const ap = WORLD_AIRPORTS[Number(apEl.dataset.apIdx)];
-      tooltip.textContent = `✈ ${ap.iata} — ${ap.popularName} (${ap.city})`;
+      tooltip.textContent = `✈ ${ap.iata} — ${getAirportPopularDisplay(ap, locale)} (${getCityDisplayName(ap.city, locale)})`;
       tooltip.classList.remove('hidden');
     } else if (pin) {
       const loc = WORLD_LOCATIONS[Number(pin.dataset.locIdx)];
-      tooltip.textContent = `${loc.city} (${loc.country})`;
+      tooltip.textContent = `${getCityDisplayName(loc.city, locale)} (${getCountryDisplayName(loc.country, locale)})`;
       tooltip.classList.remove('hidden');
     } else if (country) {
       const f = geo.features[Number(country.dataset.idx)];
-      tooltip.textContent = f.name;
+      tooltip.textContent = getGeoCountryDisplayName(f, locale);
       tooltip.classList.remove('hidden');
     } else {
       tooltip.classList.add('hidden');
@@ -513,7 +563,7 @@ export async function mountInteractiveMap(el, { onOpenClockForCountry, registerI
 
     airportEls.forEach((g) => {
       const ap = WORLD_AIRPORTS[Number(g.dataset.apIdx)];
-      const matchQ = !q || normalizeText(`${ap.iata} ${ap.icao} ${ap.officialName} ${ap.popularName} ${ap.city} ${ap.country}`).includes(q);
+      const matchQ = !q || normalizeText(getAirportSearchText(ap)).includes(q);
       g.dataset.filteredOut = matchQ ? '0' : '1';
       if (q && matchQ && !firstMatchAp) firstMatchAp = ap;
     });
@@ -521,7 +571,7 @@ export async function mountInteractiveMap(el, { onOpenClockForCountry, registerI
     pinEls.forEach((g) => {
       const loc = WORLD_LOCATIONS[Number(g.dataset.locIdx)];
       const matchReg = reg === 'all' || loc.region === reg;
-      const matchQ = !q || normalizeText(`${loc.country} ${loc.capital} ${loc.city}`).includes(q);
+      const matchQ = !q || normalizeText(getLocationSearchText(loc)).includes(q);
       const ok = matchReg && matchQ;
       g.dataset.filteredOut = ok ? '0' : '1';
       if (ok && !firstMatchLoc) firstMatchLoc = loc;

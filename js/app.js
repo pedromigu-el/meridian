@@ -59,14 +59,38 @@ function applyStaticTranslations() {
 
   const tagline = document.querySelector('.brand-tagline');
   if (tagline) tagline.textContent = t('app.tagline');
+  const offlineEl = document.getElementById('offline-indicator');
+  if (offlineEl) offlineEl.setAttribute('title', t('app.offlineTitle'));
   const offlineSpan = document.querySelector('.offline-indicator span:last-child');
   if (offlineSpan) offlineSpan.textContent = t('app.offlineReady');
   const settingsBtnSpan = document.querySelector('#open-settings-btn span');
   if (settingsBtnSpan) settingsBtnSpan.textContent = t('app.dataBackup');
+  const sidebarEl = document.getElementById('sidebar');
+  if (sidebarEl) sidebarEl.setAttribute('aria-label', t('app.navAria'));
+  const brandLink = document.getElementById('brand-link');
+  if (brandLink) brandLink.setAttribute('aria-label', t('app.homeAria'));
+  const closeSideBtn = document.getElementById('sidebar-close-btn');
+  if (closeSideBtn) closeSideBtn.setAttribute('aria-label', t('app.closeMenuAria'));
+  const openSideBtn = document.getElementById('sidebar-toggle-btn');
+  if (openSideBtn) openSideBtn.setAttribute('aria-label', t('app.openMenuAria'));
   if (searchInput) {
     searchInput.placeholder = t('app.searchPlaceholder');
     searchInput.setAttribute('aria-label', t('app.searchAria'));
   }
+  if (searchDropdown) searchDropdown.setAttribute('aria-label', t('app.searchResultsAria'));
+  if (langTopbar) langTopbar.setAttribute('aria-label', t('app.languageLabel'));
+  const favLink = document.getElementById('favorites-link');
+  if (favLink) {
+    favLink.setAttribute('title', t('app.favoritesTitle'));
+    favLink.setAttribute('aria-label', t('app.favoritesAria'));
+  }
+  const themeBtn = document.getElementById('theme-toggle-btn');
+  if (themeBtn) {
+    themeBtn.setAttribute('title', t('app.themeTitle'));
+    themeBtn.setAttribute('aria-label', t('app.themeAria'));
+  }
+  const closeModalBtn = document.getElementById('close-settings-btn');
+  if (closeModalBtn) closeModalBtn.setAttribute('aria-label', t('app.closeModalAria'));
   const modalTitle = document.getElementById('settings-modal-title');
   if (modalTitle) modalTitle.textContent = t('settings.title');
   const langLabel = document.getElementById('settings-lang-label');
@@ -75,6 +99,14 @@ function applyStaticTranslations() {
   if (descEl) descEl.textContent = t('settings.desc');
   const expBtn = document.getElementById('export-json-btn');
   if (expBtn) expBtn.textContent = t('settings.exportBtn');
+  const impText = document.getElementById('import-json-label-text');
+  if (impText) impText.textContent = t('settings.importBtn');
+  const impInput = document.getElementById('import-json-input');
+  if (impInput) impInput.setAttribute('aria-label', t('app.importAria'));
+  const clearHistTitle = document.getElementById('clear-history-title');
+  if (clearHistTitle) clearHistTitle.textContent = t('settings.clearHistoryTitle');
+  const clearHistDesc = document.getElementById('clear-history-desc');
+  if (clearHistDesc) clearHistDesc.textContent = t('settings.clearHistoryDesc');
   const clearBtn = document.getElementById('clear-history-btn');
   if (clearBtn) clearBtn.textContent = t('settings.clearHistoryBtn');
   const histToggleLbl = document.getElementById('settings-history-toggle-label');
@@ -85,7 +117,7 @@ function applyStaticTranslations() {
 
 document.getElementById('history-enabled-toggle')?.addEventListener('change', (e) => {
   storage.setHistoryEnabled(e.target.checked);
-  showToast(e.target.checked ? 'Histórico global ativado.' : 'Histórico global desativado.', 'info');
+  showToast(e.target.checked ? t('app.historyEnabledToast') : t('app.historyDisabledToast'), 'info');
 });
 
 function handleLocaleChange(nextLocale) {
@@ -164,7 +196,7 @@ function buildToolCardHtml(tool) {
     <article class="tool-card" data-route="${route}" data-tool-id="${tool.id}">
       <div class="tool-card-top">
         <span class="tool-icon">${ICONS[cat?.icon || 'bolt']}</span>
-        <button type="button" class="fav-toggle-btn ${isFav ? 'is-fav' : ''}" data-fav-id="${tool.id}" aria-label="Alternar favorito" title="Favoritar">
+        <button type="button" class="fav-toggle-btn ${isFav ? 'is-fav' : ''}" data-fav-id="${tool.id}" aria-label="${escapeHtml(t('app.favToggleAria'))}" title="${escapeHtml(t('app.favToggleTitle'))}">
           ${ICONS.star}
         </button>
       </div>
@@ -185,7 +217,7 @@ function bindCardEvents(root) {
       const id = btn.dataset.favId;
       const nowFav = storage.toggleFavorite(id);
       btn.classList.toggle('is-fav', nowFav);
-      showToast(nowFav ? 'Adicionado aos favoritos.' : 'Removido dos favoritos.', 'info');
+      showToast(nowFav ? t('common.favAdded') : t('common.favRemoved'), 'info');
     });
   });
 
@@ -249,7 +281,7 @@ function renderHomeView(container) {
         </div>
         <div class="home-editorial-quick">
           <a href="#/electrical" class="btn btn-primary">${escapeHtml(t('home.btnElectrical'))}</a>
-          <a href="#/digital/diff" class="btn btn-secondary">Diff Studio</a>
+          <a href="#/digital/diff" class="btn btn-secondary">${escapeHtml(t('home.btnDiffStudio'))}</a>
           <a href="#/science/geometry" class="btn btn-secondary">${escapeHtml(t('nav.science'))}</a>
         </div>
       </section>
@@ -262,8 +294,8 @@ function renderHomeView(container) {
             <span class="editorial-sub">${escapeHtml(ed.railSub)}</span>
           </h2>
           <div class="rail-controls">
-            <button type="button" class="rail-btn" data-rail-prev="cat-rail" aria-label="Anterior">‹</button>
-            <button type="button" class="rail-btn" data-rail-next="cat-rail" aria-label="Próximo">›</button>
+            <button type="button" class="rail-btn" data-rail-prev="cat-rail" aria-label="${escapeHtml(t('app.prev'))}">‹</button>
+            <button type="button" class="rail-btn" data-rail-next="cat-rail" aria-label="${escapeHtml(t('app.next'))}">›</button>
           </div>
         </div>
         <div class="home-cat-rail" id="cat-rail">
@@ -284,8 +316,8 @@ function renderHomeView(container) {
             <span class="editorial-sub">${escapeHtml(ed.showcaseSub)}</span>
           </h2>
           <div class="rail-controls">
-            <button type="button" class="rail-btn" data-rail-prev="showcase-rail" aria-label="Anterior">‹</button>
-            <button type="button" class="rail-btn" data-rail-next="showcase-rail" aria-label="Próximo">›</button>
+            <button type="button" class="rail-btn" data-rail-prev="showcase-rail" aria-label="${escapeHtml(t('app.prev'))}">‹</button>
+            <button type="button" class="rail-btn" data-rail-next="showcase-rail" aria-label="${escapeHtml(t('app.next'))}">›</button>
           </div>
         </div>
         <div class="home-showcase-rail" id="showcase-rail">
@@ -320,7 +352,7 @@ function renderHomeView(container) {
                   </div>
                   <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
                     <span class="text-xs text-muted mono">${new Date(h.timestamp).toLocaleTimeString(getLocale(), { hour: '2-digit', minute: '2-digit' })}</span>
-                    <button type="button" class="btn btn-ghost btn-sm del-hist-btn" data-hist-id="${escapeHtml(h.id)}" aria-label="Excluir registro do histórico" title="Excluir registro" style="min-height:28px; padding:2px 8px;">✕</button>
+                    <button type="button" class="btn btn-ghost btn-sm del-hist-btn" data-hist-id="${escapeHtml(h.id)}" aria-label="${escapeHtml(t('app.delHistoryAria'))}" title="${escapeHtml(t('app.delHistoryTitle'))}" style="min-height:28px; padding:2px 8px;">✕</button>
                   </div>
                 </a>
               `;
@@ -386,13 +418,13 @@ function performSearch(query) {
     const haystack = normalizeText([
       tl.name, tl.nameEn || '', tl.nameEs || '',
       tl.desc, tl.descEn || '', tl.descEs || '',
-      cat?.name || '', ...(tl.keywords || [])
+      cat?.name || '', t(`nav.${tl.category}`), ...(tl.keywords || [])
     ].join(' '));
     return haystack.includes(q);
   }).slice(0, 8);
 
   if (!matches.length) {
-    searchDropdown.innerHTML = `<div class="search-result-item"><span class="text-secondary">Nenhuma ferramenta encontrada para "${escapeHtml(query)}".</span></div>`;
+    searchDropdown.innerHTML = `<div class="search-result-item"><span class="text-secondary">${escapeHtml(t('home.noSearchResults', { query }))}</span></div>`;
   } else {
     searchDropdown.innerHTML = matches.map((tl) => {
       const cat = getCategoryById(tl.category);
@@ -455,7 +487,7 @@ document.getElementById('export-json-btn')?.addEventListener('click', () => {
   a.download = `meridian-backup-${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  showToast('Configurações exportadas em JSON.', 'success');
+  showToast(t('settings.exportedToast'), 'success');
 });
 
 document.getElementById('import-json-input')?.addEventListener('change', (e) => {
@@ -467,10 +499,10 @@ document.getElementById('import-json-input')?.addEventListener('change', (e) => 
       const next = storage.importJSON(reader.result);
       applyTheme(next.theme);
       route();
-      showToast('Configurações importadas com sucesso.', 'success');
+      showToast(t('settings.importedToast'), 'success');
       settingsModal?.classList.add('hidden');
     } catch (err) {
-      showToast(err.message || 'Erro ao importar JSON.', 'error');
+      showToast(err.message || t('app.importErrorToast'), 'error');
     }
   };
   reader.readAsText(file);
@@ -479,7 +511,7 @@ document.getElementById('import-json-input')?.addEventListener('change', (e) => 
 
 document.getElementById('clear-history-btn')?.addEventListener('click', () => {
   storage.clearHistory();
-  showToast('Histórico limpo.', 'info');
+  showToast(t('settings.historyClearedToast'), 'info');
   if ((window.location.hash || '#/home').startsWith('#/home')) route();
 });
 
@@ -577,7 +609,7 @@ async function route() {
       }
     }
   } catch (err) {
-    mainEl.innerHTML = `<div class="result-box error"><strong>Erro ao carregar módulo:</strong> ${escapeHtml(err.message)}</div>`;
+    mainEl.innerHTML = `<div class="result-box error"><strong>${escapeHtml(t('app.loadModuleError'))}</strong> ${escapeHtml(err.message)}</div>`;
   }
 
   mainEl.scrollTop = 0;

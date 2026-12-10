@@ -34,11 +34,11 @@ export const CATEGORIES = [
     heroTitleEs: 'Horarios, mapas y aeropuertos del mundo.',
     heroDesc: 'Relógio mundial IANA, conversor de fusos, mapa interativo offline e base internacional de aeroportos.',
     heroDescEn: 'IANA world clock, timezone converter, offline interactive map and international airport directory.',
-    heroDescEs: 'Reloj mundial IANA, conversor de husos, mapa interactivo offline y directorio internacional de aeropuertos.'
+    heroDescEs: 'Reloj mundial IANA, conversor de husos, mapa interactivo sin conexión y directorio internacional de aeropuertos.'
   },
   {
     id: 'colors',
-    name: 'MERIDIAN Colors',
+    name: 'MERIDIAN Cores',
     icon: 'palette',
     heroTitle: 'Cores com precisão de estúdio.',
     heroTitleEn: 'Studio-grade color precision.',
@@ -64,21 +64,21 @@ export const CATEGORIES = [
     icon: 'code',
     heroTitle: 'Utilitários digitais rápidos e offline.',
     heroTitleEn: 'Fast, offline digital utilities.',
-    heroTitleEs: 'Utilidades digitales rápidas y offline.',
+    heroTitleEs: 'Utilidades digitales rápidas y sin conexión.',
     heroDesc: 'Gere QR Codes locais, valide e formate JSON e compare textos linha a linha sem enviar dados.',
     heroDescEn: 'Generate local QR Codes, validate & format JSON and compare texts line by line with zero uploads.',
     heroDescEs: 'Genere códigos QR locales, valide y formatee JSON y compare textos línea por línea sin subir datos.'
   },
   {
     id: 'food',
-    name: 'MERIDIAN Food',
+    name: 'MERIDIAN Nutrição',
     icon: 'food',
     heroTitle: 'Nutrição clara, baseada em dados.',
     heroTitleEn: 'Clear, data-driven nutrition.',
     heroTitleEs: 'Nutrición clara, basada en datos.',
     heroDesc: 'Explore a biblioteca nutricional, compare alimentos lado a lado e monte refeições completas.',
     heroDescEn: 'Explore the nutrition library, compare foods side by side and build complete meals.',
-    heroDescEs: 'Explore la biblioteca nutricional, compare alimentos lado a lado y arme comidas completas.'
+    heroDescEs: 'Explore la biblioteca nutricional, compare alimentos lado a lado y cree comidas completas.'
   },
   {
     id: 'everyday',
@@ -141,7 +141,7 @@ export const CATEGORIES = [
     icon: 'clock',
     heroTitle: 'Domine prazos, tempos e contagens.',
     heroTitleEn: 'Master deadlines, timers and countdowns.',
-    heroTitleEs: 'Domine plazos, cronómetros y cuentas regresivas.',
+    heroTitleEs: 'Domine plazos, cronómetros y cuentas atrás.',
     heroDesc: 'Idade exata, diferença entre datas, soma/subtração de dias, cronômetro, temporizador e eventos.',
     heroDescEn: 'Exact age, date difference, add/subtract days, stopwatch, timer and event countdowns.',
     heroDescEs: 'Edad exacta, diferencia entre fechas, sumar/restar días, cronómetro, temporizador y eventos.'
@@ -183,10 +183,10 @@ export const TOOLS = [
   {
     id: 'elec-energy', category: 'electrical', route: 'electrical/energy', illustration: 'energy',
     group: 'calc', groupLabel: 'Calculadoras Elétricas', groupLabelEn: 'Electrical Calculators', groupLabelEs: 'Calculadoras Eléctricas',
-    name: 'Consumo e Custo de Energia (kWh)', nameEn: 'Energy Consumption & Cost (kWh)', nameEs: 'Consumo y Costo de Energía (kWh)',
+    name: 'Consumo e Custo de Energia (kWh)', nameEn: 'Energy Consumption & Cost (kWh)', nameEs: 'Consumo y Coste de Energía (kWh)',
     desc: 'Estime o consumo diário, mensal e o custo na conta de energia.',
     descEn: 'Estimate daily and monthly energy consumption and electricity cost.',
-    descEs: 'Estime el consumo diario, mensual y el costo en la factura eléctrica.',
+    descEs: 'Estime el consumo diario, mensual y el coste en la factura eléctrica.',
     keywords: ['consumo', 'energia', 'kwh', 'tarifa', 'conta', 'luz', 'energy']
   },
   {
@@ -361,7 +361,7 @@ export const TOOLS = [
     name: 'Mapa Interativo Mundial', nameEn: 'Interactive World Map', nameEs: 'Mapa Interactivo Mundial',
     desc: 'Mapa vetorial offline de 177 países, capitais, aeroportos e horários locais.',
     descEn: 'Offline vector map of 177 countries, capitals, airports and local times.',
-    descEs: 'Mapa vectorial offline de 177 países, capitales, aeropuertos y horarios locales.',
+    descEs: 'Mapa vectorial sin conexión de 177 países, capitales, aeropuertos y horarios locales.',
     keywords: ['mapa', 'paises', 'capitais', 'mundo', 'map']
   },
   {
@@ -419,7 +419,7 @@ export const TOOLS = [
   },
   {
     id: 'sec-phrase', category: 'security', route: 'security/passphrases', illustration: 'passphrases',
-    name: 'Gerador de Frases-Senha (Passphrase)', nameEn: 'Passphrase Generator', nameEs: 'Generador de Frases de Paso',
+    name: 'Gerador de Frases-Senha', nameEn: 'Passphrase Generator', nameEs: 'Generador de Frases de Paso',
     desc: 'Crie frases-senha memorizáveis e seguras com lista de palavras 100% local.',
     descEn: 'Create memorable, secure passphrases using a 100% local word list.',
     descEs: 'Cree frases de paso memorables y seguras con una lista de palabras 100% local.',
@@ -440,7 +440,7 @@ export const TOOLS = [
     name: 'Gerador de QR Code Local', nameEn: 'Local QR Code Generator', nameEs: 'Generador de Código QR Local',
     desc: 'Crie QR Codes para texto, URL ou Wi-Fi com download em PNG/SVG offline.',
     descEn: 'Create QR Codes for text, URL or Wi-Fi with offline PNG/SVG download.',
-    descEs: 'Cree códigos QR para texto, URL o Wi-Fi con descarga PNG/SVG offline.',
+    descEs: 'Cree códigos QR para texto, URL o Wi-Fi con descarga PNG/SVG sin conexión.',
     keywords: ['qr', 'qrcode', 'wifi', 'url', 'svg', 'png']
   },
   {
@@ -453,7 +453,7 @@ export const TOOLS = [
   },
   {
     id: 'dig-diff', category: 'digital', route: 'digital/diff', illustration: 'diff',
-    name: 'Comparador de Textos (Diff)', nameEn: 'Text Diff Comparator', nameEs: 'Comparador de Textos (Diff)',
+    name: 'Comparador de Textos', nameEn: 'Text Diff Comparator', nameEs: 'Comparador de Textos',
     desc: 'Compare duas versões de texto e visualize adições e remoções linha a linha.',
     descEn: 'Compare two text versions and highlight line-by-line additions and removals.',
     descEs: 'Compare dos versiones de texto y resalte adiciones y eliminaciones línea por línea.',
@@ -479,10 +479,10 @@ export const TOOLS = [
   },
   {
     id: 'food-meal', category: 'food', route: 'food/meal', illustration: 'meal',
-    name: 'Montador de Refeições', nameEn: 'Meal Builder', nameEs: 'Armador de Comidas',
+    name: 'Montador de Refeições', nameEn: 'Meal Builder', nameEs: 'Creador de Comidas',
     desc: 'Monte refeições completas, calcule totais nutricionais e exporte em CSV.',
     descEn: 'Build complete meals, calculate nutritional totals and export to CSV.',
-    descEs: 'Arme comidas completas, calcule totales nutricionales y exporte en CSV.',
+    descEs: 'Cree comidas completas, calcule totales nutricionales y exporte en CSV.',
     keywords: ['refeicao', 'dieta', 'calorias', 'csv', 'meal']
   },
 
@@ -527,7 +527,7 @@ export const TOOLS = [
     id: 'ev-roulette', category: 'everyday', route: 'everyday/roulette', illustration: 'roulette',
     group: 'utilities', groupLabel: 'Datas & Sorteios', groupLabelEn: 'Dates & Draws', groupLabelEs: 'Fechas y Sorteos',
     name: 'Roleta & Sorteio Personalizável', nameEn: 'Customizable Roulette & Draw', nameEs: 'Ruleta y Sorteo Personalizable',
-    desc: 'Roleta animada em Canvas, sorteio de números, formação de equipes e presets salvos.',
+    desc: 'Roleta animada em Canvas, sorteio de números, formação de equipes e modelos salvos.',
     descEn: 'Animated Canvas roulette, number draw, team builder and saved presets.',
     descEs: 'Ruleta animada en Canvas, sorteo de números, formación de equipos y ajustes guardados.',
     keywords: ['roleta', 'sorteio', 'equipes', 'numeros', 'roulette']
@@ -539,7 +539,7 @@ export const TOOLS = [
     name: 'Calculadora de Viagem (EV, Flex, Híbrido, Moto, Caminhão)', nameEn: 'Trip Calculator (EV, Flex, Hybrid, Moto, Truck)', nameEs: 'Calculadora de Viaje (EV, Flex, Híbrido, Moto, Camión)',
     desc: 'Cálculo adaptativo de consumo, autonomia e custo por km para cada tipo de veículo.',
     descEn: 'Adaptive consumption, range and cost-per-km calculator for every vehicle type.',
-    descEs: 'Cálculo adaptativo de consumo, autonomía y costo por km para cada tipo de vehículo.',
+    descEs: 'Cálculo adaptativo de consumo, autonomía y coste por km para cada tipo de vehículo.',
     keywords: ['mobilidade', 'eletrico', 'ev', 'flex', 'etanol', 'gasolina', 'caminhao', 'moto']
   },
   {
@@ -547,7 +547,7 @@ export const TOOLS = [
     name: 'Comparador de Cenários (A × B)', nameEn: 'Scenario Comparator (A vs B)', nameEs: 'Comparador de Escenarios (A × B)',
     desc: 'Compare o custo real entre veículo a combustão e 100% elétrico na mesma rota.',
     descEn: 'Compare real trip costs between combustion and 100% electric vehicles on the same route.',
-    descEs: 'Compare el costo real entre vehículo a combustión y 100% eléctrico en la misma ruta.',
+    descEs: 'Compare el coste real entre vehículo a combustión y 100% eléctrico en la misma ruta.',
     keywords: ['comparador', 'gasolina', 'eletrico', 'economia', 'mobility']
   },
 
@@ -711,13 +711,13 @@ export const TOOLS = [
     name: 'Cronômetro & Temporizador', nameEn: 'Stopwatch & Timer', nameEs: 'Cronómetro y Temporizador',
     desc: 'Cronômetro com voltas, múltiplos cronômetros e temporizador regressivo.',
     descEn: 'Lap stopwatch, multi-stopwatch and countdown timer.',
-    descEs: 'Cronómetro con vueltas, múltiples cronómetros y temporizador regresivo.',
+    descEs: 'Cronómetro con vueltas, múltiples cronómetros y temporizador de cuenta atrás.',
     keywords: ['cronometro', 'temporizador', 'timer', 'stopwatch']
   },
   {
     id: 'prod-events', category: 'productivity', route: 'productivity/events', illustration: 'countdown',
     group: 'timers', groupLabel: 'Cronômetros & Contagens', groupLabelEn: 'Timers & Countdowns', groupLabelEs: 'Cronómetros y Cuentas',
-    name: 'Contagem Regressiva de Eventos', nameEn: 'Event Countdown', nameEs: 'Cuenta Regresiva de Eventos',
+    name: 'Contagem Regressiva de Eventos', nameEn: 'Event Countdown', nameEs: 'Cuenta Atrás de Eventos',
     desc: 'Acompanhe quantos dias, horas e minutos faltam para uma data importante.',
     descEn: 'Track how many days, hours and minutes remain until an important date.',
     descEs: 'Siga cuántos días, horas y minutos faltan para una fecha importante.',

@@ -1,9 +1,14 @@
 // MERIDIAN Offline PDF 1.4 Image Exporter (Pure JS, zero external dependencies)
 // Incorpora diretamente bytes JPEG (DCTDecode) em um documento PDF 1.4 válido com tabela xref exata.
+import { L } from '../../core/i18n.js';
 
 export function buildPdfFromJpegBytes(jpegBytes, widthPx, heightPx) {
   if (!(jpegBytes instanceof Uint8Array) || jpegBytes.length < 4 || jpegBytes[0] !== 0xFF || jpegBytes[1] !== 0xD8) {
-    throw new Error('Bytes JPEG inválidos para geração de PDF.');
+    throw new Error(L(
+      'Bytes JPEG inválidos para geração de PDF.',
+      'Invalid JPEG bytes for PDF generation.',
+      'Bytes JPEG no válidos para generar el PDF.'
+    ));
   }
   const wPt = Math.max(1, Math.round(widthPx * 0.75));
   const hPt = Math.max(1, Math.round(heightPx * 0.75));

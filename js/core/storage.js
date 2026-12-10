@@ -1,4 +1,5 @@
 // MERIDIAN LocalStorage Manager (Favorites, Global History w/ Privacy Guard, Preferences, JSON Export/Import)
+import { L } from './i18n.js';
 
 const STORAGE_KEY = 'meridian_v1_state';
 const VALID_LOCALES = ['pt-BR', 'en-US', 'es-ES'];
@@ -163,7 +164,7 @@ export const storage = {
   importJSON(jsonText) {
     const parsed = JSON.parse(jsonText);
     if (!parsed || typeof parsed !== 'object') {
-      throw new Error('Arquivo JSON inválido.');
+      throw new Error(L('Arquivo JSON inválido.', 'Invalid JSON file.', 'Archivo JSON no válido.'));
     }
     state = {
       version: 1,

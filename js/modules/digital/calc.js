@@ -1,14 +1,21 @@
 // MERIDIAN Digital Tools — Pure Logic (JSON Validator/Formatter & Text Diff)
+import { L } from '../../core/i18n.js';
 
 export function validateAndFormatJSON(raw, mode = 'format') {
   const input = String(raw ?? '');
-  if (!input.trim()) throw new Error('Informe um conteúdo JSON para validar.');
+  if (!input.trim()) {
+    throw new Error(L(
+      'Informe um conteúdo JSON para validar.',
+      'Enter JSON content to validate.',
+      'Introduzca contenido JSON para validar.'
+    ));
+  }
   try {
     const parsed = JSON.parse(input);
     const output = mode === 'minify' ? JSON.stringify(parsed) : JSON.stringify(parsed, null, 2);
     return { valid: true, output, parsed };
   } catch (err) {
-    const msg = err.message || 'JSON inválido.';
+    const msg = err.message || L('JSON inválido.', 'Invalid JSON.', 'JSON no válido.');
     let line = null;
     let col = null;
     const posMatch = msg.match(/position\s+(\d+)/i);

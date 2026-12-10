@@ -1,5 +1,6 @@
 // MERIDIAN Digital — Professional Local Diff Engine (Myers/LCS + Inline Word/Char Diff + Exporters)
 // 100% offline, zero external dependencies, safe for large texts & XSS-free.
+import { L, getLocale } from '../../core/i18n.js';
 
 export const DEFAULT_DIFF_OPTIONS = {
   caseSensitive: true,
@@ -339,13 +340,15 @@ export function filterRowsWithContext(rows, contextLines = 2) {
   return out;
 }
 
-export function formatDiffAsText(result, onlyChanges = false) {
+export function formatDiffAsText(diffResult, onlyChanges = false, locale = null) {
+  const loc = locale || getLocale();
   const lines = [];
-  const s = result.stats;
-  lines.push(`MERIDIAN Text Diff Report`);
-  lines.push(`Total: ${s.totalLines} | +${s.added} | -${s.removed} | ~${s.modified} | =${s.equal} | Diff: ${s.diffPercent}%`);
+  const s = diffResult.stats;
+  lines.push(L('Relatório de Diferenças MERIDIAN', 'MERIDIAN Text Diff Report', 'Informe de Diferencias MERIDIAN', loc));
+  const diffLbl = L('Diferença', 'Diff', 'Diferencia', loc);
+  lines.push(`Total: ${s.totalLines} | +${s.added} | -${s.removed} | ~${s.modified} | =${s.equal} | ${diffLbl}: ${s.diffPercent}%`);
   lines.push('------------------------------------------------------------');
-  for (const row of result.rows) {
+  for (const row of diffResult.rows) {
     if (onlyChanges && row.type === 'equal') continue;
     if (row.type === 'equal') {
       lines.push(`  [${row.leftLine}|${row.rightLine}] ${row.left}`);
@@ -369,18 +372,29 @@ function escHtml(s) {
     .replace(/"/g, '&quot;');
 }
 
-export function formatDiffAsHtml(result, title = 'MERIDIAN Text Diff') {
-  const s = result.stats;
-  const rowsHtml = result.rows.map((row) => {
+export function formatDiffAsHtml(diffResult, title = null, onlyChanges = false, locale = null) {
+  const loc = locale || getLocale();
+  const resolvedTitle = title || L('Relatório de Diferenças MERIDIAN', 'MERIDIAN Text Diff Report', 'Informe de Diferencias MERIDIAN', loc);
+  const s = diffResult.stats;
+  const rows = onlyChanges ? diffResult.rows.filter((row) => row.type !== 'equal') : diffResult.rows;
+  const rowsHtml = rows.map((row) => {
     const cls = row.type;
     return `<tr class="${cls}"><td class="ln">${row.leftLine ?? ''}</td><td><pre>${escHtml(row.left)}</pre></td><td class="ln">${row.rightLine ?? ''}</td><td><pre>${escHtml(row.right)}</pre></td></tr>`;
   }).join('\n');
 
+  const addedLbl = L('Adicionadas', 'Added', 'Añadidas', loc);
+  const removedLbl = L('Removidas', 'Removed', 'Eliminadas', loc);
+  const modifiedLbl = L('Modificadas', 'Modified', 'Modificadas', loc);
+  const equalLbl = L('Idênticas', 'Equal', 'Idénticas', loc);
+  const diffLbl = L('Diferença', 'Diff', 'Diferencia', loc);
+  const colA = L('Original (A)', 'Original (A)', 'Original (A)', loc);
+  const colB = L('Modificado (B)', 'Modified (B)', 'Modificado (B)', loc);
+
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="${escHtml(loc)}">
 <head>
 <meta charset="UTF-8">
-<title>${escHtml(title)}</title>
+<title>${escHtml(resolvedTitle)}</title>
 <style>
 body{font-family:system-ui,-apple-system,sans-serif;background:#15191F;color:#F4F5F7;margin:24px;}
 h1{font-size:1.3rem;margin:0 0 8px;}
@@ -397,10 +411,10 @@ tr.modified td:nth-child(3),tr.modified td:nth-child(4){background:rgba(16,185,1
 </style>
 </head>
 <body>
-<h1>${escHtml(title)}</h1>
-<div class="stats">Total: ${s.totalLines} &middot; Added: +${s.added} &middot; Removed: -${s.removed} &middot; Modified: ~${s.modified} &middot; Equal: ${s.equal} &middot; Diff: ${s.diffPercent}%</div>
+<h1>${escHtml(resolvedTitle)}</h1>
+<div class="stats">Total: ${s.totalLines} &middot; ${addedLbl}: +${s.added} &middot; ${removedLbl}: -${s.removed} &middot; ${modifiedLbl}: ~${s.modified} &middot; ${equalLbl}: ${s.equal} &middot; ${diffLbl}: ${s.diffPercent}%</div>
 <table>
-<thead><tr><th>#A</th><th>Original (A)</th><th>#B</th><th>Modified (B)</th></tr></thead>
+<thead><tr><th>#A</th><th>${escHtml(colA)}</th><th>#B</th><th>${escHtml(colB)}</th></tr></thead>
 <tbody>${rowsHtml}</tbody>
 </table>
 </body>

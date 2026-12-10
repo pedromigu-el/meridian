@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="MERIDIAN — Plataforma digital de ferramentas, calculadoras, conversores e recursos técnicos para engenharia elétrica, produtividade e cotidiano.">
-  <title>MERIDIAN — Everything you need. One place.</title>
+  <title>MERIDIAN — Tudo o que você precisa. Em um só lugar.</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2315191F'/%3E%3Cpath d='M6 24V8h4l6 9 6-9h4v16h-3.8V14.5L16 23.5l-6.2-9V24H6z' fill='%23F5CB45'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
@@ -19,7 +19,7 @@
     <!-- Fixed / Collapsible Sidebar -->
     <aside id="sidebar" class="sidebar" aria-label="Navegação principal">
       <div class="sidebar-header">
-        <a href="#/home" class="brand" aria-label="MERIDIAN Início">
+        <a href="#/home" id="brand-link" class="brand" aria-label="MERIDIAN Início">
           <span class="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
               <rect width="32" height="32" rx="7" fill="var(--accent)"/>
@@ -28,7 +28,7 @@
           </span>
           <span class="brand-text">
             <span class="brand-name">MERIDIAN</span>
-            <span class="brand-tagline">Everything you need. One place.</span>
+            <span class="brand-tagline">Tudo o que você precisa. Em um só lugar.</span>
           </span>
         </a>
         <button id="sidebar-close-btn" class="icon-btn mobile-only" aria-label="Fechar menu">
@@ -41,9 +41,9 @@
       </nav>
 
       <div class="sidebar-footer">
-        <div class="offline-indicator" title="Executando 100% localmente no navegador">
+        <div id="offline-indicator" class="offline-indicator" title="Executando 100% localmente no navegador">
           <span class="status-dot"></span>
-          <span>Local &amp; Offline Ready</span>
+          <span>100% Local e Offline</span>
         </div>
         <button id="open-settings-btn" class="btn btn-ghost btn-sm btn-block" type="button">
           <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -68,12 +68,12 @@
         </div>
 
         <div class="topbar-actions">
-          <select id="lang-select-topbar" class="form-select lang-select-with-flag" aria-label="Idioma / Language" style="width:auto; min-height:38px; padding:4px 10px 4px 38px; font-size:0.84rem; background-repeat:no-repeat; background-position:10px center; background-size:20px 14px;">
+          <select id="lang-select-topbar" class="form-select lang-select-with-flag" aria-label="Idioma" style="width:auto; min-height:38px; padding:4px 10px 4px 38px; font-size:0.84rem; background-repeat:no-repeat; background-position:10px center; background-size:20px 14px;">
             <option value="pt-BR">PT-BR</option>
             <option value="en-US">EN-US</option>
             <option value="es-ES">ES-ES</option>
           </select>
-          <a href="#/favorites" class="icon-btn" title="Favoritos" aria-label="Ver favoritos">
+          <a href="#/favorites" id="favorites-link" class="icon-btn" title="Favoritos" aria-label="Ver favoritos">
             <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
             <span id="fav-count-badge" class="badge-pill hidden">0</span>
           </a>
@@ -121,7 +121,7 @@
         <div class="settings-actions-grid">
           <button id="export-json-btn" class="btn btn-primary" type="button">Exportar Configurações (JSON)</button>
           <label class="btn btn-secondary file-btn" for="import-json-input">
-            Importar Configurações (JSON)
+            <span id="import-json-label-text">Importar Configurações (JSON)</span>
             <input type="file" id="import-json-input" accept=".json,application/json" aria-label="Importar arquivo JSON de configurações" hidden>
           </label>
         </div>
@@ -130,8 +130,8 @@
 
         <div class="settings-danger-zone">
           <div>
-            <strong>Limpar Histórico</strong>
-            <p class="text-muted text-sm">Remove o registro de ferramentas utilizadas recentemente.</p>
+            <strong id="clear-history-title">Limpar Histórico</strong>
+            <p id="clear-history-desc" class="text-muted text-sm">Remove o registro de ferramentas utilizadas recentemente.</p>
           </div>
           <button id="clear-history-btn" class="btn btn-danger-outline btn-sm" type="button">Limpar Histórico</button>
         </div>

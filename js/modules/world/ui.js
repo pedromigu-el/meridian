@@ -1,6 +1,19 @@
 // MERIDIAN World Module UI
-import { WORLD_REGIONS, WORLD_LOCATIONS } from '../../data/world-timezones.js';
-import { WORLD_AIRPORTS, AIRPORTS_METADATA } from '../../data/world-airports.js';
+import {
+  WORLD_REGIONS,
+  WORLD_LOCATIONS,
+  getRegionDisplayName,
+  getCountryDisplayName,
+  getCityDisplayName,
+  getLocationSearchText
+} from '../../data/world-timezones.js';
+import {
+  WORLD_AIRPORTS,
+  getAirportsMetadata,
+  getAirportClassification,
+  getAirportPopularDisplay,
+  getAirportSearchText
+} from '../../data/world-airports.js';
 import {
   buildWorldHierarchy,
   convertTimeBetweenZones,
@@ -9,7 +22,7 @@ import {
   getZoneSnapshot
 } from './calc.js';
 import { escapeHtml, normalizeText, copyToClipboard } from '../../core/utils.js';
-import { t } from '../../core/i18n.js';
+import { t, getLocale, L } from '../../core/i18n.js';
 import { mountInteractiveMap, cleanupMapListeners } from './map.js';
 
 let worldClockInterval = null;
@@ -36,17 +49,22 @@ function toggleWorldFav(tz) {
   return next;
 }
 
+// Remove apenas os segundos mantendo AM/PM em en-US
+function formatShortTime(timeStr) {
+  return String(timeStr || '').replace(/:\d{2}(\s*[AP]M)?$/i, '$1');
+}
+
 const SUBTABS = [
-  { id: 'clock', label: 'Relógio Mundial' },
-  { id: 'converter', label: 'Conversor de Fusos' },
-  { id: 'map', label: 'Mapa Interativo' },
-  { id: 'airports', label: 'Aeroportos (IATA/ICAO)' },
-  { id: 'format1224', label: 'Conversor 12h / 24h' }
+  { id: 'clock' },
+  { id: 'converter' },
+  { id: 'map' },
+  { id: 'airports' },
+  { id: 'format1224' }
 ];
 
 export function renderWorldModule(container, initialSub = 'clock', opts = {}) {
   cleanupWorldTimers();
-  let activeSub = SUBTABS.some((t) => t.id === initialSub) ? initialSub : 'clock';
+  let activeSub = SUBTABS.some((tb) => tb.id === initialSub) ? initialSub : 'clock';
   const standalone = Boolean(opts.standalone);
 
   container.innerHTML = `
@@ -91,18 +109,19 @@ export function renderWorldModule(container, initialSub = 'clock', opts = {}) {
 }
 
 function renderWorldClock(el, searchPreset = '') {
+  const locale = getLocale();
   el.innerHTML = `
     <div class="panel" style="margin-bottom:18px;">
       <div class="form-grid">
         <div class="form-group">
-          <label class="form-label" for="wc-search">Pesquisar país ou cidade</label>
-          <input id="wc-search" class="form-input" type="search" placeholder="Ex: Brasil, Tóquio, Londres, Manaus...">
+          <label class="form-label" for="wc-search">${escapeHtml(t('world.searchCountryCity'))}</label>
+          <input id="wc-search" class="form-input" type="search" placeholder="${escapeHtml(L('Ex: Brasil, Tóquio, Londres, Manaus...', 'e.g., Brazil, Tokyo, London, Manaus...', 'Ej.: Brasil, Tokio, Londres, Manaos...', locale))}">
         </div>
         <div class="form-group">
-          <label class="form-label" for="wc-region">Filtrar por região</label>
+          <label class="form-label" for="wc-region">${escapeHtml(t('world.filterRegion'))}</label>
           <select id="wc-region" class="form-select">
-            <option value="all">Todas as 9 regiões</option>
-            ${WORLD_REGIONS.map((r) => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('')}
+            <option value="all">${escapeHtml(t('world.allRegions'))}</option>
+            ${WORLD_REGIONS.map((r) => `<option value="${escapeHtml(r)}">${escapeHtml(getRegionDisplayName(r, locale))}</option>`).join('')}
           </select>
         </div>
       </div>
@@ -110,7 +129,12 @@ function renderWorldClock(el, searchPreset = '') {
 
     <div id="wc-favs-wrap" style="margin-bottom:20px;"></div>
     <div id="wc-tree" style="display:grid; gap:16px;"></div>
-    <p class="text-xs text-muted" style="margin-top:14px;">Baseado em identificadores IANA via <code>Intl.DateTimeFormat</code> do navegador (respeita horário de verão vigente automaticamente).</p>
+    <p class="text-xs text-muted" style="margin-top:14px;">${L(
+      'Baseado em identificadores IANA via <code>Intl.DateTimeFormat</code> do navegador (respeita horário de verão vigente automaticamente).',
+      'Powered by IANA identifiers via browser <code>Intl.DateTimeFormat</code> (automatically adjusts for active daylight saving time).',
+      'Basado en identificadores IANA mediante <code>Intl.DateTimeFormat</code> del navegador (ajusta automáticamente el horario de verano vigente).',
+      locale
+    )}</p>
   `;
 
   const searchIn = el.querySelector('#wc-search');
@@ -121,6 +145,7 @@ function renderWorldClock(el, searchPreset = '') {
 
   function renderAll() {
     const now = new Date();
+    const curLoc = getLocale();
     const favTzs = getWorldFavs();
     const q = normalizeText(searchIn.value.trim());
     const regFilter = regionSel.value;
@@ -129,19 +154,19 @@ function renderWorldClock(el, searchPreset = '') {
     const favLocs = favTzs.map((tz) => WORLD_LOCATIONS.find((l) => l.tz === tz)).filter(Boolean);
     if (favLocs.length) {
       favsWrap.innerHTML = `
-        <h3 style="margin:0 0 10px;">Locais Favoritos</h3>
+        <h3 style="margin:0 0 10px;">${escapeHtml(t('world.favoriteLocations'))}</h3>
         <div class="card-grid">
           ${favLocs.map((loc) => {
-            const s = getZoneSnapshot(loc.tz, now);
-            const dayTag = s.dayDiff === 1 ? ' (+1 dia)' : s.dayDiff === -1 ? ' (-1 dia)' : '';
+            const s = getZoneSnapshot(loc.tz, now, undefined, curLoc);
+            const dayTag = s.dayDiff === 1 ? ` (${t('world.nextDay')})` : s.dayDiff === -1 ? ` (${t('world.prevDay')})` : '';
             return `
               <div class="panel" style="padding:14px;">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
-                  <strong>${escapeHtml(loc.city)}, ${escapeHtml(loc.country)}</strong>
+                  <strong>${escapeHtml(getCityDisplayName(loc.city, curLoc))}, ${escapeHtml(getCountryDisplayName(loc.country, curLoc))}</strong>
                   <span class="badge badge-reference">${escapeHtml(s.utcLabel)}</span>
                 </div>
                 <div class="mono" style="font-size:1.6rem; font-weight:700; color:var(--accent); margin:6px 0;">${s.timeStr}</div>
-                <div class="text-xs text-secondary">${s.dateStr}${dayTag} • Dif.: ${s.diffHours >= 0 ? '+' : ''}${s.diffHours}h</div>
+                <div class="text-xs text-secondary">${s.dateStr}${escapeHtml(dayTag)} • ${escapeHtml(t('world.diff'))}: ${s.diffHours >= 0 ? '+' : ''}${s.diffHours}h</div>
               </div>
             `;
           }).join('')}
@@ -152,45 +177,52 @@ function renderWorldClock(el, searchPreset = '') {
     }
 
     // Hierarquia
-    const hierarchy = buildWorldHierarchy(now);
+    const hierarchy = buildWorldHierarchy(now, undefined, curLoc);
+    const favAria = L('Alternar favorito', 'Toggle favorite', 'Alternar favorito', curLoc);
     const html = hierarchy
       .filter((r) => regFilter === 'all' || r.region === regFilter)
       .map((r) => {
         const filteredCountries = r.countries
           .map((c) => ({
             country: c.country,
-            items: c.items.filter((it) => !q || normalizeText(`${it.country} ${it.city} ${it.tz} ${it.utcLabel}`).includes(q))
+            countryDisplay: c.countryDisplay,
+            items: c.items.filter((it) => !q || normalizeText(`${getLocationSearchText(it)} ${it.utcLabel}`).includes(q))
           }))
           .filter((c) => c.items.length > 0);
 
         if (!filteredCountries.length) return '';
         return `
           <section class="panel">
-            <h3 style="margin:0 0 12px; color:var(--accent);">${escapeHtml(r.region)}</h3>
+            <h3 style="margin:0 0 12px; color:var(--accent);">${escapeHtml(r.regionDisplay)}</h3>
             <div style="display:grid; gap:10px;">
-              ${filteredCountries.map((c) => `
+              ${filteredCountries.map((c) => {
+                const tzUnit = c.items.length > 1
+                  ? L('fusos', 'time zones', 'husos', curLoc)
+                  : L('fuso', 'time zone', 'huso', curLoc);
+                return `
                 <details open style="border:1px solid var(--border-subtle); border-radius:var(--radius-sm); padding:10px 12px; background:var(--bg-input);">
-                  <summary style="cursor:pointer; font-weight:700;">${escapeHtml(c.country)} <span class="text-xs text-muted">(${c.items.length} fuso${c.items.length > 1 ? 's' : ''})</span></summary>
+                  <summary style="cursor:pointer; font-weight:700;">${escapeHtml(c.countryDisplay)} <span class="text-xs text-muted">(${c.items.length} ${escapeHtml(tzUnit)})</span></summary>
                   <div style="margin-top:10px; display:grid; gap:8px;">
                     ${c.items.map((it) => {
                       const isFav = favTzs.includes(it.tz);
-                      const dayTag = it.dayDiff === 1 ? ' (+1 dia)' : it.dayDiff === -1 ? ' (-1 dia)' : '';
+                      const dayTag = it.dayDiff === 1 ? ` (${t('world.nextDay')})` : it.dayDiff === -1 ? ` (${t('world.prevDay')})` : '';
                       return `
                         <div class="history-item">
                           <div>
-                            <strong class="mono">${escapeHtml(it.utcLabel)}</strong>${it.abbreviation ? ` <span class="badge badge-reference mono">${escapeHtml(it.abbreviation)}</span>` : ''} — <strong>${escapeHtml(it.city)}</strong>
-                            <div class="text-xs text-secondary">${it.timeZoneName ? `${escapeHtml(it.timeZoneName)} • ` : ''}<span class="mono">IANA: ${escapeHtml(it.tz)}</span> • ${it.dateStr}${dayTag} • Dif.: ${it.diffHours >= 0 ? '+' : ''}${it.diffHours}h</div>
+                            <strong class="mono">${escapeHtml(it.utcLabel)}</strong>${it.abbreviation ? ` <span class="badge badge-reference mono">${escapeHtml(it.abbreviation)}</span>` : ''} — <strong>${escapeHtml(it.cityDisplay)}</strong>
+                            <div class="text-xs text-secondary">${it.timeZoneName ? `${escapeHtml(it.timeZoneName)} • ` : ''}<span class="mono">IANA: ${escapeHtml(it.tz)}</span> • ${it.dateStr}${escapeHtml(dayTag)} • ${escapeHtml(t('world.diff'))}: ${it.diffHours >= 0 ? '+' : ''}${it.diffHours}h</div>
                           </div>
                           <div style="display:flex; align-items:center; gap:10px;">
                             <span class="mono" style="font-size:1.15rem; font-weight:700; color:var(--accent);">${it.timeStr}</span>
-                            <button type="button" class="btn btn-ghost btn-sm wc-fav-btn" data-tz="${escapeHtml(it.tz)}">${isFav ? '★' : '☆'}</button>
+                            <button type="button" class="btn btn-ghost btn-sm wc-fav-btn" data-tz="${escapeHtml(it.tz)}" aria-label="${escapeHtml(favAria)}">${isFav ? '★' : '☆'}</button>
                           </div>
                         </div>
                       `;
                     }).join('')}
                   </div>
                 </details>
-              `).join('')}
+              `;
+              }).join('')}
             </div>
           </section>
         `;
@@ -198,7 +230,7 @@ function renderWorldClock(el, searchPreset = '') {
       .filter(Boolean)
       .join('');
 
-    treeEl.innerHTML = html || '<div class="panel text-secondary">Nenhuma localização encontrada.</div>';
+    treeEl.innerHTML = html || `<div class="panel text-secondary">${escapeHtml(L('Nenhuma localização encontrada.', 'No locations found.', 'No se encontraron ubicaciones.', curLoc))}</div>`;
     treeEl.querySelectorAll('.wc-fav-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         toggleWorldFav(btn.dataset.tz);
@@ -214,33 +246,36 @@ function renderWorldClock(el, searchPreset = '') {
 }
 
 function renderTimezoneConverter(el) {
+  const locale = getLocale();
   const todayISO = new Date().toISOString().slice(0, 10);
-  const opts = WORLD_LOCATIONS.map((l) => `<option value="${escapeHtml(l.tz)}">${escapeHtml(l.city)} (${escapeHtml(l.country)})</option>`).join('');
+  const opts = WORLD_LOCATIONS.map((l) =>
+    `<option value="${escapeHtml(l.tz)}">${escapeHtml(getCityDisplayName(l.city, locale))} (${escapeHtml(getCountryDisplayName(l.country, locale))})</option>`
+  ).join('');
 
   el.innerHTML = `
     <section class="panel">
-      <h2 style="margin-top:0;">Conversor de Fusos Horários</h2>
+      <h2 style="margin-top:0;">${escapeHtml(L('Conversor de Fusos Horários', 'Time Zone Converter', 'Conversor de Husos Horarios', locale))}</h2>
       <form id="form-tz-conv">
         <div class="form-grid">
           <div class="form-group">
-            <label class="form-label" for="tzc-from">Cidade de Origem</label>
+            <label class="form-label" for="tzc-from">${escapeHtml(L('Cidade de Origem', 'Origin City', 'Ciudad de Origen', locale))}</label>
             <select id="tzc-from" class="form-select">${opts}</select>
           </div>
           <div class="form-group">
-            <label class="form-label" for="tzc-date">Data</label>
+            <label class="form-label" for="tzc-date">${escapeHtml(L('Data', 'Date', 'Fecha', locale))}</label>
             <input id="tzc-date" class="form-input" type="date" value="${todayISO}">
           </div>
           <div class="form-group">
-            <label class="form-label" for="tzc-time">Horário</label>
+            <label class="form-label" for="tzc-time">${escapeHtml(L('Horário', 'Time', 'Hora', locale))}</label>
             <input id="tzc-time" class="form-input" type="time" value="14:00">
           </div>
           <div class="form-group">
-            <label class="form-label" for="tzc-targets">Cidades de Destino (Ctrl+Clique para múltiplas)</label>
+            <label class="form-label" for="tzc-targets">${escapeHtml(L('Cidades de Destino (Ctrl+Clique para múltiplas)', 'Target Cities (Ctrl+Click for multiple)', 'Ciudades de Destino (Ctrl+Clic para varias)', locale))}</label>
             <select id="tzc-targets" class="form-select" multiple size="5">${opts}</select>
           </div>
         </div>
         <div class="form-actions">
-          <button type="submit" class="btn btn-primary">Comparar Horários</button>
+          <button type="submit" class="btn btn-primary">${escapeHtml(L('Comparar Horários', 'Compare Times', 'Comparar Horarios', locale))}</button>
         </div>
       </form>
       <div id="res-tz-conv"></div>
@@ -257,10 +292,18 @@ function renderTimezoneConverter(el) {
   el.querySelector('#form-tz-conv').addEventListener('submit', (e) => {
     e.preventDefault();
     const resEl = el.querySelector('#res-tz-conv');
+    const curLoc = getLocale();
     try {
       const fromTz = el.querySelector('#tzc-from').value;
       const targets = [...targetSel.selectedOptions].map((o) => o.value);
-      if (!targets.length) throw new Error('Selecione ao menos uma cidade de destino.');
+      if (!targets.length) {
+        throw new Error(L(
+          'Selecione ao menos uma cidade de destino.',
+          'Select at least one target city.',
+          'Selecciona al menos una ciudad de destino.',
+          curLoc
+        ));
+      }
       const snaps = convertTimeBetweenZones({
         dateISO: el.querySelector('#tzc-date').value,
         timeHM: el.querySelector('#tzc-time').value,
@@ -269,25 +312,28 @@ function renderTimezoneConverter(el) {
       });
       const summaryLines = snaps.map((s) => {
         const loc = WORLD_LOCATIONS.find((l) => l.tz === s.timeZone);
-        const dayTag = s.dayDiff === 1 ? ' (+1 dia)' : s.dayDiff === -1 ? ' (-1 dia)' : '';
-        return `${loc?.city || s.timeZone}: ${s.timeStr.slice(0, 5)} (${s.dateStr}${dayTag}) [${s.utcLabel}]`;
+        const cityDisp = loc ? getCityDisplayName(loc.city, curLoc) : s.timeZone;
+        const dayTag = s.dayDiff === 1 ? ` (${t('world.nextDay')})` : s.dayDiff === -1 ? ` (${t('world.prevDay')})` : '';
+        return `${cityDisp}: ${formatShortTime(s.timeStr)} (${s.dateStr}${dayTag}) [${s.utcLabel}]`;
       });
 
       resEl.innerHTML = `
         <div class="result-box success">
           <div class="result-header">
-            <span class="result-label">Comparação de Horários</span>
-            <button type="button" class="btn btn-secondary btn-sm copy-btn">Copiar Texto</button>
+            <span class="result-label">${escapeHtml(L('Comparação de Horários', 'Time Comparison', 'Comparación de Horarios', curLoc))}</span>
+            <button type="button" class="btn btn-secondary btn-sm copy-btn">${escapeHtml(L('Copiar Texto', 'Copy Text', 'Copiar Texto', curLoc))}</button>
           </div>
           <div class="result-grid">
             ${snaps.map((s) => {
               const loc = WORLD_LOCATIONS.find((l) => l.tz === s.timeZone);
-              const dayTag = s.dayDiff === 1 ? '+1 dia' : s.dayDiff === -1 ? '-1 dia' : 'Mesmo dia';
+              const cityDisp = loc ? getCityDisplayName(loc.city, curLoc) : s.timeZone;
+              const countryDisp = loc ? getCountryDisplayName(loc.country, curLoc) : '';
+              const dayTag = s.dayDiff === 1 ? t('world.nextDay') : s.dayDiff === -1 ? t('world.prevDay') : t('world.sameDay');
               return `
                 <div class="result-metric">
-                  <div class="result-metric-label">${escapeHtml(loc?.city || s.timeZone)} (${escapeHtml(loc?.country || '')})</div>
-                  <div class="result-metric-value">${s.timeStr.slice(0, 5)}</div>
-                  <div class="text-xs text-muted">${s.dateStr} • ${dayTag} • ${s.utcLabel}</div>
+                  <div class="result-metric-label">${escapeHtml(cityDisp)} (${escapeHtml(countryDisp)})</div>
+                  <div class="result-metric-value">${escapeHtml(formatShortTime(s.timeStr))}</div>
+                  <div class="text-xs text-muted">${s.dateStr} • ${escapeHtml(dayTag)} • ${s.utcLabel}</div>
                 </div>
               `;
             }).join('')}
@@ -302,24 +348,25 @@ function renderTimezoneConverter(el) {
 }
 
 function renderFormat1224(el) {
+  const locale = getLocale();
   el.innerHTML = `
     <div style="display:grid; gap:20px;">
       <section class="panel">
-        <h2 style="margin-top:0;">Converter 12h (AM/PM) → 24h</h2>
+        <h2 style="margin-top:0;">${escapeHtml(L('Converter 12h (AM/PM) → 24h', 'Convert 12h (AM/PM) → 24h', 'Convertir 12h (AM/PM) → 24h', locale))}</h2>
         <div class="form-grid">
           <div class="form-group">
-            <label class="form-label" for="f12-h">Hora (1–12)</label>
+            <label class="form-label" for="f12-h">${escapeHtml(L('Hora (1–12)', 'Hour (1–12)', 'Hora (1–12)', locale))}</label>
             <input id="f12-h" class="form-input" type="number" min="1" max="12" value="12">
           </div>
           <div class="form-group">
-            <label class="form-label" for="f12-m">Minutos (0–59)</label>
+            <label class="form-label" for="f12-m">${escapeHtml(L('Minutos (0–59)', 'Minutes (0–59)', 'Minutos (0–59)', locale))}</label>
             <input id="f12-m" class="form-input" type="number" min="0" max="59" value="0">
           </div>
           <div class="form-group">
-            <label class="form-label" for="f12-p">Período</label>
+            <label class="form-label" for="f12-p">${escapeHtml(L('Período', 'Period', 'Periodo', locale))}</label>
             <select id="f12-p" class="form-select">
-              <option value="AM">AM (Manhã / Meia-noite)</option>
-              <option value="PM">PM (Tarde / Meio-dia)</option>
+              <option value="AM">${escapeHtml(L('AM (Manhã / Meia-noite)', 'AM (Morning / Midnight)', 'AM (Mañana / Medianoche)', locale))}</option>
+              <option value="PM">${escapeHtml(L('PM (Tarde / Meio-dia)', 'PM (Afternoon / Noon)', 'PM (Tarde / Mediodía)', locale))}</option>
             </select>
           </div>
         </div>
@@ -327,14 +374,14 @@ function renderFormat1224(el) {
       </section>
 
       <section class="panel">
-        <h2 style="margin-top:0;">Converter 24h → 12h (AM/PM)</h2>
+        <h2 style="margin-top:0;">${escapeHtml(L('Converter 24h → 12h (AM/PM)', 'Convert 24h → 12h (AM/PM)', 'Convertir 24h → 12h (AM/PM)', locale))}</h2>
         <div class="form-grid">
           <div class="form-group">
-            <label class="form-label" for="f24-h">Hora (0–23)</label>
+            <label class="form-label" for="f24-h">${escapeHtml(L('Hora (0–23)', 'Hour (0–23)', 'Hora (0–23)', locale))}</label>
             <input id="f24-h" class="form-input" type="number" min="0" max="23" value="18">
           </div>
           <div class="form-group">
-            <label class="form-label" for="f24-m">Minutos (0–59)</label>
+            <label class="form-label" for="f24-m">${escapeHtml(L('Minutos (0–59)', 'Minutes (0–59)', 'Minutos (0–59)', locale))}</label>
             <input id="f24-m" class="form-input" type="number" min="0" max="59" value="30">
           </div>
         </div>
@@ -347,7 +394,7 @@ function renderFormat1224(el) {
     const out = el.querySelector('#res-12to24');
     try {
       const val = convert12To24(el.querySelector('#f12-h').value, el.querySelector('#f12-m').value, el.querySelector('#f12-p').value);
-      out.innerHTML = `<div class="result-box success"><div class="result-header"><span class="result-label">Formato 24h</span><button type="button" class="btn btn-secondary btn-sm copy-btn">Copiar</button></div><div class="result-value">${val}</div></div>`;
+      out.innerHTML = `<div class="result-box success"><div class="result-header"><span class="result-label">${escapeHtml(L('Formato 24h', '24h Format', 'Formato 24h', locale))}</span><button type="button" class="btn btn-secondary btn-sm copy-btn">${escapeHtml(t('common.copy'))}</button></div><div class="result-value">${val}</div></div>`;
       out.querySelector('.copy-btn').addEventListener('click', () => copyToClipboard(val));
     } catch (err) {
       out.innerHTML = `<div class="result-box error">${escapeHtml(err.message)}</div>`;
@@ -358,7 +405,7 @@ function renderFormat1224(el) {
     const out = el.querySelector('#res-24to12');
     try {
       const val = convert24To12(el.querySelector('#f24-h').value, el.querySelector('#f24-m').value);
-      out.innerHTML = `<div class="result-box success"><div class="result-header"><span class="result-label">Formato 12h</span><button type="button" class="btn btn-secondary btn-sm copy-btn">Copiar</button></div><div class="result-value">${val}</div></div>`;
+      out.innerHTML = `<div class="result-box success"><div class="result-header"><span class="result-label">${escapeHtml(L('Formato 12h', '12h Format', 'Formato 12h', locale))}</span><button type="button" class="btn btn-secondary btn-sm copy-btn">${escapeHtml(t('common.copy'))}</button></div><div class="result-value">${val}</div></div>`;
       out.querySelector('.copy-btn').addEventListener('click', () => copyToClipboard(val));
     } catch (err) {
       out.innerHTML = `<div class="result-box error">${escapeHtml(err.message)}</div>`;
@@ -372,19 +419,25 @@ function renderFormat1224(el) {
 }
 
 function renderAirportsTab(el) {
-  const countries = [...new Set(WORLD_AIRPORTS.map((a) => a.country))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
-  const apOpts = WORLD_AIRPORTS.map((a) => `<option value="${a.iata}">${a.iata} — ${escapeHtml(a.popularName)} (${escapeHtml(a.city)}, ${escapeHtml(a.country)})</option>`).join('');
+  const locale = getLocale();
+  const meta = getAirportsMetadata(locale);
+  const countries = [...new Set(WORLD_AIRPORTS.map((a) => a.country))].sort((a, b) =>
+    getCountryDisplayName(a, locale).localeCompare(getCountryDisplayName(b, locale), locale)
+  );
+  const apOpts = WORLD_AIRPORTS.map((a) =>
+    `<option value="${a.iata}">${a.iata} — ${escapeHtml(getAirportPopularDisplay(a, locale))} (${escapeHtml(getCityDisplayName(a.city, locale))}, ${escapeHtml(getCountryDisplayName(a.country, locale))})</option>`
+  ).join('');
 
   el.innerHTML = `
     <section class="panel" style="margin-bottom:16px;">
-      <h2 style="margin-top:0;">Comparar Horário entre Aeroportos</h2>
+      <h2 style="margin-top:0;">${escapeHtml(t('world.compareAirports'))}</h2>
       <div class="form-grid">
         <div class="form-group">
-          <label class="form-label" for="ap-cmp-a">Aeroporto A</label>
+          <label class="form-label" for="ap-cmp-a">${escapeHtml(L('Aeroporto A', 'Airport A', 'Aeropuerto A', locale))}</label>
           <select id="ap-cmp-a" class="form-select">${apOpts}</select>
         </div>
         <div class="form-group">
-          <label class="form-label" for="ap-cmp-b">Aeroporto B</label>
+          <label class="form-label" for="ap-cmp-b">${escapeHtml(L('Aeroporto B', 'Airport B', 'Aeropuerto B', locale))}</label>
           <select id="ap-cmp-b" class="form-select">${apOpts}</select>
         </div>
       </div>
@@ -392,18 +445,18 @@ function renderAirportsTab(el) {
     </section>
 
     <section class="panel">
-      <h2 style="margin-top:0;">Base Internacional de Aeroportos (${WORLD_AIRPORTS.length} registros)</h2>
-      <p class="text-xs text-muted" style="margin-top:0;">${escapeHtml(AIRPORTS_METADATA.policy)} Fonte: ${escapeHtml(AIRPORTS_METADATA.source)} (${escapeHtml(AIRPORTS_METADATA.license)}).</p>
+      <h2 style="margin-top:0;">${escapeHtml(t('world.airportBase'))} (${WORLD_AIRPORTS.length} ${escapeHtml(L('registros', 'entries', 'registros', locale))})</h2>
+      <p class="text-xs text-muted" style="margin-top:0;">${escapeHtml(meta.policy)} ${escapeHtml(L('Fonte', 'Source', 'Fuente', locale))}: ${escapeHtml(meta.source)} (${escapeHtml(meta.license)}).</p>
       <div class="form-grid" style="margin-bottom:14px;">
         <div class="form-group">
-          <label class="form-label" for="ap-search">Pesquisar por IATA, ICAO, cidade, país ou nome</label>
-          <input id="ap-search" class="form-input" type="search" placeholder="Ex: GRU, SBGR, JFK, Tóquio, Brasil...">
+          <label class="form-label" for="ap-search">${escapeHtml(L('Pesquisar por IATA, ICAO, cidade, país ou nome', 'Search by IATA, ICAO, city, country, or name', 'Buscar por IATA, OACI/ICAO, ciudad, país o nombre', locale))}</label>
+          <input id="ap-search" class="form-input" type="search" placeholder="${escapeHtml(L('Ex: GRU, SBGR, JFK, Tóquio, Brasil...', 'e.g., GRU, SBGR, JFK, Tokyo, Brazil...', 'Ej.: GRU, SBGR, JFK, Tokio, Brasil...', locale))}">
         </div>
         <div class="form-group">
-          <label class="form-label" for="ap-country">Filtrar por país</label>
+          <label class="form-label" for="ap-country">${escapeHtml(L('Filtrar por país', 'Filter by country', 'Filtrar por país', locale))}</label>
           <select id="ap-country" class="form-select">
-            <option value="all">Todos os países (${countries.length})</option>
-            ${countries.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')}
+            <option value="all">${escapeHtml(L('Todos os países', 'All countries', 'Todos los países', locale))} (${countries.length})</option>
+            ${countries.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(getCountryDisplayName(c, locale))}</option>`).join('')}
           </select>
         </div>
       </div>
@@ -421,21 +474,22 @@ function renderAirportsTab(el) {
   const listEl = el.querySelector('#ap-list');
 
   function updateCompare() {
+    const curLoc = getLocale();
     const a = WORLD_AIRPORTS.find((x) => x.iata === selA.value);
     const b = WORLD_AIRPORTS.find((x) => x.iata === selB.value);
     if (!a || !b) return;
     const now = new Date();
-    const sA = getZoneSnapshot(a.tz, now, a.tz);
-    const sB = getZoneSnapshot(b.tz, now, a.tz);
+    const sA = getZoneSnapshot(a.tz, now, a.tz, curLoc);
+    const sB = getZoneSnapshot(b.tz, now, a.tz, curLoc);
     const diff = sB.diffHours;
     cmpRes.innerHTML = `
       <div class="result-grid" style="margin-top:0;">
         <div class="result-metric">
-          <div class="result-metric-label">${a.iata} (${escapeHtml(a.city)}) — ${escapeHtml(sA.timeZoneName || a.tz)}</div>
+          <div class="result-metric-label">${a.iata} (${escapeHtml(getCityDisplayName(a.city, curLoc))}) — ${escapeHtml(sA.timeZoneName || a.tz)}</div>
           <div class="result-metric-value">${sA.timeStr} <span class="text-xs text-muted">${sA.utcLabel}</span></div>
         </div>
         <div class="result-metric">
-          <div class="result-metric-label">${b.iata} (${escapeHtml(b.city)}) — ${escapeHtml(sB.timeZoneName || b.tz)}</div>
+          <div class="result-metric-label">${b.iata} (${escapeHtml(getCityDisplayName(b.city, curLoc))}) — ${escapeHtml(sB.timeZoneName || b.tz)}</div>
           <div class="result-metric-value">${sB.timeStr} <span class="text-xs text-muted">${sB.utcLabel} (${diff >= 0 ? '+' : ''}${diff}h)</span></div>
         </div>
       </div>
@@ -443,30 +497,31 @@ function renderAirportsTab(el) {
   }
 
   function paintList() {
+    const curLoc = getLocale();
     const q = normalizeText(searchIn.value.trim());
     const cFilter = countrySel.value;
     const now = new Date();
     const items = WORLD_AIRPORTS.filter((a) => {
       if (cFilter !== 'all' && a.country !== cFilter) return false;
       if (!q) return true;
-      return normalizeText(`${a.iata} ${a.icao} ${a.officialName} ${a.popularName} ${a.city} ${a.country}`).includes(q);
+      return normalizeText(getAirportSearchText(a)).includes(q);
     });
 
     listEl.innerHTML = items.map((a) => {
-      const s = getZoneSnapshot(a.tz, now);
+      const s = getZoneSnapshot(a.tz, now, undefined, curLoc);
       return `
         <div class="panel" style="padding:14px; background:var(--bg-input);">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
             <strong class="mono" style="color:var(--accent);">${a.iata} / ${a.icao}</strong>
-            <span class="badge badge-manufacturer">${escapeHtml(a.classification)}</span>
+            <span class="badge badge-manufacturer">${escapeHtml(getAirportClassification(a.classification, curLoc))}</span>
           </div>
           <div style="font-weight:600; margin-top:4px; font-size:0.9rem;">${escapeHtml(a.officialName)}</div>
-          <div class="text-xs text-secondary">${escapeHtml(a.city)}, ${escapeHtml(a.country)}</div>
+          <div class="text-xs text-secondary">${escapeHtml(getCityDisplayName(a.city, curLoc))}, ${escapeHtml(getCountryDisplayName(a.country, curLoc))}</div>
           <div class="mono" style="font-size:1.25rem; font-weight:700; margin:6px 0;">${s.timeStr} <span class="text-xs text-muted">${s.utcLabel}</span></div>
           <div class="text-xs text-muted">${s.timeZoneName ? `${escapeHtml(s.timeZoneName)}${s.abbreviation ? ` (${s.abbreviation})` : ''} • ` : ''}IANA: ${escapeHtml(a.tz)}</div>
         </div>
       `;
-    }).join('') || '<div class="text-secondary">Nenhum aeroporto encontrado.</div>';
+    }).join('') || `<div class="text-secondary">${escapeHtml(L('Nenhum aeroporto encontrado.', 'No airports found.', 'No se encontraron aeropuertos.', curLoc))}</div>`;
   }
 
   selA.addEventListener('change', updateCompare);

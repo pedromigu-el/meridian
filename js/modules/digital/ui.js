@@ -1,9 +1,9 @@
 // MERIDIAN Digital Tools UI (QR Code, JSON Formatter/Validator, Text Diff)
 import { encodeQRMatrix, buildWifiPayload } from './qrcode.js';
-import { validateAndFormatJSON } from './calc.js';
+import { validateAndFormatJSON, diffTexts } from './calc.js';
 import { renderProfessionalDiffTool } from './diff-ui.js';
 import { escapeHtml, copyToClipboard, showToast } from '../../core/utils.js';
-import { t } from '../../core/i18n.js';
+import { t, L } from '../../core/i18n.js';
 
 const SUBTABS = [
   { id: 'qrcode', label: 'Gerador de QR Code' },
@@ -12,7 +12,7 @@ const SUBTABS = [
 ];
 
 export function renderDigitalModule(container, initialSub = 'qrcode', opts = {}) {
-  let activeSub = SUBTABS.some((t) => t.id === initialSub) ? initialSub : 'qrcode';
+  let activeSub = SUBTABS.some((tb) => tb.id === initialSub) ? initialSub : 'qrcode';
   const standalone = Boolean(opts.standalone);
 
   container.innerHTML = `
@@ -51,61 +51,61 @@ export function renderDigitalModule(container, initialSub = 'qrcode', opts = {})
 function renderQRTool(el) {
   el.innerHTML = `
     <section class="panel">
-      <h2 style="margin-top:0;">Gerador de QR Code Local (ISO/IEC 18004)</h2>
+      <h2 style="margin-top:0;">${escapeHtml(L('Gerador de QR Code Local (ISO/IEC 18004)', 'Local QR Code Generator (ISO/IEC 18004)', 'Generador Local de Código QR (ISO/IEC 18004)'))}</h2>
       <form id="form-qr">
         <div class="form-grid">
           <div class="form-group">
-            <label class="form-label" for="qr-type">Tipo de Conteúdo</label>
+            <label class="form-label" for="qr-type">${escapeHtml(L('Tipo de Conteúdo', 'Content Type', 'Tipo de Contenido'))}</label>
             <select id="qr-type" class="form-select">
-              <option value="text">Texto / URL</option>
-              <option value="wifi">Rede Wi-Fi</option>
+              <option value="text">${escapeHtml(L('Texto / URL', 'Text / URL', 'Texto / URL'))}</option>
+              <option value="wifi">${escapeHtml(L('Rede Wi-Fi', 'Wi-Fi Network', 'Red Wi-Fi'))}</option>
             </select>
           </div>
           <div class="form-group">
-            <label class="form-label" for="qr-size">Tamanho <span class="form-unit">px</span></label>
+            <label class="form-label" for="qr-size">${escapeHtml(L('Tamanho', 'Size', 'Tamaño'))} <span class="form-unit">px</span></label>
             <input id="qr-size" class="form-input" type="number" min="160" max="600" value="260">
           </div>
           <div class="form-group">
-            <label class="form-label" for="qr-fg">Cor dos Módulos</label>
+            <label class="form-label" for="qr-fg">${escapeHtml(L('Cor dos Módulos', 'Module Color', 'Color de los Módulos'))}</label>
             <input id="qr-fg" class="form-input" type="color" value="#15191F" style="padding:4px; height:42px;">
           </div>
         </div>
 
         <div id="qr-text-fields" style="margin-top:12px;">
           <div class="form-group">
-            <label class="form-label" for="qr-text">Texto ou URL</label>
-            <input id="qr-text" class="form-input" type="text" value="https://meridian.local" placeholder="Digite o texto ou URL...">
+            <label class="form-label" for="qr-text">${escapeHtml(L('Texto ou URL', 'Text or URL', 'Texto o URL'))}</label>
+            <input id="qr-text" class="form-input" type="text" value="https://meridian.local" placeholder="${escapeHtml(L('Digite o texto ou URL...', 'Enter text or URL...', 'Escriba el texto o URL...'))}">
           </div>
         </div>
 
         <div id="qr-wifi-fields" class="hidden" style="margin-top:12px;">
           <div class="form-grid">
             <div class="form-group">
-              <label class="form-label" for="qr-ssid">Nome da Rede (SSID)</label>
-              <input id="qr-ssid" class="form-input" type="text" placeholder="Ex: MERIDIAN_LAB">
+              <label class="form-label" for="qr-ssid">${escapeHtml(L('Nome da Rede (SSID)', 'Network Name (SSID)', 'Nombre de la Red (SSID)'))}</label>
+              <input id="qr-ssid" class="form-input" type="text" placeholder="${escapeHtml(L('Ex: MERIDIAN_LAB', 'e.g., MERIDIAN_LAB', 'Ej.: MERIDIAN_LAB'))}">
             </div>
             <div class="form-group">
-              <label class="form-label" for="qr-sec">Segurança</label>
+              <label class="form-label" for="qr-sec">${escapeHtml(L('Segurança', 'Security', 'Seguridad'))}</label>
               <select id="qr-sec" class="form-select">
                 <option value="WPA">WPA / WPA2 / WPA3</option>
                 <option value="WEP">WEP</option>
-                <option value="nopass">Aberta (sem senha)</option>
+                <option value="nopass">${escapeHtml(L('Aberta (sem senha)', 'Open (no password)', 'Abierta (sin contraseña)'))}</option>
               </select>
             </div>
             <div class="form-group">
-              <label class="form-label" for="qr-pass">Senha</label>
-              <input id="qr-pass" class="form-input" type="text" placeholder="Senha da rede">
+              <label class="form-label" for="qr-pass">${escapeHtml(L('Senha', 'Password', 'Contraseña'))}</label>
+              <input id="qr-pass" class="form-input" type="text" placeholder="${escapeHtml(L('Senha da rede', 'Network password', 'Contraseña de la red'))}">
             </div>
             <div class="form-group" style="justify-content:flex-end;">
-              <label><input type="checkbox" id="qr-hidden"> Rede oculta</label>
+              <label><input type="checkbox" id="qr-hidden"> ${escapeHtml(L('Rede oculta', 'Hidden network', 'Red oculta'))}</label>
             </div>
           </div>
         </div>
 
         <div class="form-actions">
-          <button type="submit" class="btn btn-primary">Gerar QR Code</button>
-          <button type="button" id="qr-dl-btn" class="btn btn-secondary">Baixar PNG</button>
-          <button type="button" id="qr-copy-btn" class="btn btn-ghost">Copiar Conteúdo</button>
+          <button type="submit" class="btn btn-primary">${escapeHtml(L('Gerar QR Code', 'Generate QR Code', 'Generar Código QR'))}</button>
+          <button type="button" id="qr-dl-btn" class="btn btn-secondary">${escapeHtml(L('Baixar PNG', 'Download PNG', 'Descargar PNG'))}</button>
+          <button type="button" id="qr-copy-btn" class="btn btn-ghost">${escapeHtml(L('Copiar Conteúdo', 'Copy Content', 'Copiar Contenido'))}</button>
         </div>
       </form>
       <div id="qr-err"></div>
@@ -174,7 +174,7 @@ function renderQRTool(el) {
     a.href = canvas.toDataURL('image/png');
     a.download = 'meridian-qrcode.png';
     a.click();
-    showToast('QR Code salvo em PNG.', 'success');
+    showToast(L('QR Code salvo em PNG.', 'QR Code saved as PNG.', 'Código QR guardado en PNG.'), 'success');
   });
 
   el.querySelector('#qr-copy-btn').addEventListener('click', () => {
@@ -187,17 +187,17 @@ function renderQRTool(el) {
 function renderJSONTool(el) {
   el.innerHTML = `
     <section class="panel">
-      <h2 style="margin-top:0;">Formatador e Validador de JSON</h2>
+      <h2 style="margin-top:0;">${escapeHtml(L('Formatador e Validador de JSON', 'JSON Formatter & Validator', 'Formateador y Validador de JSON'))}</h2>
       <div class="form-group">
-        <label class="form-label" for="json-in">Entrada JSON</label>
-        <textarea id="json-in" class="form-textarea mono" placeholder='{"meridian": true, "version": "2.0"}'></textarea>
+        <label class="form-label" for="json-in">${escapeHtml(L('Entrada JSON', 'JSON Input', 'Entrada JSON'))}</label>
+        <textarea id="json-in" class="form-textarea mono" placeholder='${escapeHtml(L('{"meridian": true, "versao": "2.0"}', '{"meridian": true, "version": "2.0"}', '{"meridian": true, "version": "2.0"}'))}'></textarea>
       </div>
       <div class="form-actions">
-        <button type="button" id="json-fmt" class="btn btn-primary btn-sm">Formatar (Pretty)</button>
-        <button type="button" id="json-min" class="btn btn-secondary btn-sm">Minificar</button>
-        <button type="button" id="json-val" class="btn btn-secondary btn-sm">Apenas Validar</button>
-        <button type="button" id="json-copy" class="btn btn-ghost btn-sm">Copiar</button>
-        <button type="button" id="json-clear" class="btn btn-ghost btn-sm">Limpar</button>
+        <button type="button" id="json-fmt" class="btn btn-primary btn-sm">${escapeHtml(L('Formatar (Identado)', 'Format (Pretty)', 'Formatear (Legible)'))}</button>
+        <button type="button" id="json-min" class="btn btn-secondary btn-sm">${escapeHtml(L('Minificar', 'Minify', 'Minificar'))}</button>
+        <button type="button" id="json-val" class="btn btn-secondary btn-sm">${escapeHtml(L('Apenas Validar', 'Validate Only', 'Solo Validar'))}</button>
+        <button type="button" id="json-copy" class="btn btn-ghost btn-sm">${escapeHtml(L('Copiar', 'Copy', 'Copiar'))}</button>
+        <button type="button" id="json-clear" class="btn btn-ghost btn-sm">${escapeHtml(L('Limpar', 'Clear', 'Limpiar'))}</button>
       </div>
       <div id="json-res"></div>
     </section>
@@ -211,10 +211,19 @@ function renderJSONTool(el) {
       const r = validateAndFormatJSON(ta.value, mode);
       if (r.valid) {
         if (applyToInput) ta.value = r.output;
-        resEl.innerHTML = `<div class="result-box success"><strong>JSON válido!</strong> ${applyToInput ? (mode === 'minify' ? 'Conteúdo minificado.' : 'Conteúdo formatado.') : 'Sintaxe verificada sem erros.'}</div>`;
+        const okTitle = L('JSON válido!', 'Valid JSON!', '¡JSON válido!');
+        const okDetail = applyToInput
+          ? (mode === 'minify'
+              ? L('Conteúdo minificado.', 'Content minified.', 'Contenido minificado.')
+              : L('Conteúdo formatado.', 'Content formatted.', 'Contenido formateado.'))
+          : L('Sintaxe verificada sem erros.', 'Syntax verified with no errors.', 'Sintaxis verificada sin errores.');
+        resEl.innerHTML = `<div class="result-box success"><strong>${escapeHtml(okTitle)}</strong> ${escapeHtml(okDetail)}</div>`;
       } else {
-        const loc = r.line ? ` (Linha ${r.line}, Coluna ${r.col})` : '';
-        resEl.innerHTML = `<div class="result-box error"><strong>Erro de sintaxe JSON${loc}:</strong> ${escapeHtml(r.error)}</div>`;
+        const loc = r.line
+          ? ` (${L('Linha', 'Line', 'Línea')} ${r.line}, ${L('Coluna', 'Column', 'Columna')} ${r.col})`
+          : '';
+        const errTitle = L('Erro de sintaxe JSON', 'JSON syntax error', 'Error de sintaxis JSON');
+        resEl.innerHTML = `<div class="result-box error"><strong>${escapeHtml(errTitle)}${escapeHtml(loc)}:</strong> ${escapeHtml(r.error)}</div>`;
       }
     } catch (err) {
       resEl.innerHTML = `<div class="result-box error">${escapeHtml(err.message)}</div>`;
@@ -234,48 +243,59 @@ function renderJSONTool(el) {
 function renderDiffTool(el) {
   el.innerHTML = `
     <section class="panel">
-      <h2 style="margin-top:0;">Comparador de Textos (Diff)</h2>
+      <h2 style="margin-top:0;">${escapeHtml(L('Comparador de Textos', 'Text Comparator', 'Comparador de Textos'))}</h2>
       <div class="form-grid">
         <div class="form-group">
-          <label class="form-label" for="diff-a">Texto Original (A)</label>
-          <textarea id="diff-a" class="form-textarea mono" placeholder="Cole o primeiro texto..."></textarea>
+          <label class="form-label" for="diff-a">${escapeHtml(L('Texto Original (A)', 'Original Text (A)', 'Texto Original (A)'))}</label>
+          <textarea id="diff-a" class="form-textarea mono" placeholder="${escapeHtml(L('Cole o primeiro texto...', 'Paste the first text...', 'Pegue el primer texto...'))}"></textarea>
         </div>
         <div class="form-group">
-          <label class="form-label" for="diff-b">Texto Comparado (B)</label>
-          <textarea id="diff-b" class="form-textarea mono" placeholder="Cole o segundo texto..."></textarea>
+          <label class="form-label" for="diff-b">${escapeHtml(L('Texto Comparado (B)', 'Compared Text (B)', 'Texto Comparado (B)'))}</label>
+          <textarea id="diff-b" class="form-textarea mono" placeholder="${escapeHtml(L('Cole o segundo texto...', 'Paste the second text...', 'Pegue el segundo texto...'))}"></textarea>
         </div>
       </div>
       <div class="form-actions">
-        <button type="button" id="diff-run" class="btn btn-primary">Comparar Textos</button>
+        <button type="button" id="diff-run" class="btn btn-primary">${escapeHtml(L('Comparar Textos', 'Compare Texts', 'Comparar Textos'))}</button>
       </div>
       <div id="diff-res" style="margin-top:16px;"></div>
     </section>
   `;
 
+  const rowTypeLabel = (type) => {
+    if (type === 'added') return L('adicionada', 'added', 'añadida');
+    if (type === 'removed') return L('removida', 'removed', 'eliminada');
+    if (type === 'modified') return L('modificada', 'modified', 'modificada');
+    return L('idêntica', 'equal', 'idéntica');
+  };
+
   el.querySelector('#diff-run').addEventListener('click', () => {
     const r = diffTexts(el.querySelector('#diff-a').value, el.querySelector('#diff-b').value);
     const resEl = el.querySelector('#diff-res');
-    const summary = `Diferenças: ${r.counts.totalDiffs} (${r.counts.added} adicionadas, ${r.counts.removed} removidas, ${r.counts.modified} modificadas)`;
+    const summary = L(
+      `Diferenças: ${r.counts.totalDiffs} (${r.counts.added} adicionadas, ${r.counts.removed} removidas, ${r.counts.modified} modificadas)`,
+      `Differences: ${r.counts.totalDiffs} (${r.counts.added} added, ${r.counts.removed} removed, ${r.counts.modified} modified)`,
+      `Diferencias: ${r.counts.totalDiffs} (${r.counts.added} añadidas, ${r.counts.removed} eliminadas, ${r.counts.modified} modificadas)`
+    );
 
     resEl.innerHTML = `
       <div class="result-header">
         <span class="result-label">${escapeHtml(summary)}</span>
-        <button type="button" class="btn btn-secondary btn-sm copy-diff">Copiar Resumo</button>
+        <button type="button" class="btn btn-secondary btn-sm copy-diff">${escapeHtml(L('Copiar Resumo', 'Copy Summary', 'Copiar Resumen'))}</button>
       </div>
       <div class="table-wrap">
         <table class="data-table mono">
-          <thead><tr><th>#</th><th>Status</th><th>Texto A</th><th>Texto B</th></tr></thead>
+          <thead><tr><th>#</th><th>${escapeHtml(L('Status', 'Status', 'Estado'))}</th><th>${escapeHtml(L('Texto A', 'Text A', 'Texto A'))}</th><th>${escapeHtml(L('Texto B', 'Text B', 'Texto B'))}</th></tr></thead>
           <tbody>
             ${r.rows.map((row) => {
               const bg = row.type === 'added' ? 'var(--success-bg)' : row.type === 'removed' ? 'var(--danger-bg)' : row.type === 'modified' ? 'var(--warning-bg)' : 'transparent';
-              return `<tr style="background:${bg};"><td>${row.line}</td><td>${row.type}</td><td>${escapeHtml(row.left)}</td><td>${escapeHtml(row.right)}</td></tr>`;
+              return `<tr style="background:${bg};"><td>${row.line}</td><td>${escapeHtml(rowTypeLabel(row.type))}</td><td>${escapeHtml(row.left)}</td><td>${escapeHtml(row.right)}</td></tr>`;
             }).join('')}
           </tbody>
         </table>
       </div>
     `;
     resEl.querySelector('.copy-diff').addEventListener('click', () => {
-      const txt = r.rows.filter((x) => x.type !== 'equal').map((x) => `L${x.line} [${x.type}]: "${x.left}" -> "${x.right}"`).join('\n') || 'Sem diferenças.';
+      const txt = r.rows.filter((x) => x.type !== 'equal').map((x) => `L${x.line} [${rowTypeLabel(x.type)}]: "${x.left}" -> "${x.right}"`).join('\n') || L('Sem diferenças.', 'No differences.', 'Sin diferencias.');
       copyToClipboard(txt);
     });
   });

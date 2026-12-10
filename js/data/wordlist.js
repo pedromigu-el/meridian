@@ -1,5 +1,6 @@
-// MERIDIAN Local Passphrase Wordlist (256 palavras distintas, sem acentos, para uso 100% offline)
-// Baseada em substantivos, adjetivos e termos técnicos curtos e memorizáveis.
+// MERIDIAN Local Passphrase Wordlists (256 distinct ASCII words per locale, 100% offline)
+// Short, memorable nouns, adjectives, and technical terms in pt-BR, en-US, and es-ES.
+import { getLocale } from '../core/i18n.js';
 
 export const PASSPHRASE_WORDS = [
   'abaco', 'acero', 'acorde', 'agora', 'aguia', 'alerta', 'alfa', 'alvor',
@@ -35,3 +36,80 @@ export const PASSPHRASE_WORDS = [
   'oeste', 'oliva', 'omega', 'onda', 'onix', 'opala', 'orbita', 'ordem',
   'orvalho', 'ouro', 'oxido', 'padrao', 'painel', 'palco', 'palma', 'pampa'
 ];
+
+export const PASSPHRASE_WORDS_EN = [
+  'abacus', 'acorn', 'active', 'aerial', 'agate', 'alert', 'alpha', 'amber',
+  'anchor', 'angle', 'apex', 'arch', 'arena', 'argon', 'aroma', 'arrow',
+  'atlas', 'atom', 'aurora', 'axis', 'azure', 'badge', 'bamboo', 'banner',
+  'basalt', 'beacon', 'beam', 'berth', 'beta', 'binary', 'birch', 'blade',
+  'block', 'bloom', 'bolt', 'border', 'breeze', 'bridge', 'bronze', 'brook',
+  'cabin', 'cable', 'cacao', 'cairn', 'calm', 'canal', 'canopy', 'canyon',
+  'carbon', 'cargo', 'cedar', 'cell', 'center', 'chain', 'chalk', 'chord',
+  'chrome', 'cipher', 'circle', 'citrus', 'clear', 'cliff', 'cloud', 'clover',
+  'cobalt', 'code', 'coil', 'comet', 'compass', 'cone', 'copper', 'coral',
+  'core', 'corona', 'crater', 'crest', 'crisp', 'crown', 'crystal', 'cube',
+  'curve', 'cycle', 'dagger', 'data', 'dawn', 'delta', 'dense', 'depth',
+  'disc', 'dome', 'drift', 'dune', 'echo', 'edge', 'ember', 'energy',
+  'enigma', 'epoch', 'ether', 'falcon', 'fauna', 'fern', 'fiber', 'field',
+  'filter', 'fjord', 'flame', 'flint', 'flora', 'flux', 'focus', 'forge',
+  'fossil', 'frame', 'frost', 'fusion', 'gamma', 'garden', 'garnet', 'gate',
+  'gauge', 'gear', 'gem', 'glacier', 'gleam', 'globe', 'glyph', 'granite',
+  'graph', 'grid', 'grove', 'guide', 'harbor', 'haven', 'hazel', 'hearth',
+  'helix', 'helium', 'heron', 'hertz', 'horizon', 'icon', 'ideal', 'index',
+  'indigo', 'inlet', 'ion', 'iris', 'iron', 'island', 'ivory', 'jade',
+  'jasper', 'jet', 'jewel', 'joule', 'junction', 'kelvin', 'kernel', 'key',
+  'kinetic', 'knot', 'lagoon', 'lance', 'lantern', 'larch', 'laser', 'latch',
+  'lattice', 'laurel', 'leaf', 'ledge', 'lens', 'level', 'lever', 'light',
+  'lily', 'linen', 'link', 'lodge', 'logic', 'lotus', 'lumen', 'lunar',
+  'lynx', 'macro', 'magma', 'magnet', 'maple', 'marble', 'margin', 'marine',
+  'marsh', 'mast', 'matrix', 'meadow', 'mercury', 'mesa', 'mesh', 'metal',
+  'meteor', 'meter', 'mica', 'micro', 'mint', 'mirror', 'mist', 'modal',
+  'module', 'molar', 'moss', 'motor', 'mount', 'nebula', 'nectar', 'neon',
+  'nexus', 'nickel', 'nimbus', 'noble', 'node', 'nomad', 'north', 'nova',
+  'oasis', 'ocean', 'ochre', 'octal', 'olive', 'omega', 'onyx', 'opal',
+  'optics', 'orbit', 'orchid', 'order', 'origin', 'osprey', 'oxide', 'ozone',
+  'panel', 'pampa', 'peak', 'pebble', 'pedal', 'petal', 'phase', 'photon',
+  'pillar', 'pine', 'pivot', 'pixel', 'plain', 'planet', 'plasma', 'plume'
+];
+
+export const PASSPHRASE_WORDS_ES = [
+  'abaco', 'acero', 'acorde', 'activo', 'aguila', 'alerta', 'alfa', 'aliso',
+  'ambar', 'amplio', 'ancla', 'anillo', 'antena', 'apice', 'arce', 'arco',
+  'arena', 'argila', 'aroma', 'astro', 'atlas', 'atomo', 'aurora', 'axial',
+  'azimut', 'bahia', 'balsa', 'bambu', 'barco', 'barra', 'basal', 'bateria',
+  'beta', 'biela', 'binario', 'bloque', 'bobina', 'borde', 'bosque', 'brasa',
+  'brisa', 'bronce', 'brujula', 'cabina', 'cable', 'cacao', 'cadena', 'calma',
+  'campo', 'canal', 'canela', 'canto', 'capa', 'carbon', 'carga', 'carta',
+  'casco', 'cedro', 'celula', 'centro', 'cetro', 'chispa', 'ciclo', 'cifra',
+  'cima', 'circulo', 'claro', 'clima', 'cobre', 'codigo', 'cofre', 'colina',
+  'cometa', 'compas', 'cono', 'coral', 'cuerda', 'corona', 'costa', 'crater',
+  'cristal', 'cromo', 'cubo', 'cumbre', 'curva', 'datos', 'dardo', 'delta',
+  'denso', 'disco', 'domo', 'duna', 'eco', 'eje', 'elipse', 'enlace',
+  'energia', 'enigma', 'epoca', 'escala', 'escudo', 'esfera', 'espacio', 'espejo',
+  'espiral', 'estaca', 'estrella', 'etapa', 'eter', 'faro', 'fase', 'factor',
+  'fauna', 'fibra', 'filtro', 'firma', 'flama', 'flora', 'flujo', 'foco',
+  'hoja', 'fuente', 'fuerza', 'forma', 'horno', 'foton', 'fragua', 'frente',
+  'frio', 'fruto', 'fuso', 'gama', 'garra', 'gema', 'gesto', 'giro',
+  'globo', 'golfo', 'grada', 'grafo', 'grama', 'grano', 'gruta', 'guia',
+  'halcon', 'helice', 'helio', 'heroe', 'hercio', 'horizonte', 'icono', 'idea',
+  'isla', 'iman', 'impulso', 'indice', 'ion', 'iris', 'jade', 'ventana',
+  'chorro', 'joya', 'julio', 'junta', 'kelvin', 'lago', 'lanza', 'laser',
+  'laton', 'lecho', 'lente', 'este', 'letra', 'liga', 'umbral', 'linea',
+  'lirio', 'libro', 'lote', 'lumen', 'lunar', 'lupa', 'luz', 'macro',
+  'magma', 'malla', 'manto', 'mapa', 'marca', 'marea', 'marfil', 'masa',
+  'mastil', 'matriz', 'medida', 'menta', 'mercurio', 'meta', 'metal', 'metro',
+  'micro', 'mira', 'mito', 'modulo', 'muelle', 'molde', 'monte', 'motor',
+  'muro', 'musgo', 'nave', 'niebla', 'neon', 'nervio', 'nieve', 'nido',
+  'nivel', 'nodo', 'norma', 'norte', 'nota', 'nube', 'oasis', 'obra',
+  'oceano', 'octal', 'oeste', 'oliva', 'omega', 'onda', 'onix', 'opalo',
+  'orbita', 'orden', 'rocio', 'oro', 'oxido', 'patron', 'panel', 'palma',
+  'pampa', 'perla', 'piedra', 'pilar', 'pino', 'pivote', 'pixel', 'plano',
+  'plasma', 'pluma', 'prisma', 'puerto', 'pulso', 'punto', 'cuarzo', 'radio'
+];
+
+export function getPassphraseWordlist(locale = null) {
+  const loc = locale || getLocale();
+  if (loc === 'en-US') return PASSPHRASE_WORDS_EN;
+  if (loc === 'es-ES') return PASSPHRASE_WORDS_ES;
+  return PASSPHRASE_WORDS;
+}

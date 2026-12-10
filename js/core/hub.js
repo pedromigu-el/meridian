@@ -5,22 +5,63 @@ import { storage } from './storage.js';
 import { getHeroIllustration, getToolIllustration } from './illustrations.js';
 import { getCategoryById, getToolsByCategory, getToolByRoute } from './registry.js';
 
-const MODULE_BADGES = {
-  electrical: ['NBR 5410', 'NR-10', 'SVG Técnico'],
-  science: ['Safe Parser', 'DEG / RAD', 'SI'],
-  world: ['IANA TZDB', '177 Países', 'IATA / ICAO'],
-  colors: ['590 Cores', 'OKLCH', 'WCAG AA/AAA'],
-  security: ['CSPRNG', 'Zero Storage', '0–100 Score'],
-  digital: ['Myers Diff', 'ISO QR', 'JSON'],
-  food: ['TACO / USDA', 'Macros', 'CSV'],
-  everyday: ['CSPRNG', 'Canvas', 'Offline'],
-  mobility: ['EV / Flex', 'A × B', 'Custo/km'],
-  general: ['Alta Precisão', 'Instantâneo'],
-  converters: ['SI & IEC', 'Tempo Real'],
-  text: ['Instantâneo', 'Web Crypto'],
-  productivity: ['Cronômetros', 'Datas Exatas'],
-  image: ['Canvas API', 'PDF 1.4', 'Local']
+const MODULE_BADGES_BY_LOCALE = {
+  'pt-BR': {
+    electrical: ['ABNT NBR 5410', 'NR-10', 'SVG Técnico'],
+    science: ['Analisador Seguro', 'DEG / RAD', 'SI'],
+    world: ['IANA TZDB', '177 Países', 'IATA / ICAO'],
+    colors: ['590 Cores', 'OKLCH', 'WCAG AA/AAA'],
+    security: ['CSPRNG', 'Sem Armazenamento', 'Nota 0–100'],
+    digital: ['Algoritmo Myers', 'QR ISO', 'JSON'],
+    food: ['TACO / USDA', 'Macros', 'CSV'],
+    everyday: ['CSPRNG', 'Canvas', '100% Local'],
+    mobility: ['EV / Flex', 'A × B', 'Custo/km'],
+    general: ['Alta Precisão', 'Instantâneo'],
+    converters: ['SI e IEC', 'Tempo Real'],
+    text: ['Instantâneo', 'Web Crypto'],
+    productivity: ['Cronômetros', 'Datas Exatas'],
+    image: ['Canvas API', 'PDF 1.4', 'Local']
+  },
+  'en-US': {
+    electrical: ['ABNT NBR 5410', 'NR-10', 'Technical SVG'],
+    science: ['Safe Parser', 'DEG / RAD', 'SI'],
+    world: ['IANA TZDB', '177 Countries', 'IATA / ICAO'],
+    colors: ['590 Colors', 'OKLCH', 'WCAG AA/AAA'],
+    security: ['CSPRNG', 'Zero Storage', '0–100 Score'],
+    digital: ['Myers Diff', 'ISO QR', 'JSON'],
+    food: ['TACO / USDA', 'Macros', 'CSV'],
+    everyday: ['CSPRNG', 'Canvas', '100% Offline'],
+    mobility: ['EV / Flex', 'A vs B', 'Cost/km'],
+    general: ['High Precision', 'Instant'],
+    converters: ['SI & IEC', 'Real-Time'],
+    text: ['Instant', 'Web Crypto'],
+    productivity: ['Stopwatches', 'Exact Dates'],
+    image: ['Canvas API', 'PDF 1.4', 'Local']
+  },
+  'es-ES': {
+    electrical: ['ABNT NBR 5410', 'NR-10', 'SVG Técnico'],
+    science: ['Analizador Seguro', 'DEG / RAD', 'SI'],
+    world: ['IANA TZDB', '177 Países', 'IATA / ICAO'],
+    colors: ['590 Colores', 'OKLCH', 'WCAG AA/AAA'],
+    security: ['CSPRNG', 'Sin Almacenamiento', 'Nota 0–100'],
+    digital: ['Algoritmo Myers', 'QR ISO', 'JSON'],
+    food: ['TACO / USDA', 'Macros', 'CSV'],
+    everyday: ['CSPRNG', 'Canvas', 'Sin Conexión'],
+    mobility: ['EV / Flex', 'A × B', 'Coste/km'],
+    general: ['Alta Precisión', 'Instantáneo'],
+    converters: ['SI e IEC', 'Tiempo Real'],
+    text: ['Instantáneo', 'Web Crypto'],
+    productivity: ['Cronómetros', 'Fechas Exactas'],
+    image: ['Canvas API', 'PDF 1.4', 'Local']
+  }
 };
+
+export function getModuleBadges(categoryId, locale = null) {
+  const loc = locale || getLocale();
+  const table = MODULE_BADGES_BY_LOCALE[loc] || MODULE_BADGES_BY_LOCALE['pt-BR'];
+  const fallback = loc === 'en-US' ? ['100% Offline'] : loc === 'es-ES' ? ['100% Sin Conexión'] : ['100% Local'];
+  return table[categoryId] || fallback;
+}
 
 function pickText(obj, field) {
   const loc = getLocale();
@@ -76,7 +117,7 @@ export function renderModuleHub(container, categoryId, onNavigate) {
   const catName = t(`nav.${categoryId}`) || cat.name;
   const heroTitle = pickText(cat, 'heroTitle') || catName;
   const heroDesc = pickText(cat, 'heroDesc') || '';
-  const specs = MODULE_BADGES[categoryId] || ['100% Offline'];
+  const specs = getModuleBadges(categoryId);
 
   // Group tools if any tool defines a group
   const hasGroups = tools.some((tl) => Boolean(tl.group));
@@ -217,7 +258,7 @@ export function renderToolPageShell(container, categoryId, toolSlug, onNavigate)
 
   container.innerHTML = `
     <div class="tool-page-view" data-module="${escapeHtml(categoryId)}">
-      <nav class="tool-breadcrumb" aria-label="Breadcrumb">
+      <nav class="tool-breadcrumb" aria-label="${escapeHtml(t('hub.breadcrumbAria'))}">
         <a href="#/home" class="crumb-link" data-nav="home">${escapeHtml(ui.home)}</a>
         <span class="crumb-sep" aria-hidden="true">/</span>
         <a href="#/${escapeHtml(categoryId)}" class="crumb-link" data-nav="${escapeHtml(categoryId)}">${escapeHtml(catName)}</a>

@@ -2,6 +2,7 @@
 // Primary sources: TACO 4ª ed. (NEPA/UNICAMP), TBCA (USP/FoRC), USDA FoodData Central.
 // All nutritional values are standardized per 100 g of edible portion.
 // Portion values are computed proportionally from per-100g values using `portionGrams`.
+import { getLocale } from '../core/i18n.js';
 
 export const FOOD_CATEGORIES = [
   { id: 'all', name: 'Todos os alimentos', icon: '🍽️' },
@@ -278,3 +279,353 @@ export const FOOD_DATABASE = [
   f('ot-mel', 'Mel de abelha', 'other', 'In natura', '1 colher de sopa', 20, 309, 0.0, 84.0, 0.0, 0.0, 0.0, { ca: 10, fe: 0.3, mg: 6, p: 4, k: 99, na: 6 }, 'TACO 4ª ed. (NEPA/UNICAMP)', 'BR', { water: 15.8 }),
   f('ot-chocolate-amargo', 'Chocolate meio amargo (70%)', 'other', 'Pronto p/ consumo', '2 quadradinhos', 25, 475, 4.9, 62.4, 4.9, 29.9, 17.5, { ca: 35, fe: 3.1, mg: 102, p: 158, k: 416, na: 10 }, 'TACO 4ª ed. (NEPA/UNICAMP)', 'BR', { water: 1.4 })
 ];
+
+// ============================================================================
+// TRILINGUAL LOCALIZATION MAPS (pt-BR | en-US | es-ES)
+// ============================================================================
+
+const CATEGORY_I18N = {
+  all: { 'en-US': 'All foods', 'es-ES': 'Todos los alimentos' },
+  fruits: { 'en-US': 'Fruits', 'es-ES': 'Frutas' },
+  greens: { 'en-US': 'Leafy greens', 'es-ES': 'Verduras y hortalizas' },
+  vegetables: { 'en-US': 'Vegetables & tubers', 'es-ES': 'Legumbres y tubérculos' },
+  grains: { 'en-US': 'Cereals & grains', 'es-ES': 'Cereales y granos' },
+  bakery: { 'en-US': 'Pasta & breads', 'es-ES': 'Pastas y panes' },
+  dairy: { 'en-US': 'Dairy products', 'es-ES': 'Lácteos y derivados' },
+  eggs: { 'en-US': 'Eggs', 'es-ES': 'Huevos' },
+  beef: { 'en-US': 'Beef cuts', 'es-ES': 'Carnes de vacuno' },
+  pork: { 'en-US': 'Pork cuts', 'es-ES': 'Carnes de cerdo' },
+  chicken: { 'en-US': 'Chicken cuts', 'es-ES': 'Carnes de pollo' },
+  poultry: { 'en-US': 'Other poultry', 'es-ES': 'Otras aves' },
+  seafood: { 'en-US': 'Fish & seafood', 'es-ES': 'Pescados y mariscos' },
+  nuts: { 'en-US': 'Nuts & seeds', 'es-ES': 'Frutos secos y semillas' },
+  oils: { 'en-US': 'Oils & fats', 'es-ES': 'Aceites y grasas' },
+  beverages: { 'en-US': 'Beverages', 'es-ES': 'Bebidas' },
+  other: { 'en-US': 'Other foods & items', 'es-ES': 'Otros alimentos y preparaciones' }
+};
+
+const REFERENCE_I18N = {
+  TACO: {
+    'en-US': {
+      name: 'TACO — Brazilian Food Composition Table (4th revised and expanded edition)',
+      institution: 'NEPA / UNICAMP — Campinas, SP, Brazil (2011)'
+    },
+    'es-ES': {
+      name: 'TACO — Tabla Brasileña de Composición de Alimentos (4.ª edición revisada y ampliada)',
+      institution: 'NEPA / UNICAMP — Campinas, SP, Brasil (2011)'
+    }
+  },
+  TBCA: {
+    'en-US': {
+      name: 'TBCA — Brazilian Food Composition Table (Version 7.2)',
+      institution: 'University of São Paulo (USP) / Food Research Center (FoRC) — Brazil'
+    },
+    'es-ES': {
+      name: 'TBCA — Tabla Brasileña de Composición de Alimentos (Versión 7.2)',
+      institution: 'Universidad de São Paulo (USP) / Food Research Center (FoRC) — Brasil'
+    }
+  },
+  USDA: {
+    'en-US': {
+      name: 'USDA FoodData Central (SR Legacy & Foundation Foods)',
+      institution: 'U.S. Department of Agriculture, Agricultural Research Service — USA'
+    },
+    'es-ES': {
+      name: 'USDA FoodData Central (SR Legacy y Foundation Foods)',
+      institution: 'Departamento de Agricultura de los EE. UU., Servicio de Investigación Agrícola — EE. UU.'
+    }
+  }
+};
+
+const PREP_I18N = {
+  'In natura (crua)': { 'en-US': 'Fresh (raw)', 'es-ES': 'Fresco (crudo)' },
+  'In natura (cru)': { 'en-US': 'Fresh (raw)', 'es-ES': 'Fresco (crudo)' },
+  'In natura': { 'en-US': 'Fresh (raw)', 'es-ES': 'Fresco (crudo)' },
+  'Polpa congelada pura': { 'en-US': 'Pure frozen pulp', 'es-ES': 'Pulpa congelada pura' },
+  'Polpa congelada': { 'en-US': 'Frozen pulp', 'es-ES': 'Pulpa congelada' },
+  'Cozido': { 'en-US': 'Cooked', 'es-ES': 'Cocido' },
+  'Cozida': { 'en-US': 'Cooked', 'es-ES': 'Cocida' },
+  'Cozido (com caldo)': { 'en-US': 'Cooked (with broth)', 'es-ES': 'Cocido (con caldo)' },
+  'Crua': { 'en-US': 'Raw', 'es-ES': 'Cruda' },
+  'Cru': { 'en-US': 'Raw', 'es-ES': 'Crudo' },
+  'Torrada': { 'en-US': 'Toasted', 'es-ES': 'Tostada' },
+  'Torrado': { 'en-US': 'Roasted', 'es-ES': 'Tostado' },
+  'Assado': { 'en-US': 'Baked / Roasted', 'es-ES': 'Asado / Horneado' },
+  'Assada': { 'en-US': 'Roasted', 'es-ES': 'Asada' },
+  'Hidratada': { 'en-US': 'Hydrated', 'es-ES': 'Hidratada' },
+  'Pasteurizado / UHT': { 'en-US': 'Pasteurized / UHT', 'es-ES': 'Pasteurizada / UHT' },
+  'Fresco': { 'en-US': 'Fresh', 'es-ES': 'Fresco' },
+  'Pronto p/ consumo': { 'en-US': 'Ready to eat', 'es-ES': 'Listo para consumir' },
+  'Pronta p/ consumo': { 'en-US': 'Ready to eat', 'es-ES': 'Lista para consumir' },
+  'Curado': { 'en-US': 'Aged / Cured', 'es-ES': 'Curado' },
+  'Cozido (10 min)': { 'en-US': 'Hard-boiled (10 min)', 'es-ES': 'Cocido (10 min)' },
+  'Grelhado': { 'en-US': 'Grilled', 'es-ES': 'A la plancha' },
+  'Grelhada': { 'en-US': 'Grilled', 'es-ES': 'A la plancha' },
+  'Conserva em água': { 'en-US': 'Canned in water', 'es-ES': 'En conserva al natural' },
+  'Cozida/Grelhada': { 'en-US': 'Cooked / Grilled', 'es-ES': 'Cocida / A la plancha' },
+  'Infusão': { 'en-US': 'Brewed infusion', 'es-ES': 'Infusión' }
+};
+
+const PORTION_I18N = {
+  '1 unidade média': { 'en-US': '1 medium unit', 'es-ES': '1 unidad mediana' },
+  '1/2 unidade média': { 'en-US': '1/2 medium unit', 'es-ES': '1/2 unidad mediana' },
+  '1 unidade pequena': { 'en-US': '1 small unit', 'es-ES': '1 unidad pequeña' },
+  '1 fatia média': { 'en-US': '1 medium slice', 'es-ES': '1 rebanada mediana' },
+  '1 cacho pequeno': { 'en-US': '1 small bunch', 'es-ES': '1 racimo pequeño' },
+  '10 unidades médias': { 'en-US': '10 medium units', 'es-ES': '10 unidades medianas' },
+  '10 unidades': { 'en-US': '10 units', 'es-ES': '10 unidades' },
+  '2 colheres de sopa': { 'en-US': '2 tablespoons', 'es-ES': '2 cucharadas soperas' },
+  '3 colheres de sopa': { 'en-US': '3 tablespoons', 'es-ES': '3 cucharadas soperas' },
+  '1 colher de sopa': { 'en-US': '1 tablespoon', 'es-ES': '1 cucharada sopera' },
+  '1 colher de sopa ralado': { 'en-US': '1 tbsp grated', 'es-ES': '1 cucharada rallado' },
+  '1 pedaço médio': { 'en-US': '1 medium piece', 'es-ES': '1 trozo mediano' },
+  '2 pedaços médios': { 'en-US': '2 medium pieces', 'es-ES': '2 trozos medianos' },
+  '1/2 xícara de polpa': { 'en-US': '1/2 cup pulp', 'es-ES': '1/2 taza de pulpa' },
+  '100 g de polpa': { 'en-US': '100 g of pulp', 'es-ES': '100 g de pulpa' },
+  '1/2 xícara': { 'en-US': '1/2 cup', 'es-ES': '1/2 taza' },
+  '5 unidades': { 'en-US': '5 units', 'es-ES': '5 unidades' },
+  '3 bagos': { 'en-US': '3 bulbs', 'es-ES': '3 gajos' },
+  '2 caroços (polpa)': { 'en-US': '2 pits (pulp)', 'es-ES': '2 huesos (pulpa)' },
+  '2 unidades': { 'en-US': '2 units', 'es-ES': '2 unidades' },
+  '3 unidades': { 'en-US': '3 units', 'es-ES': '3 unidades' },
+  '4 folhas médias': { 'en-US': '4 medium leaves', 'es-ES': '4 hojas medianas' },
+  '1 xícara picado': { 'en-US': '1 cup chopped', 'es-ES': '1 taza troceado' },
+  '2 folhas médias': { 'en-US': '2 medium leaves', 'es-ES': '2 hojas medianas' },
+  '1 xícara de folhas': { 'en-US': '1 cup leaves', 'es-ES': '1 taza de hojas' },
+  '1 prato de sobremesa': { 'en-US': '1 small salad plate', 'es-ES': '1 plato de postre' },
+  '2 rodelas médias': { 'en-US': '2 medium slices', 'es-ES': '2 rodajas medianas' },
+  '3 fatias médias': { 'en-US': '3 medium slices', 'es-ES': '3 rodajas medianas' },
+  '1 colher de servir cheia': { 'en-US': '1 heaped serving spoon', 'es-ES': '1 cuchara de servir llena' },
+  '1 concha média': { 'en-US': '1 medium ladle', 'es-ES': '1 cucharón mediano' },
+  '1 concha pequena': { 'en-US': '1 small ladle', 'es-ES': '1 cucharón pequeño' },
+  '1 pegador cheio': { 'en-US': '1 full serving tongs', 'es-ES': '1 ración de pasta' },
+  '2 fatias': { 'en-US': '2 slices', 'es-ES': '2 rebanadas' },
+  '2 fatias médias': { 'en-US': '2 medium slices', 'es-ES': '2 lonchas medianas' },
+  '1 copo americano': { 'en-US': '1 glass (200 mL)', 'es-ES': '1 vaso (200 mL)' },
+  '1 copo médio': { 'en-US': '1 medium glass', 'es-ES': '1 vaso mediano' },
+  '1 pote': { 'en-US': '1 container', 'es-ES': '1 envase' },
+  '1 bife médio': { 'en-US': '1 medium steak', 'es-ES': '1 filete mediano' },
+  '1 medalhão médio': { 'en-US': '1 medium medallion', 'es-ES': '1 medallón mediano' },
+  '1 porção média': { 'en-US': '1 medium serving', 'es-ES': '1 ración mediana' },
+  '1 filé médio': { 'en-US': '1 medium fillet', 'es-ES': '1 filete mediano' },
+  '1 posta média': { 'en-US': '1 medium fillet', 'es-ES': '1 lomo mediano' },
+  '2 unidades médias': { 'en-US': '2 medium units', 'es-ES': '2 unidades medianas' },
+  '1/2 lata escorrida': { 'en-US': '1/2 drained can', 'es-ES': '1/2 lata escurrida' },
+  '1 ponta de faca / colher chá': { 'en-US': '1 teaspoon / pat', 'es-ES': '1 cucharadita' },
+  '1 xícara pequena': { 'en-US': '1 small cup', 'es-ES': '1 taza pequeña' },
+  '2 quadradinhos': { 'en-US': '2 squares', 'es-ES': '2 onzas' }
+};
+
+const SOURCE_I18N = {
+  'TACO 4ª ed. (NEPA/UNICAMP)': {
+    'en-US': 'TACO 4th ed. (NEPA/UNICAMP)',
+    'es-ES': 'TACO 4.ª ed. (NEPA/UNICAMP)'
+  },
+  'TBCA (USP) / USDA': {
+    'en-US': 'TBCA (USP) / USDA',
+    'es-ES': 'TBCA (USP) / USDA'
+  },
+  'TBCA (USP)': {
+    'en-US': 'TBCA (USP)',
+    'es-ES': 'TBCA (USP)'
+  },
+  'USDA FoodData Central': {
+    'en-US': 'USDA FoodData Central',
+    'es-ES': 'USDA FoodData Central'
+  }
+};
+
+const FOOD_NAME_I18N = {
+  // Fruits (52)
+  'fr-banana-prata': { 'en-US': 'Silver banana (Prata)', 'es-ES': 'Plátano plata' },
+  'fr-banana-nanica': { 'en-US': 'Cavendish banana (Nanica)', 'es-ES': 'Plátano cavendish' },
+  'fr-maca-fuji': { 'en-US': 'Fuji apple with skin', 'es-ES': 'Manzana Fuji con piel' },
+  'fr-laranja-pera': { 'en-US': 'Pera orange', 'es-ES': 'Naranja pera' },
+  'fr-limao-tahiti': { 'en-US': 'Tahiti lime', 'es-ES': 'Lima Tahití' },
+  'fr-mamao-papaia': { 'en-US': 'Papaya (Solo)', 'es-ES': 'Papaya común' },
+  'fr-mamao-formosa': { 'en-US': 'Formosa papaya', 'es-ES': 'Papaya formosa' },
+  'fr-melancia': { 'en-US': 'Watermelon', 'es-ES': 'Sandía' },
+  'fr-melao': { 'en-US': 'Yellow melon', 'es-ES': 'Melón amarillo' },
+  'fr-abacaxi': { 'en-US': 'Pérola pineapple', 'es-ES': 'Piña perla' },
+  'fr-manga-palmer': { 'en-US': 'Palmer mango', 'es-ES': 'Mango Palmer' },
+  'fr-uva-italia': { 'en-US': 'Italia white grape', 'es-ES': 'Uva Italia' },
+  'fr-morango': { 'en-US': 'Strawberry', 'es-ES': 'Fresa' },
+  'fr-pera-williams': { 'en-US': 'Williams pear', 'es-ES': 'Pera Williams' },
+  'fr-abacate': { 'en-US': 'Avocado', 'es-ES': 'Aguacate' },
+  'fr-kiwi': { 'en-US': 'Kiwi', 'es-ES': 'Kiwi' },
+  'fr-goiaba-vermelha': { 'en-US': 'Red guava with skin', 'es-ES': 'Guayaba roja con piel' },
+  'fr-maracuja': { 'en-US': 'Passion fruit (pulp)', 'es-ES': 'Maracuyá (pulpa)' },
+  'fr-acerola': { 'en-US': 'Acerola cherry', 'es-ES': 'Acerola' },
+  'fr-caju': { 'en-US': 'Cashew apple', 'es-ES': 'Anacardo (fruto)' },
+  'fr-coco-polpa': { 'en-US': 'Coconut (meat)', 'es-ES': 'Coco (pulpa)' },
+  'fr-pitaya': { 'en-US': 'Dragon fruit (Pitaya)', 'es-ES': 'Pitahaya (fruta del dragón)' },
+  'fr-ameixa-fresca': { 'en-US': 'Fresh plum', 'es-ES': 'Ciruela fresca' },
+  'fr-pessego': { 'en-US': 'Peach', 'es-ES': 'Melocotón' },
+  'fr-caqui': { 'en-US': 'Chocolate persimmon', 'es-ES': 'Caqui chocolate' },
+  'fr-jabuticaba': { 'en-US': 'Jabuticaba', 'es-ES': 'Jabuticaba' },
+  'fr-graviola': { 'en-US': 'Soursop (pulp)', 'es-ES': 'Guanábana (pulpa)' },
+  'fr-cupuacu': { 'en-US': 'Cupuaçu (pulp)', 'es-ES': 'Copoazú (pulpa)' },
+  'fr-acai-polpa': { 'en-US': 'Açaí (unsweetened pulp)', 'es-ES': 'Açaí (pulpa sin azúcar)' },
+  'fr-tangerina-ponka': { 'en-US': 'Ponkan tangerine', 'es-ES': 'Mandarina ponkan' },
+  'fr-figo': { 'en-US': 'Fresh fig', 'es-ES': 'Higo fresco' },
+  'fr-amora': { 'en-US': 'Blackberry', 'es-ES': 'Mora negra' },
+  'fr-mirtilo': { 'en-US': 'Blueberry', 'es-ES': 'Arándano azul' },
+  'fr-framboesa': { 'en-US': 'Raspberry', 'es-ES': 'Frambuesa' },
+  'fr-cereja': { 'en-US': 'Fresh cherry', 'es-ES': 'Cereza fresca' },
+  'fr-carambola': { 'en-US': 'Starfruit (Carambola)', 'es-ES': 'Carambola' },
+  'fr-roma': { 'en-US': 'Pomegranate', 'es-ES': 'Granada' },
+  'fr-lichia': { 'en-US': 'Lychee', 'es-ES': 'Lichi' },
+  'fr-pinha': { 'en-US': 'Sugar apple (Sweetsop)', 'es-ES': 'Anón (chirimoya dulce)' },
+  'fr-atemoia': { 'en-US': 'Atemoya', 'es-ES': 'Atemoya' },
+  'fr-jaca': { 'en-US': 'Jackfruit', 'es-ES': 'Yaca' },
+  'fr-siriguela': { 'en-US': 'Red mombin (Siriguela)', 'es-ES': 'Jocote (ciruela tropical)' },
+  'fr-caja': { 'en-US': 'Yellow mombin (Cajá pulp)', 'es-ES': 'Jobo (pulpa de cajá)' },
+  'fr-umbu': { 'en-US': 'Umbu fruit', 'es-ES': 'Umbu' },
+  'fr-pequi': { 'en-US': 'Pequi (pulp)', 'es-ES': 'Pequi (pulpa)' },
+  'fr-tamarindo': { 'en-US': 'Tamarind (pulp)', 'es-ES': 'Tamarindo (pulpa)' },
+  'fr-damasco': { 'en-US': 'Fresh apricot', 'es-ES': 'Albaricoque fresco' },
+  'fr-nectarina': { 'en-US': 'Nectarine', 'es-ES': 'Nectarina' },
+  'fr-nespera': { 'en-US': 'Loquat', 'es-ES': 'Níspero' },
+  'fr-pitanga': { 'en-US': 'Surinam cherry (Pitanga)', 'es-ES': 'Pitanga (cereza de Cayena)' },
+  'fr-jambo': { 'en-US': 'Malay rose apple (Jambo)', 'es-ES': 'Pomarrosa roja' },
+  'fr-tamarillo': { 'en-US': 'Tree tomato (Tamarillo)', 'es-ES': 'Tomate de árbol (Tamarillo)' },
+
+  // Greens (5)
+  'gr-alface-crespa': { 'en-US': 'Green leaf lettuce', 'es-ES': 'Lechuga rizada' },
+  'gr-brocolis-cozido': { 'en-US': 'Broccoli', 'es-ES': 'Brócoli' },
+  'gr-couve-manteiga': { 'en-US': 'Collard greens', 'es-ES': 'Berza (col gallega)' },
+  'gr-espinafre': { 'en-US': 'New Zealand spinach', 'es-ES': 'Espinaca de Nueva Zelanda' },
+  'gr-rucula': { 'en-US': 'Arugula (Rocket)', 'es-ES': 'Rúcula' },
+
+  // Vegetables & Tubers (11)
+  'vg-batata-inglesa': { 'en-US': 'White potato', 'es-ES': 'Patata blanca' },
+  'vg-batata-doce': { 'en-US': 'Sweet potato', 'es-ES': 'Batata (boniato)' },
+  'vg-mandioca-cozida': { 'en-US': 'Cassava (Yuca)', 'es-ES': 'Yuca (mandioca)' },
+  'vg-inhame-cozido': { 'en-US': 'Yam (Taro)', 'es-ES': 'Ñame' },
+  'vg-tomate': { 'en-US': 'Tomato with seeds', 'es-ES': 'Tomate con semillas' },
+  'vg-cenoura-crua': { 'en-US': 'Carrot', 'es-ES': 'Zanahoria' },
+  'vg-pepino': { 'en-US': 'Cucumber', 'es-ES': 'Pepino' },
+  'vg-cebola': { 'en-US': 'Onion', 'es-ES': 'Cebolla' },
+  'vg-beterraba-cozida': { 'en-US': 'Beetroot', 'es-ES': 'Remolacha' },
+  'vg-abobora-cabotia': { 'en-US': 'Kabocha squash', 'es-ES': 'Calabaza kabocha' },
+  'vg-milho-verde': { 'en-US': 'Sweet corn', 'es-ES': 'Maíz dulce' },
+
+  // Grains (8)
+  'gn-arroz-branco': { 'en-US': 'White rice (Type 1)', 'es-ES': 'Arroz blanco tipo 1' },
+  'gn-arroz-integral': { 'en-US': 'Brown rice', 'es-ES': 'Arroz integral' },
+  'gn-feijao-carioca': { 'en-US': 'Pinto beans (Carioca)', 'es-ES': 'Alubias pintas (carioca)' },
+  'gn-feijao-preto': { 'en-US': 'Black beans', 'es-ES': 'Alubias negras' },
+  'gn-lentilha': { 'en-US': 'Lentils', 'es-ES': 'Lentejas' },
+  'gn-grao-de-bico': { 'en-US': 'Chickpeas', 'es-ES': 'Garbanzos' },
+  'gn-aveia-flocos': { 'en-US': 'Rolled oats', 'es-ES': 'Copos de avena' },
+  'gn-farinha-mandioca': { 'en-US': 'Toasted cassava flour', 'es-ES': 'Harina de yuca tostada' },
+
+  // Bakery (4)
+  'bk-macarrao-cozido': { 'en-US': 'Wheat pasta', 'es-ES': 'Pasta de trigo' },
+  'bk-pao-frances': { 'en-US': 'French bakery roll', 'es-ES': 'Panecillo blanco de panadería' },
+  'bk-pao-integral': { 'en-US': 'Whole wheat sliced bread', 'es-ES': 'Pan de molde integral' },
+  'bk-tapioca': { 'en-US': 'Hydrated tapioca starch', 'es-ES': 'Harina de tapioca hidratada' },
+
+  // Dairy (6)
+  'dy-leite-integral': { 'en-US': 'Whole cow milk', 'es-ES': 'Leche entera de vaca' },
+  'dy-leite-desnatado': { 'en-US': 'Skim cow milk', 'es-ES': 'Leche desnatada de vaca' },
+  'dy-queijo-minas': { 'en-US': 'Minas fresh cheese', 'es-ES': 'Queso fresco Minas' },
+  'dy-queijo-mucarela': { 'en-US': 'Mozzarella cheese', 'es-ES': 'Queso mozzarella' },
+  'dy-queijo-parmesao': { 'en-US': 'Parmesan cheese', 'es-ES': 'Queso parmesano' },
+  'dy-iogurte-natural': { 'en-US': 'Plain whole-milk yogurt', 'es-ES': 'Yogur natural entero' },
+
+  // Eggs (2)
+  'eg-ovo-cozido': { 'en-US': 'Whole chicken egg', 'es-ES': 'Huevo entero de gallina' },
+  'eg-ovo-cru': { 'en-US': 'Whole chicken egg', 'es-ES': 'Huevo entero de gallina' },
+
+  // Beef (11)
+  'bf-patinho-grelhado': { 'en-US': 'Lean knuckle beef steak', 'es-ES': 'Babilla de vacuno sin grasa' },
+  'bf-alcatra-grelhada': { 'en-US': 'Lean top sirloin beef', 'es-ES': 'Cadera de vacuno sin grasa' },
+  'bf-picanha-grelhada': { 'en-US': 'Top sirloin cap (Picanha) with fat', 'es-ES': 'Picaña de vacuno con grasa' },
+  'bf-contrafile-grelhado': { 'en-US': 'Lean strip loin beef', 'es-ES': 'Lomo bajo de vacuno sin grasa' },
+  'bf-file-mignon-grelhado': { 'en-US': 'Lean beef tenderloin', 'es-ES': 'Solomillo de vacuno sin grasa' },
+  'bf-maminha-grelhada': { 'en-US': 'Beef tri-tip', 'es-ES': 'Vacio / Rabillo de cadera de vacuno' },
+  'bf-fraldinha-cozida': { 'en-US': 'Beef flank steak with fat', 'es-ES': 'Falda de vacuno con grasa' },
+  'bf-coxao-mole-cozido': { 'en-US': 'Lean top round beef', 'es-ES': 'Tapa de vacuno sin grasa' },
+  'bf-acem-cozido': { 'en-US': 'Ground beef chuck', 'es-ES': 'Aguja de vacuno picada' },
+  'bf-musculo-cozido': { 'en-US': 'Lean beef shank', 'es-ES': 'Morcillo de vacuno sin grasa' },
+  'bf-costela-assada': { 'en-US': 'Beef ribs', 'es-ES': 'Costilla de vacuno' },
+
+  // Pork (4)
+  'pk-lombo-assado': { 'en-US': 'Pork loin', 'es-ES': 'Lomo de cerdo' },
+  'pk-pernil-assado': { 'en-US': 'Pork leg roast', 'es-ES': 'Pierna de cerdo' },
+  'pk-costela-assada': { 'en-US': 'Pork ribs', 'es-ES': 'Costillas de cerdo' },
+  'pk-bisteca-grelhada': { 'en-US': 'Pork chop', 'es-ES': 'Chuleta de cerdo' },
+
+  // Chicken & Poultry (7)
+  'ch-peito-grelhado': { 'en-US': 'Skinless chicken breast', 'es-ES': 'Pechuga de pollo sin piel' },
+  'ch-peito-cru': { 'en-US': 'Skinless chicken breast', 'es-ES': 'Pechuga de pollo sin piel' },
+  'ch-coxa-assada': { 'en-US': 'Skinless chicken drumstick', 'es-ES': 'Muslo de pollo sin piel' },
+  'ch-sobrecoxa-assada': { 'en-US': 'Skinless chicken thigh', 'es-ES': 'Contramuslo de pollo sin piel' },
+  'ch-asa-assada': { 'en-US': 'Chicken wing with skin', 'es-ES': 'Alita de pollo con piel' },
+  'ch-coracao-grelhado': { 'en-US': 'Chicken heart', 'es-ES': 'Corazón de pollo' },
+  'pl-peru-assado': { 'en-US': 'Skinless turkey breast', 'es-ES': 'Pechuga de pavo sin piel' },
+
+  // Seafood (7)
+  'sf-tilapia-grelhada': { 'en-US': 'Tilapia fillet', 'es-ES': 'Filete de tilapia' },
+  'sf-salmao-grelhado': { 'en-US': 'Skinless salmon', 'es-ES': 'Salmón sin piel' },
+  'sf-sardinha-assada': { 'en-US': 'Sardine', 'es-ES': 'Sardina' },
+  'sf-atum-agua': { 'en-US': 'Solid tuna in water (drained)', 'es-ES': 'Atún al natural (escurrido)' },
+  'sf-merluza-assada': { 'en-US': 'Hake fillet', 'es-ES': 'Filete de merluza' },
+  'sf-pescada-grelhada': { 'en-US': 'White whiting fish', 'es-ES': 'Pescadilla blanca' },
+  'sf-camarao-cozido': { 'en-US': 'Pink shrimp', 'es-ES': 'Gamba rosada' },
+
+  // Nuts (3)
+  'nt-castanha-para': { 'en-US': 'Brazil nut', 'es-ES': 'Nuez de Brasil' },
+  'nt-amendoim-torrado': { 'en-US': 'Unsalted roasted peanuts', 'es-ES': 'Cacahuetes tostados sin sal' },
+  'nt-amendoas': { 'en-US': 'Roasted almonds', 'es-ES': 'Almendras tostadas' },
+
+  // Oils (2)
+  'ol-azeite-oliva': { 'en-US': 'Extra virgin olive oil', 'es-ES': 'Aceite de oliva virgen extra' },
+  'ol-manteiga': { 'en-US': 'Salted butter', 'es-ES': 'Mantequilla con sal' },
+
+  // Beverages & Other (4)
+  'bv-cafe-infusao': { 'en-US': 'Black coffee (10% brew, unsweetened)', 'es-ES': 'Café (infusión 10% sin azúcar)' },
+  'bv-agua-coco': { 'en-US': 'Green coconut water', 'es-ES': 'Agua de coco verde' },
+  'ot-mel': { 'en-US': 'Honey', 'es-ES': 'Miel de abeja' },
+  'ot-chocolate-amargo': { 'en-US': 'Dark chocolate (70% cocoa)', 'es-ES': 'Chocolate negro (70% cacao)' }
+};
+
+export function getFoodCategoryName(cat, locale = null) {
+  const loc = locale || getLocale();
+  const id = typeof cat === 'string' ? cat : cat?.id;
+  if (loc !== 'pt-BR' && id && CATEGORY_I18N[id]?.[loc]) {
+    return CATEGORY_I18N[id][loc];
+  }
+  if (typeof cat === 'object' && cat?.name) return cat.name;
+  const found = FOOD_CATEGORIES.find((c) => c.id === id);
+  return found ? found.name : String(id || '');
+}
+
+export function getFoodDisplay(item, locale = null) {
+  if (!item) return { name: '', prep: '', portionLabel: '', source: '' };
+  const loc = locale || getLocale();
+  if (loc === 'pt-BR') {
+    return {
+      name: item.name,
+      prep: item.prep,
+      portionLabel: item.portionLabel,
+      source: item.source
+    };
+  }
+  return {
+    name: FOOD_NAME_I18N[item.id]?.[loc] || item.name,
+    prep: PREP_I18N[item.prep]?.[loc] || item.prep,
+    portionLabel: PORTION_I18N[item.portionLabel]?.[loc] || item.portionLabel,
+    source: SOURCE_I18N[item.source]?.[loc] || item.source
+  };
+}
+
+export function getFoodReferenceDisplay(ref, locale = null) {
+  if (!ref) return { name: '', institution: '' };
+  const loc = locale || getLocale();
+  if (loc !== 'pt-BR' && REFERENCE_I18N[ref.id]?.[loc]) {
+    return REFERENCE_I18N[ref.id][loc];
+  }
+  return { name: ref.name, institution: ref.institution };
+}

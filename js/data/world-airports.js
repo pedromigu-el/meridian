@@ -1,6 +1,8 @@
 // MERIDIAN World — Base Local de Aeroportos Internacionais (1 aeroporto principal por cidade)
 // Coordenadas reais dos aeródromos; códigos IATA (3 letras) e ICAO (4 letras).
 // Fonte: Dados públicos de referência aeroportuária (OurAirports / ICAO / ANAC / FAA — Public Domain).
+import { getLocale, L } from '../core/i18n.js';
+import { getCountryDisplayName, getCityDisplayName } from './world-timezones.js';
 
 export const AIRPORTS_METADATA = {
   source: 'OurAirports / ICAO / ANAC / FAA (Referência Pública)',
@@ -8,6 +10,55 @@ export const AIRPORTS_METADATA = {
   reviewedAt: '2026-12-08',
   policy: 'Regra de diversidade geográfica: 1 aeroporto comercial principal por cidade na seleção primária.'
 };
+
+export function getAirportsMetadata(locale = getLocale()) {
+  return {
+    source: L(
+      'OurAirports / ICAO / ANAC / FAA (Referência Pública)',
+      'OurAirports / ICAO / ANAC / FAA (Public Reference)',
+      'OurAirports / OACI / ANAC / FAA (Referencia Pública)',
+      locale
+    ),
+    license: L('Domínio Público (CC0)', 'Public Domain (CC0)', 'Dominio Público (CC0)', locale),
+    reviewedAt: AIRPORTS_METADATA.reviewedAt,
+    policy: L(
+      'Regra de diversidade geográfica: 1 aeroporto comercial principal por cidade na seleção primária.',
+      'Geographic diversity rule: 1 primary commercial airport per city in the main selection.',
+      'Regla de diversidad geográfica: 1 aeropuerto comercial principal por ciudad en la selección primaria.',
+      locale
+    )
+  };
+}
+
+export function getAirportClassification(cls, locale = getLocale()) {
+  if (String(cls).toLowerCase() === 'internacional') {
+    return L('Internacional', 'International', 'Internacional', locale);
+  }
+  return cls || '';
+}
+
+export function getAirportPopularDisplay(ap, locale = getLocale()) {
+  if (!ap) return '';
+  return getCityDisplayName(ap.popularName, locale);
+}
+
+export function getAirportSearchText(ap) {
+  if (!ap) return '';
+  return [
+    ap.iata,
+    ap.icao,
+    ap.officialName,
+    ap.popularName,
+    getAirportPopularDisplay(ap, 'en-US'),
+    getAirportPopularDisplay(ap, 'es-ES'),
+    ap.city,
+    getCityDisplayName(ap.city, 'en-US'),
+    getCityDisplayName(ap.city, 'es-ES'),
+    ap.country,
+    getCountryDisplayName(ap.country, 'en-US'),
+    getCountryDisplayName(ap.country, 'es-ES')
+  ].filter(Boolean).join(' ');
+}
 
 export const WORLD_AIRPORTS = [
   // Brasil (7 principais cidades — múltiplos fusos: BRT, AMT, ACT)

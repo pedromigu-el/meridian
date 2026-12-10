@@ -2,13 +2,14 @@
 
 import { escapeHtml, formatNumber as fmtNum } from '../../core/utils.js';
 import { storage } from '../../core/storage.js';
+import { L, getCurrencySymbol } from '../../core/i18n.js';
 const addHistory = (id) => storage.addHistory?.(id);
 const isFavorite = (id) => Boolean(storage.isFavorite?.(id));
 const toggleFavorite = (id) => Boolean(storage.toggleFavorite?.(id));
 import {
   calcDiscount, calcIncrease, calcDiscountBetween, calcSuccessiveDiscounts, compareOffers,
-  CULINARY_INGREDIENTS, convertCulinary, convertOvenTemp, scaleRecipe,
-  FUEL_TYPES, calcTrip,
+  CULINARY_INGREDIENTS, getCulinaryIngredientDisplay, convertCulinary, convertOvenTemp, scaleRecipe,
+  FUEL_TYPES, getFuelTypeName, calcTrip,
   calcExactAge, calcDateDiffComplete, shiftDateComplete, isLeapYear,
   secureRandomIndex, drawWinners, drawNumberRange, formTeams
 } from './calc.js';
@@ -22,16 +23,40 @@ const AUTO_PALETTE = [
 
 function favButton(toolId) {
   const active = isFavorite(toolId);
-  return `<button type="button" class="btn btn-ghost btn-sm fav-toggle-btn" data-tool="${toolId}" title="Favoritar">${active ? '★ Favorito' : '☆ Favoritar'}</button>`;
+  const titleTxt = L('Favoritar', 'Favorite', 'Añadir a favoritos');
+  const activeTxt = `★ ${L('Favorito', 'Favorite', 'Favorito')}`;
+  const inactiveTxt = `☆ ${L('Favoritar', 'Favorite', 'Favorito')}`;
+  return `<button type="button" class="btn btn-ghost btn-sm fav-toggle-btn" data-tool="${toolId}" title="${escapeHtml(titleTxt)}">${active ? escapeHtml(activeTxt) : escapeHtml(inactiveTxt)}</button>`;
+}
+
+function formatCulinaryUnit(unitCode) {
+  const map = {
+    cup: L('xícara(s)', 'cup(s)', 'taza(s)'),
+    tbsp: L('colher(es) de sopa', 'tbsp', 'cucharada(s)'),
+    tsp: L('colher(es) de chá', 'tsp', 'cucharadita(s)'),
+    ml: 'mL',
+    l: 'L',
+    g: 'g',
+    kg: 'kg',
+    mg: 'mg'
+  };
+  return map[unitCode] || unitCode;
+}
+
+function formatOfferUnit(unitCode) {
+  if (unitCode === 'ml') return 'mL';
+  if (unitCode === 'l') return 'L';
+  if (unitCode === 'un') return L('un', 'unit', 'ud.');
+  return unitCode;
 }
 
 export function renderEverydayModule(container, initialSub = 'discounts', opts = {}) {
   const tabs = [
-    { id: 'discounts', label: '🏷️ Descontos' },
-    { id: 'culinary', label: '🍳 Culinária' },
-    { id: 'travel', label: '🚗 Viagens' },
-    { id: 'dates', label: '📅 Datas & Idade' },
-    { id: 'roulette', label: '🎡 Roleta & Sorteio' }
+    { id: 'discounts', label: `🏷️ ${L('Descontos', 'Discounts', 'Descuentos')}` },
+    { id: 'culinary', label: `🍳 ${L('Culinária', 'Culinary', 'Cocina')}` },
+    { id: 'travel', label: `🚗 ${L('Viagens', 'Travel', 'Viajes')}` },
+    { id: 'dates', label: `📅 ${L('Datas & Idade', 'Dates & Age', 'Fechas y Edad')}` },
+    { id: 'roulette', label: `🎡 ${L('Roleta & Sorteio', 'Wheel & Draw', 'Ruleta y Sorteo')}` }
   ];
   let activeTab = tabs.some((t) => t.id === initialSub) ? initialSub : 'discounts';
   const standalone = Boolean(opts.standalone);
@@ -40,12 +65,16 @@ export function renderEverydayModule(container, initialSub = 'discounts', opts =
     ${standalone ? '' : `
     <div class="module-header">
       <div>
-        <h1 class="page-title">Ferramentas Cotidianas</h1>
-        <p class="page-subtitle">Descontos e ofertas, conversor culinário, viagens, datas e roleta personalizável — 100% offline.</p>
+        <h1 class="page-title">${escapeHtml(L('Ferramentas Cotidianas', 'Everyday Tools', 'Herramientas Cotidianas'))}</h1>
+        <p class="page-subtitle">${escapeHtml(L(
+          'Descontos e ofertas, conversor culinário, viagens, datas e roleta personalizável — 100% offline.',
+          'Discounts & deals, culinary converter, travel costs, dates & age, and customizable wheel — 100% offline.',
+          'Descuentos y ofertas, conversor culinario, viajes, fechas y ruleta personalizable — 100% sin conexión.'
+        ))}</p>
       </div>
     </div>
     <div class="tabs" id="everyday-tabs">
-      ${tabs.map((t) => `<button type="button" class="tab-btn ${t.id === activeTab ? 'active' : ''}" data-tab="${t.id}">${t.label}</button>`).join('')}
+      ${tabs.map((tb) => `<button type="button" class="tab-btn ${tb.id === activeTab ? 'active' : ''}" data-tab="${tb.id}">${escapeHtml(tb.label)}</button>`).join('')}
     </div>`}
     <div id="everyday-panel"></div>
   `;
@@ -77,7 +106,9 @@ export function renderEverydayModule(container, initialSub = 'discounts', opts =
     panel.querySelectorAll('.fav-toggle-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const nowFav = toggleFavorite(btn.dataset.tool);
-        btn.textContent = nowFav ? '★ Favorito' : '☆ Favoritar';
+        btn.textContent = nowFav
+          ? `★ ${L('Favorito', 'Favorite', 'Favorito')}`
+          : `☆ ${L('Favoritar', 'Favorite', 'Favorito')}`;
         window.dispatchEvent(new CustomEvent('meridian:favchange'));
       });
     });
@@ -95,42 +126,49 @@ export function renderEverydayModule(container, initialSub = 'discounts', opts =
 // 1.1 DESCONTOS & COMPARADOR DE OFERTAS
 // ============================================================================
 function mountDiscounts(el) {
+  const cur = getCurrencySymbol();
+  const prodPrefix = L('Produto', 'Product', 'Producto');
+
   el.innerHTML = `
     <div class="panel" style="margin-bottom:16px;">
       <div class="panel-header" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-        <h2 class="panel-title">Calculadora de Descontos e Aumentos</h2>
+        <h2 class="panel-title">${escapeHtml(L('Calculadora de Descontos e Aumentos', 'Discount & Markup Calculator', 'Calculadora de Descuentos y Aumentos'))}</h2>
         ${favButton('ev-discounts')}
       </div>
       <div class="form-grid" style="margin-top:12px;">
         <div class="form-group">
-          <label class="form-label" for="disc-mode">Modo de cálculo</label>
+          <label class="form-label" for="disc-mode">${escapeHtml(L('Modo de cálculo', 'Calculation mode', 'Modo de cálculo'))}</label>
           <select id="disc-mode" class="form-select">
-            <option value="discount">Desconto em % (Preço final e economia)</option>
-            <option value="increase">Aumento percentual (%)</option>
-            <option value="between">Descobrir % entre dois preços</option>
-            <option value="successive">Descontos sucessivos (ex.: 10% + 5%)</option>
+            <option value="discount">${escapeHtml(L('Desconto em % (Preço final e economia)', 'Percentage discount (Final price & savings)', 'Descuento en % (Precio final y ahorro)'))}</option>
+            <option value="increase">${escapeHtml(L('Aumento percentual (%)', 'Percentage increase (%)', 'Aumento porcentual (%)'))}</option>
+            <option value="between">${escapeHtml(L('Descobrir % entre dois preços', 'Find % between two prices', 'Calcular % entre dos precios'))}</option>
+            <option value="successive">${escapeHtml(L('Descontos sucessivos (ex.: 10% + 5%)', 'Successive discounts (e.g., 10% + 5%)', 'Descuentos sucesivos (p. ej., 10% + 5%)'))}</option>
           </select>
         </div>
         <div class="form-group">
-          <label class="form-label" for="disc-price">Preço original (R$)</label>
+          <label class="form-label" for="disc-price">${escapeHtml(L('Preço original', 'Original price', 'Precio original'))} (${escapeHtml(cur)})</label>
           <input type="number" id="disc-price" class="form-input" value="150" step="0.01" min="0.01">
         </div>
         <div class="form-group" id="disc-val-wrap">
-          <label class="form-label" for="disc-val" id="disc-val-label">Desconto (%)</label>
-          <input type="text" id="disc-val" class="form-input" value="15" placeholder="Ex.: 15 ou 10, 5">
+          <label class="form-label" for="disc-val" id="disc-val-label">${escapeHtml(L('Desconto (%)', 'Discount (%)', 'Descuento (%)'))}</label>
+          <input type="text" id="disc-val" class="form-input" value="15" placeholder="${escapeHtml(L('Ex.: 15 ou 10, 5', 'e.g., 15 or 10, 5', 'Ej.: 15 o 10, 5'))}">
         </div>
       </div>
-      <button type="button" id="disc-calc-btn" class="btn btn-primary" style="margin-top:12px;">Calcular</button>
+      <button type="button" id="disc-calc-btn" class="btn btn-primary" style="margin-top:12px;">${escapeHtml(L('Calcular', 'Calculate', 'Calcular'))}</button>
       <div id="disc-result" style="margin-top:14px;"></div>
     </div>
 
     <div class="panel">
-      <h2 class="panel-title">Comparador de Ofertas (Melhor Custo-Benefício)</h2>
-      <p class="text-muted text-sm" style="margin:6px 0 12px;">Compare 2 ou mais produtos por peso, volume ou unidade para descobrir o menor preço real.</p>
+      <h2 class="panel-title">${escapeHtml(L('Comparador de Ofertas (Melhor Custo-Benefício)', 'Deal Comparator (Best Value)', 'Comparador de Ofertas (Mejor Relación Calidad-Precio)'))}</h2>
+      <p class="text-muted text-sm" style="margin:6px 0 12px;">${escapeHtml(L(
+        'Compare 2 ou mais produtos por peso, volume ou unidade para descobrir o menor preço real.',
+        'Compare 2 or more products by weight, volume, or unit to find the lowest real price.',
+        'Compare 2 o más productos por peso, volumen o unidad para descubrir el menor precio real.'
+      ))}</p>
       <div id="offers-list" style="display:flex;flex-direction:column;gap:10px;"></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
-        <button type="button" id="offer-add-btn" class="btn btn-secondary btn-sm">+ Adicionar oferta</button>
-        <button type="button" id="offer-compare-btn" class="btn btn-primary btn-sm">Comparar ofertas</button>
+        <button type="button" id="offer-add-btn" class="btn btn-secondary btn-sm">+ ${escapeHtml(L('Adicionar oferta', 'Add offer', 'Añadir oferta'))}</button>
+        <button type="button" id="offer-compare-btn" class="btn btn-primary btn-sm">${escapeHtml(L('Comparar ofertas', 'Compare offers', 'Comparar ofertas'))}</button>
       </div>
       <div id="offer-result" style="margin-top:14px;"></div>
     </div>
@@ -142,10 +180,23 @@ function mountDiscounts(el) {
 
   modeSel.addEventListener('change', () => {
     const m = modeSel.value;
-    if (m === 'discount') { valLabel.textContent = 'Desconto (%)'; valInput.value = '15'; }
-    else if (m === 'increase') { valLabel.textContent = 'Aumento (%)'; valInput.value = '10'; }
-    else if (m === 'between') { valLabel.textContent = 'Preço final (R$)'; valInput.value = '120'; }
-    else { valLabel.textContent = 'Descontos sucessivos (%) separados por vírgula'; valInput.value = '10, 5'; }
+    if (m === 'discount') {
+      valLabel.textContent = L('Desconto (%)', 'Discount (%)', 'Descuento (%)');
+      valInput.value = '15';
+    } else if (m === 'increase') {
+      valLabel.textContent = L('Aumento (%)', 'Increase (%)', 'Aumento (%)');
+      valInput.value = '10';
+    } else if (m === 'between') {
+      valLabel.textContent = `${L('Preço final', 'Final price', 'Precio final')} (${cur})`;
+      valInput.value = '120';
+    } else {
+      valLabel.textContent = L(
+        'Descontos sucessivos (%) separados por vírgula',
+        'Successive discounts (%) separated by commas',
+        'Descuentos sucesivos (%) separados por comas'
+      );
+      valInput.value = '10, 5';
+    }
   });
 
   function runDiscount() {
@@ -155,18 +206,18 @@ function mountDiscounts(el) {
       const m = modeSel.value;
       if (m === 'discount') {
         const r = calcDiscount(price, parseFloat(valInput.value));
-        out.innerHTML = `<div class="result-box"><strong>Preço final:</strong> R$ ${fmtNum(r.finalPrice, 2)} · <strong>Economia:</strong> R$ ${fmtNum(r.saved, 2)} (${fmtNum(r.percent, 2)}%)</div>`;
+        out.innerHTML = `<div class="result-box"><strong>${escapeHtml(L('Preço final:', 'Final price:', 'Precio final:'))}</strong> ${cur} ${fmtNum(r.finalPrice, 2)} · <strong>${escapeHtml(L('Economia:', 'Savings:', 'Ahorro:'))}</strong> ${cur} ${fmtNum(r.saved, 2)} (${fmtNum(r.percent, 2)}%)</div>`;
       } else if (m === 'increase') {
         const r = calcIncrease(price, parseFloat(valInput.value));
-        out.innerHTML = `<div class="result-box"><strong>Preço com aumento:</strong> R$ ${fmtNum(r.finalPrice, 2)} · <strong>Acréscimo:</strong> R$ ${fmtNum(r.added, 2)} (+${fmtNum(r.percent, 2)}%)</div>`;
+        out.innerHTML = `<div class="result-box"><strong>${escapeHtml(L('Preço com aumento:', 'Increased price:', 'Precio con aumento:'))}</strong> ${cur} ${fmtNum(r.finalPrice, 2)} · <strong>${escapeHtml(L('Acréscimo:', 'Increase:', 'Incremento:'))}</strong> ${cur} ${fmtNum(r.added, 2)} (+${fmtNum(r.percent, 2)}%)</div>`;
       } else if (m === 'between') {
         const r = calcDiscountBetween(price, parseFloat(valInput.value));
-        const tag = r.isIncrease ? 'Aumento' : 'Desconto';
-        out.innerHTML = `<div class="result-box"><strong>${tag}:</strong> ${fmtNum(r.percent, 2)}% · <strong>Diferença:</strong> R$ ${fmtNum(r.saved, 2)}</div>`;
+        const tag = r.isIncrease ? L('Aumento', 'Increase', 'Aumento') : L('Desconto', 'Discount', 'Descuento');
+        out.innerHTML = `<div class="result-box"><strong>${escapeHtml(tag)}:</strong> ${fmtNum(r.percent, 2)}% · <strong>${escapeHtml(L('Diferença:', 'Difference:', 'Diferencia:'))}</strong> ${cur} ${fmtNum(r.saved, 2)}</div>`;
       } else {
         const parts = valInput.value.split(',').map((s) => parseFloat(s.trim())).filter((n) => !Number.isNaN(n));
         const r = calcSuccessiveDiscounts(price, parts);
-        out.innerHTML = `<div class="result-box"><strong>Preço final:</strong> R$ ${fmtNum(r.finalPrice, 2)} · <strong>Economia total:</strong> R$ ${fmtNum(r.totalSaved, 2)} · <strong>Desconto efetivo:</strong> ${fmtNum(r.effectivePercent, 2)}%</div>`;
+        out.innerHTML = `<div class="result-box"><strong>${escapeHtml(L('Preço final:', 'Final price:', 'Precio final:'))}</strong> ${cur} ${fmtNum(r.finalPrice, 2)} · <strong>${escapeHtml(L('Economia total:', 'Total savings:', 'Ahorro total:'))}</strong> ${cur} ${fmtNum(r.totalSaved, 2)} · <strong>${escapeHtml(L('Desconto efetivo:', 'Effective discount:', 'Descuento efectivo:'))}</strong> ${fmtNum(r.effectivePercent, 2)}%</div>`;
       }
     } catch (err) {
       out.innerHTML = `<div class="result-box error">${escapeHtml(err.message)}</div>`;
@@ -175,34 +226,35 @@ function mountDiscounts(el) {
   el.querySelector('#disc-calc-btn').addEventListener('click', runDiscount);
 
   const offers = [
-    { name: 'Produto A', price: 12.9, quantity: 500, unit: 'g' },
-    { name: 'Produto B', price: 17.5, quantity: 750, unit: 'g' }
+    { name: `${prodPrefix} A`, price: 12.9, quantity: 500, unit: 'g' },
+    { name: `${prodPrefix} B`, price: 17.5, quantity: 750, unit: 'g' }
   ];
 
   function renderOffers() {
     const list = el.querySelector('#offers-list');
+    const unitLbl = L('un', 'unit', 'ud.');
     list.innerHTML = offers.map((o, i) => `
       <div class="form-grid" style="align-items:end;border:1px solid var(--border);padding:10px;border-radius:10px;">
         <div class="form-group">
-          <label class="form-label">Nome</label>
+          <label class="form-label">${escapeHtml(L('Nome', 'Name', 'Nombre'))}</label>
           <input type="text" class="form-input offer-name" data-i="${i}" value="${escapeHtml(o.name)}">
         </div>
         <div class="form-group">
-          <label class="form-label">Preço (R$)</label>
+          <label class="form-label">${escapeHtml(L('Preço', 'Price', 'Precio'))} (${escapeHtml(cur)})</label>
           <input type="number" class="form-input offer-price" data-i="${i}" value="${o.price}" step="0.01" min="0.01">
         </div>
         <div class="form-group">
-          <label class="form-label">Quantidade</label>
+          <label class="form-label">${escapeHtml(L('Quantidade', 'Quantity', 'Cantidad'))}</label>
           <input type="number" class="form-input offer-qty" data-i="${i}" value="${o.quantity}" step="0.01" min="0.01">
         </div>
         <div class="form-group">
-          <label class="form-label">Unidade</label>
+          <label class="form-label">${escapeHtml(L('Unidade', 'Unit', 'Unidad'))}</label>
           <select class="form-select offer-unit" data-i="${i}">
             <option value="g" ${o.unit === 'g' ? 'selected' : ''}>g</option>
             <option value="kg" ${o.unit === 'kg' ? 'selected' : ''}>kg</option>
             <option value="ml" ${o.unit === 'ml' ? 'selected' : ''}>mL</option>
             <option value="l" ${o.unit === 'l' ? 'selected' : ''}>L</option>
-            <option value="un" ${o.unit === 'un' ? 'selected' : ''}>un</option>
+            <option value="un" ${o.unit === 'un' ? 'selected' : ''}>${escapeHtml(unitLbl)}</option>
           </select>
         </div>
       </div>
@@ -223,21 +275,29 @@ function mountDiscounts(el) {
     const out = el.querySelector('#offer-result');
     try {
       const res = compareOffers(offers);
+      const bestTxt = L('Melhor opção', 'Best value', 'Mejor opción');
+      const expensiveTxt = L('mais caro', 'more expensive', 'más caro');
       out.innerHTML = `
         <div class="result-box">
-          <strong>Melhor custo-benefício:</strong> ${escapeHtml(res.best.name)} — <strong>R$ ${fmtNum(res.best.pricePerRef, 2)} / ${res.best.baseLabel}</strong>
+          <strong>${escapeHtml(L('Melhor custo-benefício:', 'Best value:', 'Mejor relación calidad-precio:'))}</strong> ${escapeHtml(res.best.name)} — <strong>${cur} ${fmtNum(res.best.pricePerRef, 2)} / ${escapeHtml(res.best.baseLabel)}</strong>
         </div>
         <div class="table-wrap" style="margin-top:10px;">
           <table class="data-table">
-            <thead><tr><th>Produto</th><th>Preço</th><th>Qtd</th><th>Preço / ${res.best.baseLabel}</th><th>Status</th></tr></thead>
+            <thead><tr>
+              <th>${escapeHtml(L('Produto', 'Product', 'Producto'))}</th>
+              <th>${escapeHtml(L('Preço', 'Price', 'Precio'))}</th>
+              <th>${escapeHtml(L('Qtd', 'Qty', 'Cant.'))}</th>
+              <th>${escapeHtml(L('Preço', 'Price', 'Precio'))} / ${escapeHtml(res.best.baseLabel)}</th>
+              <th>${escapeHtml(L('Status', 'Status', 'Estado'))}</th>
+            </tr></thead>
             <tbody>
               ${res.items.map((it) => `
                 <tr>
                   <td><strong>${escapeHtml(it.name)}</strong></td>
-                  <td>R$ ${fmtNum(it.price, 2)}</td>
-                  <td>${fmtNum(it.quantity, 2)} ${it.unit}</td>
-                  <td>R$ ${fmtNum(it.pricePerRef, 2)}</td>
-                  <td>${it.bestValue ? '<span class="badge-pill">Melhor opção</span>' : `+${fmtNum(it.diffPercent, 1)}% mais caro`}</td>
+                  <td>${cur} ${fmtNum(it.price, 2)}</td>
+                  <td>${fmtNum(it.quantity, 2)} ${escapeHtml(formatOfferUnit(it.unit))}</td>
+                  <td>${cur} ${fmtNum(it.pricePerRef, 2)}</td>
+                  <td>${it.bestValue ? `<span class="badge-pill">${escapeHtml(bestTxt)}</span>` : `+${fmtNum(it.diffPercent, 1)}% ${escapeHtml(expensiveTxt)}`}</td>
                 </tr>
               `).join('')}
             </tbody>
@@ -250,7 +310,7 @@ function mountDiscounts(el) {
   }
 
   el.querySelector('#offer-add-btn').addEventListener('click', () => {
-    offers.push({ name: `Produto ${String.fromCharCode(65 + offers.length)}`, price: 10, quantity: 500, unit: offers[0].unit });
+    offers.push({ name: `${prodPrefix} ${String.fromCharCode(65 + offers.length)}`, price: 10, quantity: 500, unit: offers[0].unit });
     renderOffers();
   });
   el.querySelector('#offer-compare-btn').addEventListener('click', runOffers);
@@ -264,66 +324,79 @@ function mountDiscounts(el) {
 // 1.2 CONVERSOR CULINÁRIO
 // ============================================================================
 function mountCulinary(el) {
+  const defaultRecipeText = L(
+    '200; g; Farinha de trigo\n2; un; Ovos\n240; mL; Leite\n3; colheres sopa; Açúcar',
+    '200; g; Wheat flour\n2; units; Eggs\n240; mL; Milk\n3; tbsp; Sugar',
+    '200; g; Harina de trigo\n2; uds.; Huevos\n240; mL; Leche\n3; cucharadas; Azúcar'
+  );
+
   el.innerHTML = `
     <div class="panel" style="margin-bottom:16px;">
       <div class="panel-header" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-        <h2 class="panel-title">Conversor de Medidas Culinárias</h2>
+        <h2 class="panel-title">${escapeHtml(L('Conversor de Medidas Culinárias', 'Culinary Measurements Converter', 'Conversor de Medidas Culinarias'))}</h2>
         ${favButton('ev-culinary')}
       </div>
-      <p class="text-muted text-sm" style="margin:6px 0 12px;">Gramas e mililitros não são equivalentes universais: para converter massa ↔ volume, selecione o ingrediente.</p>
+      <p class="text-muted text-sm" style="margin:6px 0 12px;">${escapeHtml(L(
+        'Gramas e mililitros não são equivalentes universais: para converter massa ↔ volume, selecione o ingrediente.',
+        'Grams and milliliters are not universally equivalent: to convert mass ↔ volume, select the ingredient.',
+        'Los gramos y mililitros no son equivalentes universales: para convertir masa ↔ volumen, seleccione el ingrediente.'
+      ))}</p>
       <div class="form-grid">
         <div class="form-group">
-          <label class="form-label" for="cul-val">Quantidade</label>
+          <label class="form-label" for="cul-val">${escapeHtml(L('Quantidade', 'Quantity', 'Cantidad'))}</label>
           <input type="number" id="cul-val" class="form-input" value="1" step="0.01" min="0">
         </div>
         <div class="form-group">
-          <label class="form-label" for="cul-from">De</label>
+          <label class="form-label" for="cul-from">${escapeHtml(L('De', 'From', 'De'))}</label>
           <select id="cul-from" class="form-select">
-            <option value="cup" selected>Xícara (240 mL)</option>
-            <option value="tbsp">Colher de sopa (15 mL)</option>
-            <option value="tsp">Colher de chá (5 mL)</option>
-            <option value="ml">Mililitros (mL)</option>
-            <option value="l">Litros (L)</option>
-            <option value="g">Gramas (g)</option>
-            <option value="kg">Quilogramas (kg)</option>
-            <option value="mg">Miligramas (mg)</option>
+            <option value="cup" selected>${escapeHtml(L('Xícara (240 mL)', 'Cup (240 mL)', 'Taza (240 mL)'))}</option>
+            <option value="tbsp">${escapeHtml(L('Colher de sopa (15 mL)', 'Tablespoon (15 mL)', 'Cucharada sopera (15 mL)'))}</option>
+            <option value="tsp">${escapeHtml(L('Colher de chá (5 mL)', 'Teaspoon (5 mL)', 'Cucharadita (5 mL)'))}</option>
+            <option value="ml">${escapeHtml(L('Mililitros (mL)', 'Milliliters (mL)', 'Mililitros (mL)'))}</option>
+            <option value="l">${escapeHtml(L('Litros (L)', 'Liters (L)', 'Litros (L)'))}</option>
+            <option value="g">${escapeHtml(L('Gramas (g)', 'Grams (g)', 'Gramos (g)'))}</option>
+            <option value="kg">${escapeHtml(L('Quilogramas (kg)', 'Kilograms (kg)', 'Kilogramos (kg)'))}</option>
+            <option value="mg">${escapeHtml(L('Miligramas (mg)', 'Milligrams (mg)', 'Miligramos (mg)'))}</option>
           </select>
         </div>
         <div class="form-group">
-          <label class="form-label" for="cul-to">Para</label>
+          <label class="form-label" for="cul-to">${escapeHtml(L('Para', 'To', 'A'))}</label>
           <select id="cul-to" class="form-select">
-            <option value="g" selected>Gramas (g)</option>
-            <option value="kg">Quilogramas (kg)</option>
-            <option value="mg">Miligramas (mg)</option>
-            <option value="ml">Mililitros (mL)</option>
-            <option value="l">Litros (L)</option>
-            <option value="cup">Xícara (240 mL)</option>
-            <option value="tbsp">Colher de sopa (15 mL)</option>
-            <option value="tsp">Colher de chá (5 mL)</option>
+            <option value="g" selected>${escapeHtml(L('Gramas (g)', 'Grams (g)', 'Gramos (g)'))}</option>
+            <option value="kg">${escapeHtml(L('Quilogramas (kg)', 'Kilograms (kg)', 'Kilogramos (kg)'))}</option>
+            <option value="mg">${escapeHtml(L('Miligramas (mg)', 'Milligrams (mg)', 'Miligramos (mg)'))}</option>
+            <option value="ml">${escapeHtml(L('Mililitros (mL)', 'Milliliters (mL)', 'Mililitros (mL)'))}</option>
+            <option value="l">${escapeHtml(L('Litros (L)', 'Liters (L)', 'Litros (L)'))}</option>
+            <option value="cup">${escapeHtml(L('Xícara (240 mL)', 'Cup (240 mL)', 'Taza (240 mL)'))}</option>
+            <option value="tbsp">${escapeHtml(L('Colher de sopa (15 mL)', 'Tablespoon (15 mL)', 'Cucharada sopera (15 mL)'))}</option>
+            <option value="tsp">${escapeHtml(L('Colher de chá (5 mL)', 'Teaspoon (5 mL)', 'Cucharadita (5 mL)'))}</option>
           </select>
         </div>
         <div class="form-group">
-          <label class="form-label" for="cul-ing">Ingrediente (para densidade)</label>
+          <label class="form-label" for="cul-ing">${escapeHtml(L('Ingrediente (para densidade)', 'Ingredient (for density)', 'Ingrediente (para densidad)'))}</label>
           <select id="cul-ing" class="form-select">
-            <option value="">— Selecione (obrigatório p/ massa ↔ volume) —</option>
-            ${CULINARY_INGREDIENTS.map((i) => `<option value="${i.id}" ${i.id === 'wheat_flour' ? 'selected' : ''}>${escapeHtml(i.name)} (${i.densityGPerMl} g/mL)</option>`).join('')}
+            <option value="">${escapeHtml(L('— Selecione (obrigatório p/ massa ↔ volume) —', '— Select (required for mass ↔ volume) —', '— Seleccione (obligatorio p/ masa ↔ volumen) —'))}</option>
+            ${CULINARY_INGREDIENTS.map((i) => {
+              const d = getCulinaryIngredientDisplay(i);
+              return `<option value="${i.id}" ${i.id === 'wheat_flour' ? 'selected' : ''}>${escapeHtml(d.name)} (${i.densityGPerMl} g/mL)</option>`;
+            }).join('')}
           </select>
         </div>
       </div>
-      <button type="button" id="cul-conv-btn" class="btn btn-primary" style="margin-top:12px;">Converter</button>
+      <button type="button" id="cul-conv-btn" class="btn btn-primary" style="margin-top:12px;">${escapeHtml(L('Converter', 'Convert', 'Convertir'))}</button>
       <div id="cul-result" style="margin-top:12px;"></div>
     </div>
 
     <div class="form-grid">
       <div class="panel">
-        <h2 class="panel-title">Temperatura de Forno (°C / °F / K)</h2>
+        <h2 class="panel-title">${escapeHtml(L('Temperatura de Forno (°C / °F / K)', 'Oven Temperature (°C / °F / K)', 'Temperatura de Horno (°C / °F / K)'))}</h2>
         <div class="form-grid" style="margin-top:10px;">
           <div class="form-group">
-            <label class="form-label" for="oven-val">Temperatura</label>
+            <label class="form-label" for="oven-val">${escapeHtml(L('Temperatura', 'Temperature', 'Temperatura'))}</label>
             <input type="number" id="oven-val" class="form-input" value="180" step="1">
           </div>
           <div class="form-group">
-            <label class="form-label" for="oven-unit">Escala</label>
+            <label class="form-label" for="oven-unit">${escapeHtml(L('Escala', 'Scale', 'Escala'))}</label>
             <select id="oven-unit" class="form-select">
               <option value="C">Celsius (°C)</option>
               <option value="F">Fahrenheit (°F)</option>
@@ -331,30 +404,27 @@ function mountCulinary(el) {
             </select>
           </div>
         </div>
-        <button type="button" id="oven-btn" class="btn btn-secondary btn-sm" style="margin-top:10px;">Converter Forno</button>
+        <button type="button" id="oven-btn" class="btn btn-secondary btn-sm" style="margin-top:10px;">${escapeHtml(L('Converter Forno', 'Convert Oven Temp', 'Convertir Horno'))}</button>
         <div id="oven-result" style="margin-top:10px;"></div>
       </div>
 
       <div class="panel">
-        <h2 class="panel-title">Ajuste Proporcional de Receitas</h2>
+        <h2 class="panel-title">${escapeHtml(L('Ajuste Proporcional de Receitas', 'Recipe Servings Scaler', 'Ajuste Proporcional de Recetas'))}</h2>
         <div class="form-grid" style="margin-top:10px;">
           <div class="form-group">
-            <label class="form-label" for="rec-base">Receita original (porções)</label>
+            <label class="form-label" for="rec-base">${escapeHtml(L('Receita original (porções)', 'Original recipe (servings)', 'Receta original (raciones)'))}</label>
             <input type="number" id="rec-base" class="form-input" value="4" min="1">
           </div>
           <div class="form-group">
-            <label class="form-label" for="rec-target">Desejado (porções)</label>
+            <label class="form-label" for="rec-target">${escapeHtml(L('Desejado (porções)', 'Target (servings)', 'Deseado (raciones)'))}</label>
             <input type="number" id="rec-target" class="form-input" value="10" min="1">
           </div>
         </div>
         <div class="form-group" style="margin-top:8px;">
-          <label class="form-label" for="rec-items">Ingredientes (1 por linha: quantidade; unidade; nome)</label>
-          <textarea id="rec-items" class="form-input" rows="4">200; g; Farinha de trigo
-2; un; Ovos
-240; mL; Leite
-3; colheres sopa; Açúcar</textarea>
+          <label class="form-label" for="rec-items">${escapeHtml(L('Ingredientes (1 por linha: quantidade; unidade; nome)', 'Ingredients (1 per line: quantity; unit; name)', 'Ingredientes (1 por línea: cantidad; unidad; nombre)'))}</label>
+          <textarea id="rec-items" class="form-input" rows="4">${escapeHtml(defaultRecipeText)}</textarea>
         </div>
-        <button type="button" id="rec-btn" class="btn btn-secondary btn-sm" style="margin-top:10px;">Recalcular Receita</button>
+        <button type="button" id="rec-btn" class="btn btn-secondary btn-sm" style="margin-top:10px;">${escapeHtml(L('Recalcular Receita', 'Scale Recipe', 'Recalcular Receta'))}</button>
         <div id="rec-result" style="margin-top:10px;"></div>
       </div>
     </div>
@@ -364,9 +434,11 @@ function mountCulinary(el) {
     const out = el.querySelector('#cul-result');
     try {
       const v = parseFloat(el.querySelector('#cul-val').value);
-      const r = convertCulinary(v, el.querySelector('#cul-from').value, el.querySelector('#cul-to').value, el.querySelector('#cul-ing').value);
-      const note = r.usedDensity ? ` · Densidade: ${r.ingredient.densityGPerMl} g/mL (${escapeHtml(r.ingredient.source)})` : '';
-      out.innerHTML = `<div class="result-box"><strong>Resultado:</strong> ${fmtNum(r.value, 2)} ${el.querySelector('#cul-to').value}${note}</div>`;
+      const toCode = el.querySelector('#cul-to').value;
+      const r = convertCulinary(v, el.querySelector('#cul-from').value, toCode, el.querySelector('#cul-ing').value);
+      const densityLbl = L('Densidade', 'Density', 'Densidad');
+      const note = r.usedDensity ? ` · ${densityLbl}: ${r.ingredient.densityGPerMl} g/mL (${escapeHtml(r.ingredient.source)})` : '';
+      out.innerHTML = `<div class="result-box"><strong>${escapeHtml(L('Resultado:', 'Result:', 'Resultado:'))}</strong> ${fmtNum(r.value, 2)} ${escapeHtml(formatCulinaryUnit(toCode))}${note}</div>`;
     } catch (err) {
       out.innerHTML = `<div class="result-box error">${escapeHtml(err.message)}</div>`;
     }
@@ -376,7 +448,7 @@ function mountCulinary(el) {
     const out = el.querySelector('#oven-result');
     try {
       const r = convertOvenTemp(parseFloat(el.querySelector('#oven-val').value), el.querySelector('#oven-unit').value);
-      out.innerHTML = `<div class="result-box"><strong>${r.C} °C</strong> = <strong>${r.F} °F</strong> = <strong>${r.K} K</strong><br><span class="text-muted text-sm">${r.ovenLevel}</span></div>`;
+      out.innerHTML = `<div class="result-box"><strong>${r.C} °C</strong> = <strong>${r.F} °F</strong> = <strong>${r.K} K</strong><br><span class="text-muted text-sm">${escapeHtml(r.ovenLevel)}</span></div>`;
     } catch (err) {
       out.innerHTML = `<div class="result-box error">${escapeHtml(err.message)}</div>`;
     }
@@ -386,12 +458,13 @@ function mountCulinary(el) {
     const out = el.querySelector('#rec-result');
     try {
       const lines = el.querySelector('#rec-items').value.split('\n').map((l) => l.trim()).filter(Boolean);
+      const defUnit = L('un', 'unit', 'ud.');
       const parsed = lines.map((l) => {
         const [q, u, n] = l.split(';').map((s) => (s || '').trim());
-        return { qty: parseFloat(q) || 0, unit: u || 'un', name: n || l };
+        return { qty: parseFloat(q) || 0, unit: u || defUnit, name: n || l };
       });
       const r = scaleRecipe(parsed, parseFloat(el.querySelector('#rec-base').value), parseFloat(el.querySelector('#rec-target').value));
-      out.innerHTML = `<div class="result-box"><strong>Fator: ${r.factor}×</strong><ul style="margin:6px 0 0 18px;">${r.items.map((i) => `<li><strong>${fmtNum(i.scaledQty, 2)} ${escapeHtml(i.unit)}</strong> — ${escapeHtml(i.name)}</li>`).join('')}</ul></div>`;
+      out.innerHTML = `<div class="result-box"><strong>${escapeHtml(L('Fator:', 'Factor:', 'Factor:'))} ${r.factor}×</strong><ul style="margin:6px 0 0 18px;">${r.items.map((i) => `<li><strong>${fmtNum(i.scaledQty, 2)} ${escapeHtml(i.unit)}</strong> — ${escapeHtml(i.name)}</li>`).join('')}</ul></div>`;
     } catch (err) {
       out.innerHTML = `<div class="result-box error">${escapeHtml(err.message)}</div>`;
     }
@@ -409,50 +482,56 @@ function mountCulinary(el) {
 // 1.3 CALCULADORA DE VIAGENS
 // ============================================================================
 function mountTravel(el) {
+  const cur = getCurrencySymbol();
+
   el.innerHTML = `
     <div class="panel">
       <div class="panel-header" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-        <h2 class="panel-title">Calculadora de Custos de Viagem</h2>
+        <h2 class="panel-title">${escapeHtml(L('Calculadora de Custos de Viagem', 'Trip Cost Calculator', 'Calculadora de Costes de Viaje'))}</h2>
         ${favButton('ev-travel')}
       </div>
-      <p class="text-muted text-sm" style="margin:6px 0 12px;">Estimativa baseada exclusivamente nos valores informados pelo usuário (consumo real pode variar conforme tráfego, relevo e ar-condicionado).</p>
+      <p class="text-muted text-sm" style="margin:6px 0 12px;">${escapeHtml(L(
+        'Estimativa baseada exclusivamente nos valores informados pelo usuário (consumo real pode variar conforme tráfego, relevo e ar-condicionado).',
+        'Estimate based solely on user-provided values (actual fuel economy varies with traffic, terrain, and A/C).',
+        'Estimación basada exclusivamente en los valores introducidos por el usuario (el consumo real puede variar según tráfico, relieve y climatización).'
+      ))}</p>
       <div class="form-grid">
         <div class="form-group">
-          <label class="form-label" for="tr-fuel">Combustível</label>
-          <select id="tr-fuel" class="form-select">${FUEL_TYPES.map((f) => `<option value="${f.id}">${f.name}</option>`).join('')}</select>
+          <label class="form-label" for="tr-fuel">${escapeHtml(L('Combustível', 'Fuel', 'Combustible'))}</label>
+          <select id="tr-fuel" class="form-select">${FUEL_TYPES.map((f) => `<option value="${f.id}">${escapeHtml(getFuelTypeName(f))}</option>`).join('')}</select>
         </div>
         <div class="form-group">
-          <label class="form-label" for="tr-dist">Distância total (km)</label>
+          <label class="form-label" for="tr-dist">${escapeHtml(L('Distância total (km)', 'Total distance (km)', 'Distancia total (km)'))}</label>
           <input type="number" id="tr-dist" class="form-input" value="420" min="1" step="0.1">
         </div>
         <div class="form-group">
-          <label class="form-label" for="tr-cons">Consumo (km/L)</label>
+          <label class="form-label" for="tr-cons">${escapeHtml(L('Consumo (km/L)', 'Fuel economy (km/L)', 'Consumo (km/L)'))}</label>
           <input type="number" id="tr-cons" class="form-input" value="12.5" min="0.1" step="0.1">
         </div>
         <div class="form-group">
-          <label class="form-label" for="tr-price">Preço do combustível (R$/L)</label>
+          <label class="form-label" for="tr-price">${escapeHtml(L('Preço do combustível', 'Fuel price', 'Precio del combustible'))} (${escapeHtml(cur)}/L)</label>
           <input type="number" id="tr-price" class="form-input" value="5.99" min="0" step="0.01">
         </div>
         <div class="form-group">
-          <label class="form-label" for="tr-pax">Passageiros</label>
+          <label class="form-label" for="tr-pax">${escapeHtml(L('Passageiros', 'Passengers', 'Pasajeros'))}</label>
           <input type="number" id="tr-pax" class="form-input" value="4" min="1" step="1">
         </div>
         <div class="form-group">
-          <label class="form-label" for="tr-tolls">Pedágios (R$)</label>
+          <label class="form-label" for="tr-tolls">${escapeHtml(L('Pedágios', 'Tolls', 'Peajes'))} (${escapeHtml(cur)})</label>
           <input type="number" id="tr-tolls" class="form-input" value="48" min="0" step="0.01">
         </div>
         <div class="form-group">
-          <label class="form-label" for="tr-park">Estacionamento (R$)</label>
+          <label class="form-label" for="tr-park">${escapeHtml(L('Estacionamento', 'Parking', 'Aparcamiento'))} (${escapeHtml(cur)})</label>
           <input type="number" id="tr-park" class="form-input" value="30" min="0" step="0.01">
         </div>
         <div class="form-group">
-          <label class="form-label" for="tr-other">Outras despesas (R$)</label>
+          <label class="form-label" for="tr-other">${escapeHtml(L('Outras despesas', 'Other expenses', 'Otros gastos'))} (${escapeHtml(cur)})</label>
           <input type="number" id="tr-other" class="form-input" value="0" min="0" step="0.01">
         </div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
-        <button type="button" id="tr-calc-btn" class="btn btn-primary">Calcular Viagem</button>
-        <button type="button" id="tr-save-scenario" class="btn btn-secondary">Salvar p/ Comparar Cenário</button>
+        <button type="button" id="tr-calc-btn" class="btn btn-primary">${escapeHtml(L('Calcular Viagem', 'Calculate Trip', 'Calcular Viaje'))}</button>
+        <button type="button" id="tr-save-scenario" class="btn btn-secondary">${escapeHtml(L('Salvar p/ Comparar Cenário', 'Save to Compare Scenario', 'Guardar p/ Comparar Escenario'))}</button>
       </div>
       <div id="tr-result" style="margin-top:14px;"></div>
       <div id="tr-scenarios" style="margin-top:14px;"></div>
@@ -481,11 +560,11 @@ function mountTravel(el) {
       const r = calcTrip(input);
       out.innerHTML = `
         <div class="result-box">
-          <strong>Litros estimados:</strong> ${fmtNum(r.liters, 2)} L ·
-          <strong>Combustível:</strong> R$ ${fmtNum(r.fuelCost, 2)} ·
-          <strong>Total da viagem:</strong> R$ ${fmtNum(r.totalCost, 2)}<br>
-          <strong>Por passageiro:</strong> R$ ${fmtNum(r.costPerPassenger, 2)} ·
-          <strong>Custo por km:</strong> R$ ${fmtNum(r.costPerKm, 2)}/km
+          <strong>${escapeHtml(L('Litros estimados:', 'Estimated liters:', 'Litros estimados:'))}</strong> ${fmtNum(r.liters, 2)} L ·
+          <strong>${escapeHtml(L('Combustível:', 'Fuel:', 'Combustible:'))}</strong> ${cur} ${fmtNum(r.fuelCost, 2)} ·
+          <strong>${escapeHtml(L('Total da viagem:', 'Trip total:', 'Total del viaje:'))}</strong> ${cur} ${fmtNum(r.totalCost, 2)}<br>
+          <strong>${escapeHtml(L('Por passageiro:', 'Per passenger:', 'Por pasajero:'))}</strong> ${cur} ${fmtNum(r.costPerPassenger, 2)} ·
+          <strong>${escapeHtml(L('Custo por km:', 'Cost per km:', 'Coste por km:'))}</strong> ${cur} ${fmtNum(r.costPerKm, 2)}/km
         </div>
       `;
     } catch (err) {
@@ -497,20 +576,29 @@ function mountTravel(el) {
     const box = el.querySelector('#tr-scenarios');
     if (savedScenarios.length === 0) { box.innerHTML = ''; return; }
     const minTotal = Math.min(...savedScenarios.map((s) => s.totalCost));
+    const scLbl = L('Cenário', 'Scenario', 'Escenario');
+    const cheapestLbl = L('Mais econômico', 'Most economical', 'Más económico');
     box.innerHTML = `
-      <h3 style="margin-bottom:8px;">Comparação de Cenários</h3>
+      <h3 style="margin-bottom:8px;">${escapeHtml(L('Comparação de Cenários', 'Scenario Comparison', 'Comparación de Escenarios'))}</h3>
       <div class="table-wrap">
         <table class="data-table">
-          <thead><tr><th>Cenário</th><th>Combustível</th><th>Litros</th><th>Total</th><th>Por Passageiro</th><th>R$/km</th></tr></thead>
+          <thead><tr>
+            <th>${escapeHtml(scLbl)}</th>
+            <th>${escapeHtml(L('Combustível', 'Fuel', 'Combustible'))}</th>
+            <th>${escapeHtml(L('Litros', 'Liters', 'Litros'))}</th>
+            <th>${escapeHtml(L('Total', 'Total', 'Total'))}</th>
+            <th>${escapeHtml(L('Por Passageiro', 'Per Passenger', 'Por Pasajero'))}</th>
+            <th>${escapeHtml(cur)}/km</th>
+          </tr></thead>
           <tbody>
             ${savedScenarios.map((s, i) => `
               <tr>
-                <td>Cenário ${i + 1} ${s.totalCost === minTotal ? '<span class="badge-pill">Mais econômico</span>' : ''}</td>
+                <td>${escapeHtml(scLbl)} ${i + 1} ${s.totalCost === minTotal ? `<span class="badge-pill">${escapeHtml(cheapestLbl)}</span>` : ''}</td>
                 <td>${escapeHtml(s.fuel)}</td>
                 <td>${fmtNum(s.liters, 2)} L</td>
-                <td><strong>R$ ${fmtNum(s.totalCost, 2)}</strong></td>
-                <td>R$ ${fmtNum(s.costPerPassenger, 2)}</td>
-                <td>R$ ${fmtNum(s.costPerKm, 2)}</td>
+                <td><strong>${cur} ${fmtNum(s.totalCost, 2)}</strong></td>
+                <td>${cur} ${fmtNum(s.costPerPassenger, 2)}</td>
+                <td>${cur} ${fmtNum(s.costPerKm, 2)}</td>
               </tr>
             `).join('')}
           </tbody>
@@ -542,53 +630,53 @@ function mountDates(el) {
     <div class="form-grid" style="margin-bottom:16px;">
       <div class="panel">
         <div class="panel-header" style="display:flex;justify-content:space-between;align-items:center;">
-          <h2 class="panel-title">Idade Exata</h2>
+          <h2 class="panel-title">${escapeHtml(L('Idade Exata', 'Exact Age', 'Edad Exacta'))}</h2>
           ${favButton('ev-dates')}
         </div>
         <div class="form-group" style="margin-top:10px;">
-          <label class="form-label" for="dt-birth">Data de nascimento</label>
+          <label class="form-label" for="dt-birth">${escapeHtml(L('Data de nascimento', 'Birth date', 'Fecha de nacimiento'))}</label>
           <input type="date" id="dt-birth" class="form-input" value="2000-05-15">
         </div>
         <div class="form-group" style="margin-top:8px;">
-          <label class="form-label" for="dt-ref">Data de referência</label>
+          <label class="form-label" for="dt-ref">${escapeHtml(L('Data de referência', 'Reference date', 'Fecha de referencia'))}</label>
           <input type="date" id="dt-ref" class="form-input" value="${todayISO}">
         </div>
-        <button type="button" id="dt-age-btn" class="btn btn-primary btn-sm" style="margin-top:10px;">Calcular Idade</button>
+        <button type="button" id="dt-age-btn" class="btn btn-primary btn-sm" style="margin-top:10px;">${escapeHtml(L('Calcular Idade', 'Calculate Age', 'Calcular Edad'))}</button>
         <div id="dt-age-res" style="margin-top:10px;"></div>
       </div>
 
       <div class="panel">
-        <h2 class="panel-title">Diferença, Dias Úteis e Intervalo</h2>
+        <h2 class="panel-title">${escapeHtml(L('Diferença, Dias Úteis e Intervalo', 'Date Difference, Business Days & Span', 'Diferencia, Días Laborables e Intervalo'))}</h2>
         <div class="form-group" style="margin-top:10px;">
-          <label class="form-label" for="dt-start">Data inicial</label>
+          <label class="form-label" for="dt-start">${escapeHtml(L('Data inicial', 'Start date', 'Fecha inicial'))}</label>
           <input type="date" id="dt-start" class="form-input" value="${todayISO}">
         </div>
         <div class="form-group" style="margin-top:8px;">
-          <label class="form-label" for="dt-end">Data final</label>
+          <label class="form-label" for="dt-end">${escapeHtml(L('Data final', 'End date', 'Fecha final'))}</label>
           <input type="date" id="dt-end" class="form-input" value="2026-12-31">
         </div>
-        <button type="button" id="dt-diff-btn" class="btn btn-primary btn-sm" style="margin-top:10px;">Calcular Diferença</button>
+        <button type="button" id="dt-diff-btn" class="btn btn-primary btn-sm" style="margin-top:10px;">${escapeHtml(L('Calcular Diferença', 'Calculate Difference', 'Calcular Diferencia'))}</button>
         <div id="dt-diff-res" style="margin-top:10px;"></div>
       </div>
     </div>
 
     <div class="panel">
-      <h2 class="panel-title">Somar / Subtrair Dias e Verificar Ano Bissexto</h2>
+      <h2 class="panel-title">${escapeHtml(L('Somar / Subtrair Dias e Verificar Ano Bissexto', 'Add / Subtract Days & Leap Year Check', 'Sumar / Restar Días y Comprobar Año Bisiesto'))}</h2>
       <div class="form-grid" style="margin-top:10px;">
         <div class="form-group">
-          <label class="form-label" for="dt-shift-base">Data base</label>
+          <label class="form-label" for="dt-shift-base">${escapeHtml(L('Data base', 'Base date', 'Fecha base'))}</label>
           <input type="date" id="dt-shift-base" class="form-input" value="${todayISO}">
         </div>
         <div class="form-group">
-          <label class="form-label" for="dt-shift-days">Dias (+ futuro / - passado)</label>
+          <label class="form-label" for="dt-shift-days">${escapeHtml(L('Dias (+ futuro / - passado)', 'Days (+ future / - past)', 'Días (+ futuro / - pasado)'))}</label>
           <input type="number" id="dt-shift-days" class="form-input" value="90">
         </div>
         <div class="form-group">
-          <label class="form-label" for="dt-leap-year">Verificar ano bissexto</label>
+          <label class="form-label" for="dt-leap-year">${escapeHtml(L('Verificar ano bissexto', 'Check leap year', 'Comprobar año bisiesto'))}</label>
           <input type="number" id="dt-leap-year" class="form-input" value="2028">
         </div>
       </div>
-      <button type="button" id="dt-shift-btn" class="btn btn-secondary btn-sm" style="margin-top:10px;">Calcular</button>
+      <button type="button" id="dt-shift-btn" class="btn btn-secondary btn-sm" style="margin-top:10px;">${escapeHtml(L('Calcular', 'Calculate', 'Calcular'))}</button>
       <div id="dt-shift-res" style="margin-top:10px;"></div>
     </div>
   `;
@@ -597,7 +685,20 @@ function mountDates(el) {
     const out = el.querySelector('#dt-age-res');
     try {
       const r = calcExactAge(el.querySelector('#dt-birth').value, el.querySelector('#dt-ref').value);
-      out.innerHTML = `<div class="result-box"><strong>${r.years} anos, ${r.months} meses e ${r.days} dias</strong><br>Total: ${fmtNum(r.totalDays, 0)} dias · Nasceu em: ${r.birthWeekday} (${r.birthLeap ? 'Ano bissexto' : 'Ano comum'})</div>`;
+      const leapTxt = r.birthLeap
+        ? L('Ano bissexto', 'Leap year', 'Año bisiesto')
+        : L('Ano comum', 'Common year', 'Año común');
+      const ageMain = L(
+        `${r.years} anos, ${r.months} meses e ${r.days} dias`,
+        `${r.years} years, ${r.months} months, and ${r.days} days`,
+        `${r.years} años, ${r.months} meses y ${r.days} días`
+      );
+      const ageSub = L(
+        `Total: ${fmtNum(r.totalDays, 0)} dias · Nasceu em: ${r.birthWeekday} (${leapTxt})`,
+        `Total: ${fmtNum(r.totalDays, 0)} days · Born on: ${r.birthWeekday} (${leapTxt})`,
+        `Total: ${fmtNum(r.totalDays, 0)} días · Nació en: ${r.birthWeekday} (${leapTxt})`
+      );
+      out.innerHTML = `<div class="result-box"><strong>${escapeHtml(ageMain)}</strong><br>${escapeHtml(ageSub)}</div>`;
     } catch (err) {
       out.innerHTML = `<div class="result-box error">${escapeHtml(err.message)}</div>`;
     }
@@ -607,8 +708,16 @@ function mountDates(el) {
     const out = el.querySelector('#dt-diff-res');
     try {
       const r = calcDateDiffComplete(el.querySelector('#dt-start').value, el.querySelector('#dt-end').value);
-      const dir = r.direction === 'future' ? 'Faltam' : r.direction === 'past' ? 'Passaram-se' : 'Mesma data:';
-      out.innerHTML = `<div class="result-box"><strong>${dir} ${fmtNum(r.totalDays, 0)} dias</strong> (${fmtNum(r.businessDays, 0)} dias úteis)<br>${r.weeks} semanas · ~${r.monthsApprox} meses · ~${r.yearsApprox} anos · ${fmtNum(r.hours, 0)} horas<br>Início: ${r.startWeekday} · Fim: ${r.endWeekday}</div>`;
+      const dir = r.direction === 'future'
+        ? L('Faltam', 'In', 'Faltan')
+        : r.direction === 'past'
+          ? L('Passaram-se', 'Elapsed:', 'Han pasado')
+          : L('Mesma data:', 'Same date:', 'Misma fecha:');
+      const line1 = `${dir} ${fmtNum(r.totalDays, 0)} ${L('dias', 'days', 'días')}`;
+      const bdays = `${fmtNum(r.businessDays, 0)} ${L('dias úteis', 'business days', 'días laborables')}`;
+      const line2 = `${r.weeks} ${L('semanas', 'weeks', 'semanas')} · ~${r.monthsApprox} ${L('meses', 'months', 'meses')} · ~${r.yearsApprox} ${L('anos', 'years', 'años')} · ${fmtNum(r.hours, 0)} ${L('horas', 'hours', 'horas')}`;
+      const line3 = `${L('Início:', 'Start:', 'Inicio:')} ${r.startWeekday} · ${L('Fim:', 'End:', 'Fin:')} ${r.endWeekday}`;
+      out.innerHTML = `<div class="result-box"><strong>${escapeHtml(line1)}</strong> (${escapeHtml(bdays)})<br>${escapeHtml(line2)}<br>${escapeHtml(line3)}</div>`;
     } catch (err) {
       out.innerHTML = `<div class="result-box error">${escapeHtml(err.message)}</div>`;
     }
@@ -619,7 +728,10 @@ function mountDates(el) {
     try {
       const r = shiftDateComplete(el.querySelector('#dt-shift-base').value, parseInt(el.querySelector('#dt-shift-days').value, 10));
       const yr = parseInt(el.querySelector('#dt-leap-year').value, 10);
-      out.innerHTML = `<div class="result-box"><strong>Nova data:</strong> ${r.dateISO} (${r.weekday}) · <strong>Ano ${yr}:</strong> ${isLeapYear(yr) ? 'Bissexto (366 dias)' : 'Comum (365 dias)'}</div>`;
+      const yrStatus = isLeapYear(yr)
+        ? L('Bissexto (366 dias)', 'Leap year (366 days)', 'Bisiesto (366 días)')
+        : L('Comum (365 dias)', 'Common year (365 days)', 'Común (365 días)');
+      out.innerHTML = `<div class="result-box"><strong>${escapeHtml(L('Nova data:', 'New date:', 'Nueva fecha:'))}</strong> ${r.dateISO} (${escapeHtml(r.weekday)}) · <strong>${escapeHtml(L('Ano', 'Year', 'Año'))} ${yr}:</strong> ${escapeHtml(yrStatus)}</div>`;
     } catch (err) {
       out.innerHTML = `<div class="result-box error">${escapeHtml(err.message)}</div>`;
     }
@@ -654,22 +766,29 @@ function playBeep(freq = 660, durationMs = 70) {
 }
 
 function mountRoulette(el) {
+  const optWord = L('Opção', 'Option', 'Opción');
   let options = [
-    { label: 'Opção 1', color: AUTO_PALETTE[0] },
-    { label: 'Opção 2', color: AUTO_PALETTE[1] },
-    { label: 'Opção 3', color: AUTO_PALETTE[2] },
-    { label: 'Opção 4', color: AUTO_PALETTE[3] },
-    { label: 'Opção 5', color: AUTO_PALETTE[4] },
-    { label: 'Opção 6', color: AUTO_PALETTE[5] }
+    { label: `${optWord} 1`, color: AUTO_PALETTE[0] },
+    { label: `${optWord} 2`, color: AUTO_PALETTE[1] },
+    { label: `${optWord} 3`, color: AUTO_PALETTE[2] },
+    { label: `${optWord} 4`, color: AUTO_PALETTE[3] },
+    { label: `${optWord} 5`, color: AUTO_PALETTE[4] },
+    { label: `${optWord} 6`, color: AUTO_PALETTE[5] }
   ];
   let currentAngle = 0;
   let spinning = false;
   let history = [];
 
+  const defaultTeamNames = L(
+    'Ana\nBruno\nCarlos\nDaniela\nEduardo\nFernanda',
+    'Alice\nBruno\nClara\nDaniel\nEmma\nFelix',
+    'Ana\nBruno\nCarlos\nDaniela\nEduardo\nFernanda'
+  );
+
   el.innerHTML = `
     <div class="panel" style="margin-bottom:16px;">
       <div class="panel-header" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-        <h2 class="panel-title">Roleta Visual Personalizável (CSPRNG)</h2>
+        <h2 class="panel-title">${escapeHtml(L('Roleta Visual Personalizável (CSPRNG)', 'Customizable Visual Wheel (CSPRNG)', 'Ruleta Visual Personalizable (CSPRNG)'))}</h2>
         ${favButton('ev-roulette')}
       </div>
       <div class="form-grid" style="align-items:start;margin-top:12px;">
@@ -679,8 +798,8 @@ function mountRoulette(el) {
             <canvas id="roulette-canvas" width="320" height="320" style="max-width:100%;height:auto;border-radius:50%;"></canvas>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
-            <button type="button" id="rl-spin-btn" class="btn btn-primary">🎯 Girar Roleta</button>
-            <button type="button" id="rl-reset-btn" class="btn btn-secondary btn-sm">Reiniciar</button>
+            <button type="button" id="rl-spin-btn" class="btn btn-primary">🎯 ${escapeHtml(L('Girar Roleta', 'Spin Wheel', 'Girar Ruleta'))}</button>
+            <button type="button" id="rl-reset-btn" class="btn btn-secondary btn-sm">${escapeHtml(L('Reiniciar', 'Reset', 'Reiniciar'))}</button>
           </div>
           <div id="rl-winner-box" style="width:100%;"></div>
         </div>
@@ -688,41 +807,41 @@ function mountRoulette(el) {
         <div>
           <div class="form-grid">
             <div class="form-group">
-              <label class="form-label" for="rl-style">Estilo visual</label>
+              <label class="form-label" for="rl-style">${escapeHtml(L('Estilo visual', 'Visual style', 'Estilo visual'))}</label>
               <select id="rl-style" class="form-select">
-                <option value="classic">Clássico</option>
-                <option value="neon">Alto Contraste</option>
-                <option value="minimal">Minimalista</option>
+                <option value="classic">${escapeHtml(L('Clássico', 'Classic', 'Clásico'))}</option>
+                <option value="neon">${escapeHtml(L('Alto Contraste', 'High Contrast', 'Alto Contraste'))}</option>
+                <option value="minimal">${escapeHtml(L('Minimalista', 'Minimal', 'Minimalista'))}</option>
               </select>
             </div>
             <div class="form-group">
-              <label class="form-label" for="rl-duration">Duração (segundos)</label>
+              <label class="form-label" for="rl-duration">${escapeHtml(L('Duração (segundos)', 'Duration (seconds)', 'Duración (segundos)'))}</label>
               <input type="number" id="rl-duration" class="form-input" value="4" min="1" max="12" step="0.5">
             </div>
             <div class="form-group">
-              <label class="form-label" for="rl-speed">Velocidade (voltas)</label>
+              <label class="form-label" for="rl-speed">${escapeHtml(L('Velocidade (voltas)', 'Speed (spins)', 'Velocidad (vueltas)'))}</label>
               <input type="number" id="rl-speed" class="form-input" value="6" min="2" max="15" step="1">
             </div>
             <div class="form-group">
-              <label class="form-label" for="rl-winners-count">Vencedores por giro</label>
+              <label class="form-label" for="rl-winners-count">${escapeHtml(L('Vencedores por giro', 'Winners per spin', 'Ganadores por giro'))}</label>
               <input type="number" id="rl-winners-count" class="form-input" value="1" min="1" max="10">
             </div>
           </div>
           <div style="display:flex;gap:14px;flex-wrap:wrap;margin:10px 0;">
-            <label><input type="checkbox" id="rl-remove-winner"> Remover sorteado após giro</label>
-            <label><input type="checkbox" id="rl-sound" checked> Efeitos sonoros</label>
+            <label><input type="checkbox" id="rl-remove-winner"> ${escapeHtml(L('Remover sorteado após giro', 'Remove winner after spin', 'Eliminar ganador tras el giro'))}</label>
+            <label><input type="checkbox" id="rl-sound" checked> ${escapeHtml(L('Efeitos sonoros', 'Sound effects', 'Efectos de sonido'))}</label>
           </div>
 
           <div style="display:flex;gap:8px;margin-bottom:8px;">
-            <input type="text" id="rl-new-opt" class="form-input" placeholder="Nova opção...">
-            <button type="button" id="rl-add-opt" class="btn btn-secondary btn-sm">Adicionar</button>
+            <input type="text" id="rl-new-opt" class="form-input" placeholder="${escapeHtml(L('Nova opção...', 'New option...', 'Nueva opción...'))}">
+            <button type="button" id="rl-add-opt" class="btn btn-secondary btn-sm">${escapeHtml(L('Adicionar', 'Add', 'Añadir'))}</button>
           </div>
           <div id="rl-options-list" style="max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;"></div>
 
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-            <button type="button" id="rl-auto-colors" class="btn btn-ghost btn-sm">Cores automáticas</button>
-            <button type="button" id="rl-save-preset" class="btn btn-ghost btn-sm">Salvar roleta</button>
-            <button type="button" id="rl-load-preset" class="btn btn-ghost btn-sm">Carregar salva</button>
+            <button type="button" id="rl-auto-colors" class="btn btn-ghost btn-sm">${escapeHtml(L('Cores automáticas', 'Auto colors', 'Colores automáticos'))}</button>
+            <button type="button" id="rl-save-preset" class="btn btn-ghost btn-sm">${escapeHtml(L('Salvar roleta', 'Save wheel', 'Guardar ruleta'))}</button>
+            <button type="button" id="rl-load-preset" class="btn btn-ghost btn-sm">${escapeHtml(L('Carregar salva', 'Load saved', 'Cargar guardada'))}</button>
           </div>
         </div>
       </div>
@@ -730,33 +849,28 @@ function mountRoulette(el) {
 
     <div class="form-grid">
       <div class="panel">
-        <h2 class="panel-title">Sorteio de Números</h2>
+        <h2 class="panel-title">${escapeHtml(L('Sorteio de Números', 'Number Draw', 'Sorteo de Números'))}</h2>
         <div class="form-grid" style="margin-top:10px;">
-          <div class="form-group"><label class="form-label" for="rn-min">Mínimo</label><input type="number" id="rn-min" class="form-input" value="1"></div>
-          <div class="form-group"><label class="form-label" for="rn-max">Máximo</label><input type="number" id="rn-max" class="form-input" value="100"></div>
-          <div class="form-group"><label class="form-label" for="rn-cnt">Quantidade</label><input type="number" id="rn-cnt" class="form-input" value="5" min="1"></div>
+          <div class="form-group"><label class="form-label" for="rn-min">${escapeHtml(L('Mínimo', 'Minimum', 'Mínimo'))}</label><input type="number" id="rn-min" class="form-input" value="1"></div>
+          <div class="form-group"><label class="form-label" for="rn-max">${escapeHtml(L('Máximo', 'Maximum', 'Máximo'))}</label><input type="number" id="rn-max" class="form-input" value="100"></div>
+          <div class="form-group"><label class="form-label" for="rn-cnt">${escapeHtml(L('Quantidade', 'Quantity', 'Cantidad'))}</label><input type="number" id="rn-cnt" class="form-input" value="5" min="1"></div>
         </div>
-        <label style="display:block;margin:8px 0;"><input type="checkbox" id="rn-rep"> Permitir repetição</label>
-        <button type="button" id="rn-btn" class="btn btn-secondary btn-sm">Sortear Números</button>
+        <label style="display:block;margin:8px 0;"><input type="checkbox" id="rn-rep"> ${escapeHtml(L('Permitir repetição', 'Allow repeats', 'Permitir repetición'))}</label>
+        <button type="button" id="rn-btn" class="btn btn-secondary btn-sm">${escapeHtml(L('Sortear Números', 'Draw Numbers', 'Sortear Números'))}</button>
         <div id="rn-res" style="margin-top:10px;"></div>
       </div>
 
       <div class="panel">
-        <h2 class="panel-title">Formação de Equipes</h2>
+        <h2 class="panel-title">${escapeHtml(L('Formação de Equipes', 'Team Generator', 'Formación de Equipos'))}</h2>
         <div class="form-group" style="margin-top:10px;">
-          <label class="form-label" for="tm-names">Participantes (1 por linha)</label>
-          <textarea id="tm-names" class="form-input" rows="4">Ana
-Bruno
-Carlos
-Daniela
-Eduardo
-Fernanda</textarea>
+          <label class="form-label" for="tm-names">${escapeHtml(L('Participantes (1 por linha)', 'Participants (1 per line)', 'Participantes (1 por línea)'))}</label>
+          <textarea id="tm-names" class="form-input" rows="4">${escapeHtml(defaultTeamNames)}</textarea>
         </div>
         <div class="form-group" style="margin-top:8px;">
-          <label class="form-label" for="tm-cnt">Número de equipes</label>
+          <label class="form-label" for="tm-cnt">${escapeHtml(L('Número de equipes', 'Number of teams', 'Número de equipos'))}</label>
           <input type="number" id="tm-cnt" class="form-input" value="2" min="2">
         </div>
-        <button type="button" id="tm-btn" class="btn btn-secondary btn-sm" style="margin-top:8px;">Sortear Equipes</button>
+        <button type="button" id="tm-btn" class="btn btn-secondary btn-sm" style="margin-top:8px;">${escapeHtml(L('Sortear Equipes', 'Generate Teams', 'Sortear Equipos'))}</button>
         <div id="tm-res" style="margin-top:10px;"></div>
       </div>
     </div>
@@ -818,11 +932,13 @@ Fernanda</textarea>
 
   function renderOptions() {
     const list = el.querySelector('#rl-options-list');
+    const rmLbl = L('Remover', 'Remove', 'Eliminar');
+    const colorLbl = L('Cor da opção', 'Option color', 'Color de la opción');
     list.innerHTML = options.map((o, i) => `
       <div style="display:flex;gap:6px;align-items:center;">
-        <input type="color" class="rl-opt-color" data-i="${i}" value="${o.color}" style="width:34px;height:32px;border:none;background:none;cursor:pointer;">
+        <input type="color" class="rl-opt-color" data-i="${i}" value="${o.color}" aria-label="${escapeHtml(colorLbl)}" style="width:34px;height:32px;border:none;background:none;cursor:pointer;">
         <input type="text" class="form-input rl-opt-label" data-i="${i}" value="${escapeHtml(o.label)}" style="flex:1;">
-        <button type="button" class="btn btn-ghost btn-sm rl-opt-del" data-i="${i}" aria-label="Remover">✕</button>
+        <button type="button" class="btn btn-ghost btn-sm rl-opt-del" data-i="${i}" aria-label="${escapeHtml(rmLbl)}">✕</button>
       </div>
     `).join('');
 
@@ -862,7 +978,7 @@ Fernanda</textarea>
   el.querySelector('#rl-save-preset').addEventListener('click', () => {
     try {
       localStorage.setItem(ROULETTE_STORAGE_KEY, JSON.stringify(options));
-      el.querySelector('#rl-winner-box').innerHTML = '<div class="result-box">Roleta salva localmente no navegador.</div>';
+      el.querySelector('#rl-winner-box').innerHTML = `<div class="result-box">${escapeHtml(L('Roleta salva localmente no navegador.', 'Wheel saved locally in the browser.', 'Ruleta guardada localmente en el navegador.'))}</div>`;
     } catch { /* ignore */ }
   });
 
@@ -873,7 +989,7 @@ Fernanda</textarea>
         options = JSON.parse(raw);
         renderOptions();
         drawWheel();
-        el.querySelector('#rl-winner-box').innerHTML = '<div class="result-box">Roleta carregada com sucesso.</div>';
+        el.querySelector('#rl-winner-box').innerHTML = `<div class="result-box">${escapeHtml(L('Roleta carregada com sucesso.', 'Wheel loaded successfully.', 'Ruleta cargada correctamente.'))}</div>`;
       }
     } catch { /* ignore */ }
   });
@@ -919,10 +1035,12 @@ Fernanda</textarea>
           : [];
         const allWinners = [options[winnerIdx], ...extraWinners];
         history.unshift(allWinners.map((w) => w.label).join(', '));
+        const resTitle = L('🎉 Resultado sorteado:', '🎉 Drawn result:', '🎉 Resultado sorteado:');
+        const histLbl = L('Últimos sorteios:', 'Recent draws:', 'Últimos sorteos:');
         el.querySelector('#rl-winner-box').innerHTML = `
           <div class="result-box">
-            <strong>🎉 Resultado sorteado:</strong> ${allWinners.map((w) => `<span class="badge-pill">${escapeHtml(w.label)}</span>`).join(' ')}
-            ${history.length > 1 ? `<div class="text-muted text-sm" style="margin-top:6px;">Últimos sorteios: ${escapeHtml(history.slice(0, 5).join(' · '))}</div>` : ''}
+            <strong>${escapeHtml(resTitle)}</strong> ${allWinners.map((w) => `<span class="badge-pill">${escapeHtml(w.label)}</span>`).join(' ')}
+            ${history.length > 1 ? `<div class="text-muted text-sm" style="margin-top:6px;">${escapeHtml(histLbl)} ${escapeHtml(history.slice(0, 5).join(' · '))}</div>` : ''}
           </div>
         `;
         if (removeWinner) {
@@ -945,7 +1063,7 @@ Fernanda</textarea>
         parseInt(el.querySelector('#rn-cnt').value, 10),
         el.querySelector('#rn-rep').checked
       );
-      out.innerHTML = `<div class="result-box"><strong>Sorteados:</strong> ${nums.join(', ')}</div>`;
+      out.innerHTML = `<div class="result-box"><strong>${escapeHtml(L('Sorteados:', 'Drawn:', 'Sorteados:'))}</strong> ${nums.join(', ')}</div>`;
     } catch (err) {
       out.innerHTML = `<div class="result-box error">${escapeHtml(err.message)}</div>`;
     }
@@ -956,7 +1074,7 @@ Fernanda</textarea>
     try {
       const names = el.querySelector('#tm-names').value.split('\n');
       const teams = formTeams(names, parseInt(el.querySelector('#tm-cnt').value, 10));
-      out.innerHTML = `<div class="result-box">${teams.map((t) => `<div><strong>${t.name}:</strong> ${escapeHtml(t.members.join(', '))}</div>`).join('')}</div>`;
+      out.innerHTML = `<div class="result-box">${teams.map((tm) => `<div><strong>${escapeHtml(tm.name)}:</strong> ${escapeHtml(tm.members.join(', '))}</div>`).join('')}</div>`;
     } catch (err) {
       out.innerHTML = `<div class="result-box error">${escapeHtml(err.message)}</div>`;
     }
