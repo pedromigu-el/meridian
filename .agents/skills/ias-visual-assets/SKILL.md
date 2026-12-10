@@ -5,10 +5,12 @@ description: Padrões IAS para criação de ilustrações SVG locais full-bleed 
 
 # Skill 04 — IAS: VISUAL ASSETS & ILLUSTRATION
 
-## 1. Regra de Ouro das Ilustrações de Cards
-- **Ocupação Visual:** Toda ilustração de card e Hero deve preencher **75% a 85%+** da área visual disponível, sem margens mortas.
-- **Full-Bleed Técnico:** Em `js/core/illustrations.js`, utilizar `preserveAspectRatio="xMidYMid slice"` com fundo integrado (`CARD_BG(accent)` contendo iluminação radial + grade técnica sutil) e container `.hub-card-visual` com `padding: 0` e SVG `width: 100%; height: 100%;`.
-- **Zero Dependências Externas:** Todas as ilustrações devem ser SVG inline 100% locais e leves — nunca URLs externas, CDNs ou imagens pesadas sem necessidade.
+## 1. Regra de Ouro: Composição Orientada ao Conteúdo (Sem Preenchimento Artificial)
+- **A composição é determinada pelo conteúdo, pela função e pela direção de arte — nunca pelo desejo de preencher espaço.**
+- Não existe uma porcentagem universal de ocupação visual:
+  - Em **módulos técnicos** (`electrical`, `science`, `digital`, `converters`), usar miniaturas técnicas compactas e limpas (`88×58px`) ao lado da hierarquia tipográfica, eliminando ruído decorativo.
+  - Em **módulos visuais** (`colors`, `world`, `food`, `image`), usar palcos visuais calmos e superfícies foscas (`#161B22`) sem grades de pontos nem brilhos radiais repetitivos.
+- **Zero Dependências Externas:** Todas as ilustrações devem ser SVG inline 100% locais e leves.
 
 ## 2. Coerência Temática e Diferenciação
 - Cada ferramenta deve ter composição visual fiel ao seu domínio:

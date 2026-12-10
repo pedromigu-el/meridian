@@ -6,10 +6,8 @@ const SVG_BASE = (inner, vb = '0 0 320 180') =>
   `<svg class="meridian-illus-svg" viewBox="${vb}" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${inner}</svg>`;
 
 const CARD_BG = (accent = '#F5CB45') => `
-  <rect width="160" height="100" fill="#13171D"/>
-  <circle cx="136" cy="18" r="64" fill="${accent}" fill-opacity="0.14"/>
-  <circle cx="22" cy="88" r="52" fill="${accent}" fill-opacity="0.08"/>
-  <path d="M0 25 H160 M0 50 H160 M0 75 H160 M40 0 V100 M80 0 V100 M120 0 V100" stroke="#FFFFFF" stroke-opacity="0.04" stroke-width="0.8"/>
+  <rect width="160" height="100" fill="#161B22"/>
+  <rect x="0" y="0" width="160" height="2" fill="${accent}" fill-opacity="0.35"/>
 `;
 
 export function getHeroIllustration(categoryId) {

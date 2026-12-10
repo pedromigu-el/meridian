@@ -5,6 +5,23 @@ import { storage } from './storage.js';
 import { getHeroIllustration, getToolIllustration } from './illustrations.js';
 import { getCategoryById, getToolsByCategory, getToolByRoute } from './registry.js';
 
+const MODULE_ARCHETYPE = {
+  electrical: 'technical',
+  science: 'technical',
+  digital: 'technical',
+  converters: 'technical',
+  colors: 'visual',
+  world: 'visual',
+  food: 'visual',
+  image: 'visual',
+  security: 'utility',
+  everyday: 'utility',
+  mobility: 'utility',
+  general: 'utility',
+  text: 'utility',
+  productivity: 'utility'
+};
+
 const MODULE_BADGES = {
   electrical: ['NBR 5410', 'NR-10', 'SVG Técnico'],
   science: ['Safe Parser', 'DEG / RAD', 'SI'],
@@ -97,17 +114,35 @@ export function renderModuleHub(container, categoryId, onNavigate) {
     groups.push({ key: 'all', label: '', items: tools });
   }
 
+  const archetype = MODULE_ARCHETYPE[categoryId] || 'utility';
+
   const renderCard = (tl, isFeatured = false) => {
     const isFav = storage.isFavorite(tl.id);
     const title = pickText(tl, 'name');
     const desc = pickText(tl, 'desc');
     const badge = pickText(tl, 'groupLabel') || catName;
     const illus = getToolIllustration(tl.illustration || categoryId);
+
+    if (archetype === 'technical' && !isFeatured) {
+      return `
+        <article class="hub-tool-card hub-card-tech" data-route="${escapeHtml(tl.route)}" tabindex="0" role="button" aria-label="${escapeHtml(title)}">
+          <div class="hub-tech-thumb" aria-hidden="true">${illus}</div>
+          <div class="hub-card-body">
+            <div class="hub-card-top-meta">
+              <span class="hub-card-eyebrow">${escapeHtml(badge)}</span>
+              <button type="button" class="hub-fav-inline ${isFav ? 'active' : ''}" data-fav="${escapeHtml(tl.id)}" aria-label="${escapeHtml(ui.favorite)}" title="${escapeHtml(ui.favorite)}">${isFav ? '★' : '☆'}</button>
+            </div>
+            <h3 class="hub-card-title">${escapeHtml(title)}</h3>
+            <p class="hub-card-desc">${escapeHtml(desc)}</p>
+          </div>
+          <span class="hub-tech-arrow" aria-hidden="true">→</span>
+        </article>
+      `;
+    }
+
     return `
       <article class="hub-tool-card ${isFeatured ? 'hub-card-featured' : ''}" data-route="${escapeHtml(tl.route)}" tabindex="0" role="button" aria-label="${escapeHtml(title)}">
         <div class="hub-card-visual">
-          <div class="hub-card-grid-bg" aria-hidden="true"></div>
-          <div class="hub-card-glow" aria-hidden="true"></div>
           <div class="hub-card-illus-wrap">${illus}</div>
           ${isFeatured ? `<span class="hub-featured-pill">${escapeHtml(ui.featuredTag)}</span>` : ''}
           <button type="button" class="hub-fav-btn ${isFav ? 'active' : ''}" data-fav="${escapeHtml(tl.id)}" aria-label="${escapeHtml(ui.favorite)}" title="${escapeHtml(ui.favorite)}">
@@ -129,10 +164,8 @@ export function renderModuleHub(container, categoryId, onNavigate) {
   };
 
   container.innerHTML = `
-    <div class="module-hub-view" data-module="${escapeHtml(categoryId)}">
+    <div class="module-hub-view ias-archetype-${archetype}" data-module="${escapeHtml(categoryId)}">
       <section class="module-hero">
-        <div class="module-hero-bg-grid" aria-hidden="true"></div>
-        <div class="module-hero-glow" aria-hidden="true"></div>
         <div class="module-hero-copy">
           <div class="module-hero-meta">
             <span class="module-hero-eyebrow">${escapeHtml(catName)}</span>
@@ -165,8 +198,8 @@ export function renderModuleHub(container, categoryId, onNavigate) {
                 <span class="hub-group-count">${g.items.length}</span>
               </div>
             ` : ''}
-            <div class="hub-tools-grid ${g.items.length === 2 ? 'hub-grid-duo' : ''}">
-              ${g.items.map((tl, i) => renderCard(tl, gIdx === 0 && i === 0 && g.items.length >= 3)).join('')}
+            <div class="hub-tools-grid ${archetype === 'technical' ? 'hub-grid-tech' : (g.items.length === 2 ? 'hub-grid-duo' : '')}">
+              ${g.items.map((tl, i) => renderCard(tl, archetype !== 'technical' && gIdx === 0 && i === 0 && g.items.length >= 3)).join('')}
             </div>
           </section>
         `).join('')}
@@ -181,7 +214,7 @@ export function renderModuleHub(container, categoryId, onNavigate) {
   container.querySelectorAll('.hub-tool-card').forEach((card) => {
     const open = () => onNavigate(card.dataset.route);
     card.addEventListener('click', (e) => {
-      if (e.target.closest('.hub-fav-btn')) return;
+      if (e.target.closest('.hub-fav-btn, .hub-fav-inline')) return;
       open();
     });
     card.addEventListener('keydown', (e) => {
@@ -192,7 +225,7 @@ export function renderModuleHub(container, categoryId, onNavigate) {
     });
   });
 
-  container.querySelectorAll('.hub-fav-btn').forEach((btn) => {
+  container.querySelectorAll('.hub-fav-btn, .hub-fav-inline').forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       const id = btn.dataset.fav;

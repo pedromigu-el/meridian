@@ -10,8 +10,8 @@ description: Padrão oficial IAS — Human Premium Design Standard do MERIDIAN. 
 
 ### Pilares Obrigatórios
 1. **Originalidade com Identidade:** Preservar grafite (`#15191F`), superfícies (`#222933`) e amarelo institucional (`#F5CB45`) combinados às 14 paletas assinadas de módulo (`[data-module="..."]`).
-2. **Arte Protagonista:** Imagens e ilustrações SVG devem participar da composição do card (ocupação de **75% a 85%+** da área visual), nunca parecer ícones minúsculos perdidos em caixas vazias.
-3. **Hierarquia Editorial:** Títulos display com tracking justo (`-0.025em` a `-0.035em`), descrições curtas e objetivas, dados numéricos em `monospace`, e CTAs claros.
+2. **Composição Orientada ao Conteúdo (Content-Driven Design & Restraint):** A composição e o tamanho da ilustração são determinados pela função da ferramenta — **nunca** por uma regra universal de preenchimento de espaço. Módulos técnicos (`electrical`, `science`, `digital`, `converters`) usam arquétipo técnico compacto (precisão Linear/Stripe); módulos visuais (`colors`, `world`, `food`, `image`) usam arquétipo editorial visual; módulos utilitários usam arquétipo de decisão rápida.
+3. **Contenção Visual (Restraint):** Proibido acumular grades de fundo, brilhos radiais decorativos, sombras pesadas e bordas neon simultâneas. Premium significa precisão tipográfica, superfícies foscas limpas e hierarquia clara.
 4. **Funcionalidade acima de Decoração:** Nenhum efeito visual pode prejudicar leitura, contraste WCAG ou performance em dispositivos modestos.
 
 ## 2. O que o IAS Rejeita Explicitamente

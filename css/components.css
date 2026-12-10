@@ -1875,3 +1875,116 @@
     min-height: 184px;
   }
 }
+
+/* ============================================================
+   MERIDIAN SUPREMA IAS — EDITORIAL RESTRAINT & 3 HUB ARCHETYPES
+   (Content-Driven Composition, Zero Decorative Glow/Grid Noise)
+   ============================================================ */
+.module-hub-view .module-hero {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+}
+
+.module-hero-stage {
+  background: #161B22;
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+
+.module-hub-view .hub-tool-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  box-shadow: none;
+  border-radius: 16px;
+}
+
+.module-hub-view .hub-tool-card:hover,
+.module-hub-view .hub-tool-card:focus-visible {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--mod-accent) 65%, var(--border));
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
+}
+
+/* Technical Archetype (Electrical, Science, Digital, Converters) — Linear/Stripe Precision */
+.hub-grid-tech {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.hub-card-tech {
+  flex-direction: row;
+  align-items: center;
+  padding: 16px 18px;
+  gap: 16px;
+}
+
+.hub-tech-thumb {
+  width: 88px;
+  height: 58px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #161B22;
+}
+
+.hub-tech-thumb .meridian-illus-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hub-card-tech .hub-card-body {
+  padding: 0;
+  min-width: 0;
+}
+
+.hub-card-tech .hub-card-top-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.hub-card-tech .hub-card-title {
+  font-size: 1rem;
+  margin-bottom: 4px;
+}
+
+.hub-card-tech .hub-card-desc {
+  margin: 0;
+  font-size: 0.84rem;
+}
+
+.hub-fav-inline {
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.95rem;
+  padding: 2px 4px;
+  line-height: 1;
+}
+
+.hub-fav-inline:hover,
+.hub-fav-inline.active {
+  color: var(--accent);
+}
+
+.hub-tech-arrow {
+  color: var(--text-muted);
+  font-size: 1rem;
+  flex-shrink: 0;
+  transition: transform 160ms ease, color 160ms ease;
+}
+
+.hub-card-tech:hover .hub-tech-arrow {
+  color: var(--mod-accent);
+  transform: translateX(3px);
+}
+
+@media (max-width: 820px) {
+  .hub-grid-tech { grid-template-columns: 1fr; }
+}
