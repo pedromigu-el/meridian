@@ -85,7 +85,7 @@
 }
 
 /* IAS theme family: each atmosphere keeps the same component system. */
-[data-theme="solar"], [data-theme="nebula"], [data-theme="aurora"], [data-theme="ocean"], [data-theme="volcano"], [data-theme="forest"], [data-theme="eclipse"], [data-theme="coral"], [data-theme="frost"], [data-theme="desert"] { --accent-hover: color-mix(in srgb, var(--accent) 82%, white); --accent-soft: var(--accent); --accent-ink: var(--bg-primary); --border: color-mix(in srgb, var(--text-secondary) 28%, var(--bg-surface)); --accent-muted: color-mix(in srgb, var(--accent) 16%, transparent); --accent-border: color-mix(in srgb, var(--accent) 48%, transparent); }
+[data-theme="solar"], [data-theme="nebula"], [data-theme="aurora"], [data-theme="ocean"], [data-theme="volcano"], [data-theme="forest"], [data-theme="eclipse"], [data-theme="coral"], [data-theme="frost"], [data-theme="desert"] { --accent-hover: color-mix(in srgb, var(--accent) 82%, white); --accent-soft: var(--accent); --accent-ink: var(--bg-primary); --border: color-mix(in srgb, var(--text-secondary) 28%, var(--bg-surface)); --accent-muted: color-mix(in srgb, var(--accent) 16%, transparent); --accent-border: color-mix(in srgb, var(--accent) 48%, transparent); --bg-surface-elevated: color-mix(in srgb, var(--bg-surface) 82%, var(--text-primary)); --bg-input: color-mix(in srgb, var(--bg-surface) 88%, var(--text-primary)); --bg-code: color-mix(in srgb, var(--bg-primary) 82%, var(--bg-surface)); --text-muted: color-mix(in srgb, var(--text-secondary) 72%, var(--bg-primary)); --success:#34D399;--warning:#F59E0B;--danger:#F87171;--info:#60A5FA; }
 [data-theme="solar"] { --bg-primary:#171B22;--bg-surface:#222A34;--text-primary:#EDF1F7;--text-secondary:#AAB4C2;--accent:#F5CB45; }
 [data-theme="nebula"] { --bg-primary:#171426;--bg-surface:#29223C;--text-primary:#E5DFF5;--text-secondary:#BDB0D5;--accent:#A78BFA; }
 [data-theme="aurora"] { --bg-primary:#102321;--bg-surface:#1B3430;--text-primary:#E0F2F1;--text-secondary:#A8C9C2;--accent:#5EEAD4; }
@@ -97,16 +97,16 @@
 [data-theme="frost"] { --bg-primary:#17232D;--bg-surface:#253746;--text-primary:#E0F2FE;--text-secondary:#B4C9D8;--accent:#BAE6FD; }
 [data-theme="desert"] { --bg-primary:#282019;--bg-surface:#3A2E24;--text-primary:#F5E9D8;--text-secondary:#D0BDA5;--accent:#D6A66B; }
 [data-appearance="light"] { filter: none; }
-[data-appearance="light"][data-theme="solar"]{--bg-primary:#FFF9E8;--bg-surface:#FFFFFF;--text-primary:#171B22;--text-secondary:#596273;}
-[data-appearance="light"][data-theme="nebula"]{--bg-primary:#F7F2FF;--bg-surface:#FFFFFF;--text-primary:#241B35;--text-secondary:#66587D;}
-[data-appearance="light"][data-theme="aurora"]{--bg-primary:#EFFBF8;--bg-surface:#FFFFFF;--text-primary:#102321;--text-secondary:#50716B;}
-[data-appearance="light"][data-theme="ocean"]{--bg-primary:#F0F8FF;--bg-surface:#FFFFFF;--text-primary:#101E30;--text-secondary:#526B83;}
-[data-appearance="light"][data-theme="volcano"]{--bg-primary:#FFF4F0;--bg-surface:#FFFFFF;--text-primary:#241715;--text-secondary:#74564D;}
-[data-appearance="light"][data-theme="forest"]{--bg-primary:#F3FAF1;--bg-surface:#FFFFFF;--text-primary:#15221B;--text-secondary:#54705A;}
-[data-appearance="light"][data-theme="eclipse"]{--bg-primary:#F5F5F7;--bg-surface:#FFFFFF;--text-primary:#111318;--text-secondary:#62646E;}
-[data-appearance="light"][data-theme="coral"]{--bg-primary:#FFF3F6;--bg-surface:#FFFFFF;--text-primary:#251A20;--text-secondary:#765B66;}
-[data-appearance="light"][data-theme="frost"]{--bg-primary:#F1F9FF;--bg-surface:#FFFFFF;--text-primary:#17232D;--text-secondary:#526D80;}
-[data-appearance="light"][data-theme="desert"]{--bg-primary:#FFF8EF;--bg-surface:#FFFFFF;--text-primary:#282019;--text-secondary:#705F4E;}
+[data-appearance="light"][data-theme="solar"]{--bg-primary:#FFF9E8;--bg-surface:#FFFFFF;--text-primary:#171B22;--text-secondary:#596273;--accent:#9B7700;}
+[data-appearance="light"][data-theme="nebula"]{--bg-primary:#F7F2FF;--bg-surface:#FFFFFF;--text-primary:#241B35;--text-secondary:#66587D;--accent:#6D4CC1;}
+[data-appearance="light"][data-theme="aurora"]{--bg-primary:#EFFBF8;--bg-surface:#FFFFFF;--text-primary:#102321;--text-secondary:#50716B;--accent:#087F76;}
+[data-appearance="light"][data-theme="ocean"]{--bg-primary:#F0F8FF;--bg-surface:#FFFFFF;--text-primary:#101E30;--text-secondary:#526B83;--accent:#075CB0;}
+[data-appearance="light"][data-theme="volcano"]{--bg-primary:#FFF4F0;--bg-surface:#FFFFFF;--text-primary:#241715;--text-secondary:#74564D;--accent:#B43A1F;}
+[data-appearance="light"][data-theme="forest"]{--bg-primary:#F3FAF1;--bg-surface:#FFFFFF;--text-primary:#15221B;--text-secondary:#54705A;--accent:#447A2F;}
+[data-appearance="light"][data-theme="eclipse"]{--bg-primary:#F5F5F7;--bg-surface:#FFFFFF;--text-primary:#111318;--text-secondary:#62646E;--accent:#8A681D;}
+[data-appearance="light"][data-theme="coral"]{--bg-primary:#FFF3F6;--bg-surface:#FFFFFF;--text-primary:#251A20;--text-secondary:#765B66;--accent:#B83A52;}
+[data-appearance="light"][data-theme="frost"]{--bg-primary:#F1F9FF;--bg-surface:#FFFFFF;--text-primary:#17232D;--text-secondary:#526D80;--accent:#2D6FA8;}
+[data-appearance="light"][data-theme="desert"]{--bg-primary:#FFF8EF;--bg-surface:#FFFFFF;--text-primary:#282019;--text-secondary:#705F4E;--accent:#8A5B23;}
 
 :root {
   --font-sans: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Arial, sans-serif;

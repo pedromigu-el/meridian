@@ -35,6 +35,8 @@ function applyTheme(theme) {
   document.documentElement.style.colorScheme = match[2];
   document.getElementById('theme-icon-sun')?.classList.toggle('hidden', match[2] === 'dark');
   document.getElementById('theme-icon-moon')?.classList.toggle('hidden', match[2] === 'light');
+  const topbarTheme = document.getElementById('theme-select-topbar');
+  if (topbarTheme) topbarTheme.value = theme;
   document.querySelectorAll('[data-theme-choice]').forEach((el) => el.classList.toggle('is-active', el.dataset.themeChoice === theme));
 }
 
@@ -50,6 +52,7 @@ initLocale(storage.getLocale());
 
 const langTopbar = document.getElementById('lang-select-topbar');
 const langModal = document.getElementById('lang-select-modal');
+const themeTopbar = document.getElementById('theme-select-topbar');
 
 const FLAG_DATA_URIS = {
   'pt-BR': `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 16"><rect width="24" height="16" rx="2" fill="#009B3A"/><polygon points="12,2 21,8 12,14 3,8" fill="#FFDF00"/><circle cx="12" cy="8" r="3.4" fill="#002776"/><path d="M9.1 7.6c1.9-.6 3.9-.3 5.7.7" stroke="#FFFFFF" stroke-width="0.7" fill="none"/></svg>')}")`,
@@ -67,6 +70,13 @@ function applyStaticTranslations() {
   if (langModal) {
     langModal.value = loc;
     langModal.style.backgroundImage = flagBg;
+  }
+  if (themeTopbar) {
+    const labels = THEME_LABELS[loc] || THEME_LABELS['pt-BR'];
+    const currentTheme = storage.getTheme();
+    themeTopbar.innerHTML = THEMES.map((theme) => `<optgroup label="${labels[theme.id]}"><option value="${theme.id}-dark">${labels[theme.id]} · Dark</option><option value="${theme.id}-light">${labels[theme.id]} · Light</option></optgroup>`).join('');
+    themeTopbar.value = currentTheme;
+    themeTopbar.setAttribute('aria-label', loc === 'en-US' ? 'Visual theme' : loc === 'es-ES' ? 'Tema visual' : 'Tema visual');
   }
 
   const tagline = document.querySelector('.brand-tagline');
@@ -139,6 +149,7 @@ function handleLocaleChange(nextLocale) {
 
 langTopbar?.addEventListener('change', (e) => handleLocaleChange(e.target.value));
 langModal?.addEventListener('change', (e) => handleLocaleChange(e.target.value));
+themeTopbar?.addEventListener('change', (e) => { storage.setTheme(e.target.value); applyTheme(e.target.value); });
 
 subscribeLocale(() => {
   applyStaticTranslations();
