@@ -6,6 +6,7 @@ import { ICONS } from './core/icons.js';
 import { storage } from './core/storage.js';
 import { escapeHtml, normalizeText, showToast } from './core/utils.js';
 import { initLocale, setLocale, getLocale, subscribeLocale, t, localizeDOM } from './core/i18n.js';
+import { THEMES, THEME_LABELS } from './core/themes.js';
 
 // Lazy-loaded module cache (carrega cada módulo sob demanda para inicialização ultrarrápida)
 const loadedModules = new Map();
@@ -28,9 +29,20 @@ const favCountBadge = document.getElementById('fav-count-badge');
 
 // Theme
 function applyTheme(theme) {
-  document.documentElement.setAttribute('data-theme', theme);
-  document.getElementById('theme-icon-sun')?.classList.toggle('hidden', theme === 'dark');
-  document.getElementById('theme-icon-moon')?.classList.toggle('hidden', theme === 'light');
+  const match = String(theme).match(/^([a-z]+)-(dark|light)$/) || ['','solar','dark'];
+  document.documentElement.setAttribute('data-theme', match[1]);
+  document.documentElement.setAttribute('data-appearance', match[2]);
+  document.documentElement.style.colorScheme = match[2];
+  document.getElementById('theme-icon-sun')?.classList.toggle('hidden', match[2] === 'dark');
+  document.getElementById('theme-icon-moon')?.classList.toggle('hidden', match[2] === 'light');
+  document.querySelectorAll('[data-theme-choice]').forEach((el) => el.classList.toggle('is-active', el.dataset.themeChoice === theme));
+}
+
+function renderThemeSettings() {
+  const grid = document.getElementById('theme-grid'); if (!grid) return;
+  const labels = THEME_LABELS[getLocale()] || THEME_LABELS['pt-BR']; const current = storage.getTheme();
+  grid.innerHTML = THEMES.map((theme) => [`${theme.id}-dark`, `${theme.id}-light`].map((variant) => `<button type="button" class="theme-card ${variant===current?'is-active':''}" data-theme-choice="${variant}" role="listitem" aria-pressed="${variant===current}"><span class="theme-swatch" style="--swatch-bg:${theme.bg};--swatch-accent:${theme.accent}"></span><strong>${labels[theme.id]} · ${variant.endsWith('dark')?'Dark':'Light'}</strong><small>${theme.accent} · ${theme.secondary}</small></button>`).join('')).join('');
+  grid.querySelectorAll('[data-theme-choice]').forEach((button) => button.addEventListener('click', () => { storage.setTheme(button.dataset.themeChoice); applyTheme(storage.getTheme()); renderThemeSettings(); }));
 }
 
 applyTheme(storage.getTheme());
@@ -135,7 +147,8 @@ subscribeLocale(() => {
 applyStaticTranslations();
 
 document.getElementById('theme-toggle-btn')?.addEventListener('click', () => {
-  const next = storage.getTheme() === 'dark' ? 'light' : 'dark';
+  const [name, mode] = storage.getTheme().split('-');
+  const next = `${name}-${mode === 'dark' ? 'light' : 'dark'}`;
   storage.setTheme(next);
   applyTheme(next);
 });
@@ -473,10 +486,14 @@ document.addEventListener('keydown', (e) => {
 const settingsModal = document.getElementById('settings-modal');
 document.getElementById('open-settings-btn')?.addEventListener('click', () => {
   settingsModal?.classList.remove('hidden');
+  renderThemeSettings();
   closeSidebar();
 });
 document.getElementById('close-settings-btn')?.addEventListener('click', () => {
   settingsModal?.classList.add('hidden');
+});
+document.getElementById('restore-theme-btn')?.addEventListener('click', () => {
+  storage.setTheme('solar-dark'); applyTheme(storage.getTheme()); renderThemeSettings();
 });
 
 document.getElementById('export-json-btn')?.addEventListener('click', () => {

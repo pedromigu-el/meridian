@@ -5,9 +5,11 @@ const STORAGE_KEY = 'meridian_v1_state';
 const VALID_LOCALES = ['pt-BR', 'en-US', 'es-ES'];
 const SENSITIVE_TOOL_RE = /(password|passphrase|security|sec-pwd|token|secret|credential)/i;
 
+const VALID_THEMES = ['solar','nebula','aurora','ocean','volcano','forest','eclipse','coral','frost','desert'];
+function normalizeTheme(theme) { if (theme === 'light' || theme === 'dark') return `solar-${theme}`; const m=String(theme||'').match(/^([a-z]+)-(dark|light)$/); return m && VALID_THEMES.includes(m[1]) ? `${m[1]}-${m[2]}` : 'solar-dark'; }
 const DEFAULT_STATE = {
   version: 1,
-  theme: 'dark',
+  theme: 'solar-dark',
   locale: 'pt-BR',
   historyEnabled: true,
   favorites: [],
@@ -36,7 +38,7 @@ function loadState() {
     const parsed = JSON.parse(raw);
     return {
       version: 1,
-      theme: parsed.theme === 'light' ? 'light' : 'dark',
+      theme: normalizeTheme(parsed.theme),
       locale: VALID_LOCALES.includes(parsed.locale) ? parsed.locale : 'pt-BR',
       historyEnabled: parsed.historyEnabled !== false,
       favorites: Array.isArray(parsed.favorites) ? parsed.favorites : [],
@@ -72,7 +74,7 @@ export const storage = {
   },
 
   setTheme(theme) {
-    state.theme = theme === 'light' ? 'light' : 'dark';
+    state.theme = normalizeTheme(theme);
     persist();
   },
 
@@ -168,7 +170,7 @@ export const storage = {
     }
     state = {
       version: 1,
-      theme: parsed.theme === 'light' ? 'light' : 'dark',
+      theme: normalizeTheme(parsed.theme),
       locale: VALID_LOCALES.includes(parsed.locale) ? parsed.locale : 'pt-BR',
       historyEnabled: parsed.historyEnabled !== false,
       favorites: Array.isArray(parsed.favorites) ? parsed.favorites.filter((x) => typeof x === 'string') : [],
