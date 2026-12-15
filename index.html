@@ -6,6 +6,27 @@
   <meta name="description" content="MERIDIAN — Plataforma digital de ferramentas, calculadoras, conversores e recursos técnicos para engenharia elétrica, produtividade e cotidiano.">
   <title>MERIDIAN — Tudo o que você precisa. Em um só lugar.</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2315191F'/%3E%3Cpath d='M6 24V8h4l6 9 6-9h4v16h-3.8V14.5L16 23.5l-6.2-9V24H6z' fill='%23F5CB45'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var valid = ['solar','nebula','aurora','ocean','volcano','forest','eclipse','coral','frost','desert'];
+        var raw = localStorage.getItem('meridian_v1_state');
+        var saved = raw ? (JSON.parse(raw).theme || 'solar-dark') : 'solar-dark';
+        if (saved === 'dark' || saved === 'light') saved = 'solar-' + saved;
+        var m = String(saved).toLowerCase().match(/^([a-z]+)-(dark|light)$/);
+        var theme = (m && valid.indexOf(m[1]) !== -1) ? m[1] : 'solar';
+        var appearance = (m && valid.indexOf(m[1]) !== -1) ? m[2] : 'dark';
+        var el = document.documentElement;
+        el.setAttribute('data-theme', theme);
+        el.setAttribute('data-appearance', appearance);
+        el.style.colorScheme = appearance;
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'solar');
+        document.documentElement.setAttribute('data-appearance', 'dark');
+        document.documentElement.style.colorScheme = 'dark';
+      }
+    })();
+  </script>
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
@@ -23,7 +44,7 @@
           <span class="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
               <rect width="32" height="32" rx="7" fill="var(--accent)"/>
-              <path d="M7 23V9h3.6l5.4 8.2L21.4 9H25v14h-3.4v-8.4L16 22.8l-5.6-8.2V23H7z" fill="#15191F"/>
+              <path d="M7 23V9h3.6l5.4 8.2L21.4 9H25v14h-3.4v-8.4L16 22.8l-5.6-8.2V23H7z" fill="var(--accent-ink)"/>
             </svg>
           </span>
           <span class="brand-text">
@@ -68,13 +89,41 @@
         </div>
 
         <div class="topbar-actions">
-          <select id="lang-select-topbar" class="form-select lang-select-with-flag" aria-label="Idioma" style="width:auto; min-height:38px; padding:4px 10px 4px 38px; font-size:0.84rem; background-repeat:no-repeat; background-position:10px center; background-size:20px 14px;">
+          <select id="lang-select-topbar" class="form-select lang-select-with-flag" aria-label="Idioma">
             <option value="pt-BR">PT-BR</option>
             <option value="en-US">EN-US</option>
             <option value="es-ES">ES-ES</option>
           </select>
-          <label class="sr-only" for="theme-select-topbar">Tema visual</label>
-          <select id="theme-select-topbar" class="form-select theme-select-topbar" aria-label="Tema visual"></select>
+
+          <div class="theme-switcher" id="theme-switcher">
+            <button
+              id="theme-picker-btn"
+              class="theme-picker-trigger"
+              type="button"
+              aria-haspopup="true"
+              aria-expanded="false"
+              aria-controls="theme-picker-menu"
+              aria-label="Selecionar tema visual"
+            >
+              <span class="theme-trigger-swatch" id="theme-trigger-swatch" aria-hidden="true"></span>
+              <span class="theme-trigger-label" id="theme-trigger-label">Solar</span>
+              <svg class="theme-trigger-chevron" viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div id="theme-picker-menu" class="theme-picker-menu hidden" role="dialog" aria-label="Seletor de tema visual">
+              <div class="theme-picker-head">
+                <div>
+                  <strong id="theme-picker-title">Tema Visual</strong>
+                  <span id="theme-picker-subtitle" class="theme-picker-subtitle">10 atmosferas · Escuro e Claro</span>
+                </div>
+                <div class="theme-mode-segment" role="group" aria-label="Modo de aparência">
+                  <button type="button" class="theme-mode-btn" id="theme-mode-dark" data-mode-choice="dark" aria-pressed="true">Escuro</button>
+                  <button type="button" class="theme-mode-btn" id="theme-mode-light" data-mode-choice="light" aria-pressed="false">Claro</button>
+                </div>
+              </div>
+              <div id="theme-picker-grid" class="theme-picker-grid" role="listbox" aria-label="Temas oficiais"></div>
+            </div>
+          </div>
+
           <a href="#/favorites" id="favorites-link" class="icon-btn" title="Favoritos" aria-label="Ver favoritos">
             <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
             <span id="fav-count-badge" class="badge-pill hidden">0</span>
@@ -119,11 +168,6 @@
         </div>
 
         <p class="text-secondary" id="settings-desc">Seus favoritos, histórico e preferências ficam salvos apenas no navegador (<code>localStorage</code>). Você pode exportar ou importar um arquivo JSON a qualquer momento.</p>
-
-        <section class="appearance-settings" aria-labelledby="appearance-title">
-          <div class="appearance-heading"><div><h3 id="appearance-title">Aparência e Personalização</h3><p id="appearance-desc" class="text-secondary">Escolha uma atmosfera Meridian e sua variante de contraste.</p></div><button id="restore-theme-btn" class="btn btn-ghost btn-sm" type="button">Restaurar Solar</button></div>
-          <div id="theme-grid" class="theme-grid" role="list"></div>
-        </section>
 
         <div class="settings-actions-grid">
           <button id="export-json-btn" class="btn btn-primary" type="button">Exportar Configurações (JSON)</button>

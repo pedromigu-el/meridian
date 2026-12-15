@@ -6,7 +6,7 @@ import { ICONS } from './core/icons.js';
 import { storage } from './core/storage.js';
 import { escapeHtml, normalizeText, showToast } from './core/utils.js';
 import { initLocale, setLocale, getLocale, subscribeLocale, t, localizeDOM } from './core/i18n.js';
-import { THEMES, THEME_LABELS } from './core/themes.js';
+import { THEMES, parseTheme, getThemeLabel, getThemeDescription, getAppearanceLabel } from './core/themes.js';
 
 // Lazy-loaded module cache (carrega cada módulo sob demanda para inicialização ultrarrápida)
 const loadedModules = new Map();
@@ -27,32 +27,166 @@ const searchInput = document.getElementById('global-search');
 const searchDropdown = document.getElementById('search-results-dropdown');
 const favCountBadge = document.getElementById('fav-count-badge');
 
-// Theme
+// Theme System (Topbar Picker + Quick Dark/Light Toggle)
+const themeSwitcher = document.getElementById('theme-switcher');
+const themePickerBtn = document.getElementById('theme-picker-btn');
+const themePickerMenu = document.getElementById('theme-picker-menu');
+const themePickerGrid = document.getElementById('theme-picker-grid');
+const themeTriggerSwatch = document.getElementById('theme-trigger-swatch');
+const themeTriggerLabel = document.getElementById('theme-trigger-label');
+const themeModeDarkBtn = document.getElementById('theme-mode-dark');
+const themeModeLightBtn = document.getElementById('theme-mode-light');
+
+function closeThemeMenu(returnFocus = false) {
+  if (!themePickerMenu || !themePickerBtn) return;
+  themePickerMenu.classList.add('hidden');
+  themePickerBtn.setAttribute('aria-expanded', 'false');
+  if (returnFocus) themePickerBtn.focus();
+}
+
+function openThemeMenu() {
+  if (!themePickerMenu || !themePickerBtn) return;
+  renderThemePicker();
+  themePickerMenu.classList.remove('hidden');
+  themePickerBtn.setAttribute('aria-expanded', 'true');
+  const activeOpt = themePickerGrid?.querySelector('[aria-selected="true"]');
+  if (activeOpt) activeOpt.focus();
+}
+
+function updateThemeTriggerUI(theme) {
+  const { id, appearance } = parseTheme(theme);
+  const loc = getLocale();
+  const themeObj = THEMES.find((item) => item.id === id) || THEMES[0];
+  const palette = themeObj[appearance] || themeObj.dark;
+  const label = getThemeLabel(id, loc);
+  const modeLabel = getAppearanceLabel(appearance, loc);
+  if (themeTriggerLabel) themeTriggerLabel.textContent = label;
+  if (themeTriggerSwatch) {
+    themeTriggerSwatch.style.setProperty('--swatch-bg', palette.bg);
+    themeTriggerSwatch.style.setProperty('--swatch-accent', palette.accent);
+  }
+  if (themePickerBtn) {
+    themePickerBtn.setAttribute('title', `${t('app.themePickerTitle')}: ${label} (${modeLabel})`);
+    themePickerBtn.setAttribute('aria-label', `${t('app.themePickerAria')}: ${label} (${modeLabel})`);
+  }
+  if (themeModeDarkBtn && themeModeLightBtn) {
+    themeModeDarkBtn.classList.toggle('is-active', appearance === 'dark');
+    themeModeDarkBtn.setAttribute('aria-pressed', String(appearance === 'dark'));
+    themeModeLightBtn.classList.toggle('is-active', appearance === 'light');
+    themeModeLightBtn.setAttribute('aria-pressed', String(appearance === 'light'));
+  }
+}
+
 function applyTheme(theme) {
-  const match = String(theme).match(/^([a-z]+)-(dark|light)$/) || ['','solar','dark'];
-  document.documentElement.setAttribute('data-theme', match[1]);
-  document.documentElement.setAttribute('data-appearance', match[2]);
-  document.documentElement.style.colorScheme = match[2];
-  document.getElementById('theme-icon-sun')?.classList.toggle('hidden', match[2] === 'dark');
-  document.getElementById('theme-icon-moon')?.classList.toggle('hidden', match[2] === 'light');
-  const topbarTheme = document.getElementById('theme-select-topbar');
-  if (topbarTheme) topbarTheme.value = theme;
-  document.querySelectorAll('[data-theme-choice]').forEach((el) => el.classList.toggle('is-active', el.dataset.themeChoice === theme));
+  const parsed = parseTheme(theme);
+  document.documentElement.setAttribute('data-theme', parsed.id);
+  document.documentElement.setAttribute('data-appearance', parsed.appearance);
+  document.documentElement.style.colorScheme = parsed.appearance;
+  document.getElementById('theme-icon-sun')?.classList.toggle('hidden', parsed.appearance === 'dark');
+  document.getElementById('theme-icon-moon')?.classList.toggle('hidden', parsed.appearance === 'light');
+  updateThemeTriggerUI(parsed.full);
+  if (themePickerMenu && !themePickerMenu.classList.contains('hidden')) {
+    renderThemePicker();
+  }
 }
 
-function renderThemeSettings() {
-  const grid = document.getElementById('theme-grid'); if (!grid) return;
-  const labels = THEME_LABELS[getLocale()] || THEME_LABELS['pt-BR']; const current = storage.getTheme();
-  grid.innerHTML = THEMES.map((theme) => [`${theme.id}-dark`, `${theme.id}-light`].map((variant) => `<button type="button" class="theme-card ${variant===current?'is-active':''}" data-theme-choice="${variant}" role="listitem" aria-pressed="${variant===current}"><span class="theme-swatch" style="--swatch-bg:${theme.bg};--swatch-accent:${theme.accent}"></span><strong>${labels[theme.id]} · ${variant.endsWith('dark')?'Dark':'Light'}</strong><small>${theme.accent} · ${theme.secondary}</small></button>`).join('')).join('');
-  grid.querySelectorAll('[data-theme-choice]').forEach((button) => button.addEventListener('click', () => { storage.setTheme(button.dataset.themeChoice); applyTheme(storage.getTheme()); renderThemeSettings(); }));
+function renderThemePicker() {
+  if (!themePickerGrid) return;
+  const loc = getLocale();
+  const current = parseTheme(storage.getTheme());
+  const modeLabel = getAppearanceLabel(current.appearance, loc);
+
+  const titleEl = document.getElementById('theme-picker-title');
+  const subEl = document.getElementById('theme-picker-subtitle');
+  if (titleEl) titleEl.textContent = t('app.themePickerTitle');
+  if (subEl) subEl.textContent = t('app.themePickerSubtitle');
+  if (themeModeDarkBtn) themeModeDarkBtn.textContent = getAppearanceLabel('dark', loc);
+  if (themeModeLightBtn) themeModeLightBtn.textContent = getAppearanceLabel('light', loc);
+  if (themePickerMenu) themePickerMenu.setAttribute('aria-label', t('app.themePickerAria'));
+  themePickerGrid.setAttribute('aria-label', t('app.themeListAria'));
+
+  themePickerGrid.innerHTML = THEMES.map((theme) => {
+    const pal = theme[current.appearance] || theme.dark;
+    const isActive = theme.id === current.id;
+    const name = getThemeLabel(theme.id, loc);
+    const desc = getThemeDescription(theme.id, loc);
+    return `
+      <button
+        type="button"
+        class="theme-option ${isActive ? 'is-active' : ''}"
+        role="option"
+        aria-selected="${isActive}"
+        data-theme-id="${theme.id}"
+        title="${escapeHtml(name)} (${escapeHtml(modeLabel)}) — ${escapeHtml(desc)}"
+      >
+        <span class="theme-option-swatch" style="--swatch-bg:${pal.bg};--swatch-surface:${pal.surface};--swatch-accent:${pal.accent}"></span>
+        <span class="theme-option-meta">
+          <span class="theme-option-name">${escapeHtml(name)}</span>
+          <span class="theme-option-desc">${escapeHtml(desc)}</span>
+        </span>
+        <span class="theme-option-check" aria-hidden="true">${isActive ? '✓' : ''}</span>
+      </button>
+    `;
+  }).join('');
+
+  themePickerGrid.querySelectorAll('[data-theme-id]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const { appearance } = parseTheme(storage.getTheme());
+      const next = `${btn.dataset.themeId}-${appearance}`;
+      storage.setTheme(next);
+      applyTheme(storage.getTheme());
+    });
+  });
 }
 
-applyTheme(storage.getTheme());
+themePickerBtn?.addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (themePickerMenu?.classList.contains('hidden')) {
+    openThemeMenu();
+  } else {
+    closeThemeMenu();
+  }
+});
+
+themeModeDarkBtn?.addEventListener('click', () => {
+  const { id } = parseTheme(storage.getTheme());
+  storage.setTheme(`${id}-dark`);
+  applyTheme(storage.getTheme());
+});
+
+themeModeLightBtn?.addEventListener('click', () => {
+  const { id } = parseTheme(storage.getTheme());
+  storage.setTheme(`${id}-light`);
+  applyTheme(storage.getTheme());
+});
+
+themePickerMenu?.addEventListener('keydown', (e) => {
+  const options = Array.from(themePickerGrid?.querySelectorAll('[role="option"]') || []);
+  if (!options.length) return;
+  const idx = options.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    options[(idx + 1) % options.length].focus();
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    options[(idx - 1 + options.length) % options.length].focus();
+  } else if (e.key === 'Home') {
+    e.preventDefault();
+    options[0].focus();
+  } else if (e.key === 'End') {
+    e.preventDefault();
+    options[options.length - 1].focus();
+  } else if (e.key === 'Escape') {
+    e.preventDefault();
+    closeThemeMenu(true);
+  }
+});
+
 initLocale(storage.getLocale());
+applyTheme(storage.getTheme());
 
 const langTopbar = document.getElementById('lang-select-topbar');
 const langModal = document.getElementById('lang-select-modal');
-const themeTopbar = document.getElementById('theme-select-topbar');
 
 const FLAG_DATA_URIS = {
   'pt-BR': `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 16"><rect width="24" height="16" rx="2" fill="#009B3A"/><polygon points="12,2 21,8 12,14 3,8" fill="#FFDF00"/><circle cx="12" cy="8" r="3.4" fill="#002776"/><path d="M9.1 7.6c1.9-.6 3.9-.3 5.7.7" stroke="#FFFFFF" stroke-width="0.7" fill="none"/></svg>')}")`,
@@ -70,13 +204,6 @@ function applyStaticTranslations() {
   if (langModal) {
     langModal.value = loc;
     langModal.style.backgroundImage = flagBg;
-  }
-  if (themeTopbar) {
-    const labels = THEME_LABELS[loc] || THEME_LABELS['pt-BR'];
-    const currentTheme = storage.getTheme();
-    themeTopbar.innerHTML = THEMES.map((theme) => `<optgroup label="${labels[theme.id]}"><option value="${theme.id}-dark">${labels[theme.id]} · Dark</option><option value="${theme.id}-light">${labels[theme.id]} · Light</option></optgroup>`).join('');
-    themeTopbar.value = currentTheme;
-    themeTopbar.setAttribute('aria-label', loc === 'en-US' ? 'Visual theme' : loc === 'es-ES' ? 'Tema visual' : 'Tema visual');
   }
 
   const tagline = document.querySelector('.brand-tagline');
@@ -135,6 +262,10 @@ function applyStaticTranslations() {
   if (histToggleLbl) histToggleLbl.textContent = t('settings.historyToggle');
   const histToggle = document.getElementById('history-enabled-toggle');
   if (histToggle) histToggle.checked = storage.isHistoryEnabled();
+  updateThemeTriggerUI(storage.getTheme());
+  if (themePickerMenu && !themePickerMenu.classList.contains('hidden')) {
+    renderThemePicker();
+  }
 }
 
 document.getElementById('history-enabled-toggle')?.addEventListener('change', (e) => {
@@ -149,7 +280,6 @@ function handleLocaleChange(nextLocale) {
 
 langTopbar?.addEventListener('change', (e) => handleLocaleChange(e.target.value));
 langModal?.addEventListener('change', (e) => handleLocaleChange(e.target.value));
-themeTopbar?.addEventListener('change', (e) => { storage.setTheme(e.target.value); applyTheme(e.target.value); });
 
 subscribeLocale(() => {
   applyStaticTranslations();
@@ -479,6 +609,9 @@ document.addEventListener('click', (e) => {
   if (!e.target.closest('.global-search-wrap')) {
     searchDropdown?.classList.add('hidden');
   }
+  if (themeSwitcher && !e.target.closest('#theme-switcher')) {
+    closeThemeMenu();
+  }
 });
 
 // Keyboard shortcuts
@@ -488,23 +621,20 @@ document.addEventListener('keydown', (e) => {
     searchInput?.focus();
   } else if (e.key === 'Escape') {
     searchDropdown?.classList.add('hidden');
+    closeThemeMenu();
     document.getElementById('settings-modal')?.classList.add('hidden');
     closeSidebar();
   }
 });
 
-// Settings Modal (Export / Import JSON)
+// Settings Modal (Data & Backup — Export / Import JSON / History)
 const settingsModal = document.getElementById('settings-modal');
 document.getElementById('open-settings-btn')?.addEventListener('click', () => {
   settingsModal?.classList.remove('hidden');
-  renderThemeSettings();
   closeSidebar();
 });
 document.getElementById('close-settings-btn')?.addEventListener('click', () => {
   settingsModal?.classList.add('hidden');
-});
-document.getElementById('restore-theme-btn')?.addEventListener('click', () => {
-  storage.setTheme('solar-dark'); applyTheme(storage.getTheme()); renderThemeSettings();
 });
 
 document.getElementById('export-json-btn')?.addEventListener('click', () => {

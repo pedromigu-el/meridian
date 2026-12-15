@@ -1,12 +1,11 @@
 // MERIDIAN LocalStorage Manager (Favorites, Global History w/ Privacy Guard, Preferences, JSON Export/Import)
 import { L } from './i18n.js';
+import { normalizeTheme } from './themes.js';
 
 const STORAGE_KEY = 'meridian_v1_state';
 const VALID_LOCALES = ['pt-BR', 'en-US', 'es-ES'];
 const SENSITIVE_TOOL_RE = /(password|passphrase|security|sec-pwd|token|secret|credential)/i;
 
-const VALID_THEMES = ['solar','nebula','aurora','ocean','volcano','forest','eclipse','coral','frost','desert'];
-function normalizeTheme(theme) { if (theme === 'light' || theme === 'dark') return `solar-${theme}`; const m=String(theme||'').match(/^([a-z]+)-(dark|light)$/); return m && VALID_THEMES.includes(m[1]) ? `${m[1]}-${m[2]}` : 'solar-dark'; }
 const DEFAULT_STATE = {
   version: 1,
   theme: 'solar-dark',
